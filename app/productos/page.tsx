@@ -3,9 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Productos y Entrenamiento | Oratoria Efectiva",
+  title: "Productos y Entrenamiento | victormartinezpro",
   description:
-    "Descubre los manuales, cursos y herramientas de entrenamiento vocal y oratoria estratégica de Oratoria Efectiva.",
+    "Descubre los manuales, cursos y herramientas de entrenamiento vocal y oratoria estratégica de victormartinezpro.",
 };
 
 export default function ProductosPage() {
@@ -19,7 +19,7 @@ export default function ProductosPage() {
       <header className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between border-b border-white/5 relative z-20">
         <Link href="/" className="flex items-center gap-2">
           <span className="font-black tracking-tight text-2xl uppercase text-white">
-            ORATORIA<span className="text-amber-500">EFECTIVA</span>
+            victor<span className="text-amber-500">martinezpro</span>
           </span>
         </Link>
         <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-slate-400">
@@ -204,8 +204,8 @@ export default function ProductosPage() {
       <footer className="w-full border-t border-white/5 py-12 px-6 bg-slate-950 text-slate-500 text-xs mt-20">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <span className="font-black text-white text-sm tracking-tight">ORATORIA EFECTIVA</span>
-            <span>&copy; {new Date().getFullYear()} Oratoria Efectiva. Todos los derechos reservados.</span>
+            <span className="font-black text-white text-sm tracking-tight">victormartinezpro</span>
+            <span>&copy; {new Date().getFullYear()} victormartinezpro. Todos los derechos reservados.</span>
           </div>
           <div className="flex items-center gap-6">
             <Link href="/" className="hover:text-white transition-colors">Inicio</Link>

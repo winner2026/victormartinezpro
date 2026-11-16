@@ -96,7 +96,7 @@ export default function Home() {
           </div>
           <div className="text-left">
             <p className="text-xs font-black text-white tracking-wide">
-              Víctor Martínez <span className="text-amber-400 font-bold">· Oratoria Efectiva</span>
+              Víctor Martínez <span className="text-amber-400 font-bold">· victormartinezpro</span>
             </p>
             <p className="text-[10px] text-slate-300 font-medium">
               Docente en Comunicación · Más de 20 años entrenando líderes
@@ -157,7 +157,7 @@ export default function Home() {
             <span className="material-symbols-outlined text-lg">mic</span>
           </Link>
           <a 
-            href="https://www.youtube.com/@oratoria_efectiva"
+            href="https://www.youtube.com/@victormartinezpro"
             target="_blank" 
             rel="noopener noreferrer"
             className="w-full sm:w-auto px-6 sm:px-8 py-4 sm:py-5 min-h-[48px] bg-black/60 border-2 border-red-500/40 text-white rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-widest hover:bg-red-600/20 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(220,38,38,0.2)]"
@@ -348,7 +348,7 @@ export default function Home() {
             </div>
             <h2 id="profesor-title" className="text-3xl md:text-5xl font-black text-white">Víctor Martínez</h2>
             <p className="mt-2 text-xs font-bold uppercase tracking-wider text-amber-400">
-              Docente en Lengua & Comunicación &bull; Fundador de Oratoria Efectiva
+              Docente en Lengua & Comunicación &bull; Fundador de victormartinezpro
             </p>
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-slate-200">
               Docente uruguayo de Educación Secundaria y Educación Técnico Profesional, con más de 20 años de experiencia formando a profesionales, líderes y emprendedores en comunicación, retórica y oratoria práctica.
@@ -546,11 +546,11 @@ export default function Home() {
               Únete a la Comunidad en YouTube
             </h2>
             <p className="text-red-200 text-lg mb-10 max-w-2xl">
-              Visita el canal <strong className="text-white">@oratoria_efectiva</strong> para encontrar consejos prácticos, análisis de discursos y técnicas gratuitas.
+              Visita el canal <strong className="text-white">@victormartinezpro</strong> para encontrar consejos prácticos, análisis de discursos y técnicas gratuitas.
             </p>
             
             <a 
-              href="https://www.youtube.com/@oratoria_efectiva"
+              href="https://www.youtube.com/@victormartinezpro"
               target="_blank" 
               rel="noopener noreferrer"
               className="px-10 py-4 bg-red-600 text-white rounded-xl font-black text-sm uppercase tracking-widest hover:bg-red-500 transition-colors flex items-center gap-3 shadow-[0_0_30px_rgba(220,38,38,0.4)]"
@@ -588,7 +588,7 @@ export default function Home() {
       <footer className="w-full border-t border-white/5 py-12 px-6 bg-slate-950 text-slate-500 text-xs">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <span className="font-black text-white text-sm tracking-tight">ORATORIA EFECTIVA</span>
+            <span className="font-black text-white text-sm tracking-tight">victormartinezpro</span>
             <span>&copy; {new Date().getFullYear()} Todos los derechos reservados.</span>
           </div>
           <div className="flex flex-wrap items-center gap-6">
@@ -604,7 +604,7 @@ export default function Home() {
             <Link href="/onboarding" className="hover:text-white transition-colors">
               Diagnóstico Vocal
             </Link>
-            <a href="https://www.youtube.com/@oratoria_efectiva" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+            <a href="https://www.youtube.com/@victormartinezpro" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
               YouTube
             </a>
           </div>

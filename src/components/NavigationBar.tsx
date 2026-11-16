@@ -58,7 +58,7 @@ const NavigationBar = () => {
       <header className="fixed top-0 left-0 w-full p-4 md:p-6 z-40 bg-gradient-to-b from-[#090810] to-transparent pointer-events-none flex items-center justify-between">
           <div className="flex items-center gap-3 pointer-events-auto">
              <span className="font-black tracking-tighter text-xs md:text-sm uppercase text-slate-400">
-                Oratoria <span className="text-brand-orange">Efectiva</span>
+                victor<span className="text-brand-orange">martinezpro</span>
              </span>
           </div>
       </header>

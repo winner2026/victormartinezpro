@@ -9,7 +9,7 @@ export default function Home() {
         <div className="space-y-4 text-center">
           <span className="n8n-badge n8n-badge-highlight">ENTRENAMIENTO VOCAL CON IA</span>
           <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">
-            ORATORIA <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange via-brand-amber to-brand-purple">EFECTIVA</span>
+            victor<span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange via-brand-amber to-brand-purple">martinezpro</span>
           </h1>
           <p className="text-slate-400 text-lg">
             Mejora tu forma de hablar, domina el miedo escénico y comunica con autoridad inamovible.

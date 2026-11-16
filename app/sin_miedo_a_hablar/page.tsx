@@ -5,7 +5,7 @@ import ProductViewTracker from '@/components/ProductViewTracker';
 import CtaButton from '@/components/CtaButton';
 
 export const metadata = {
-  title: 'Sin Miedo a Hablar - Oratoria Efectiva',
+  title: 'Sin Miedo a Hablar - victormartinezpro',
   description: 'Recupera tu voz y hazla sonar con claridad.',
 };
 
@@ -103,7 +103,7 @@ export default function SinMiedoSalesPage() {
               />
               <div>
                 <h3 className="text-2xl font-bold text-white mb-1">Víctor Martínez</h3>
-                <p className="text-orange-500 font-medium">@oratoria_efectiva</p>
+                <p className="text-orange-500 font-medium">@victormartinezpro</p>
               </div>
             </div>
             
@@ -199,7 +199,7 @@ export default function SinMiedoSalesPage() {
                 <span className="text-orange-500 group-open:rotate-180 transition-transform">▼</span>
               </summary>
               <div className="px-6 pb-6 text-neutral-400">
-                Al completar todas las lecciones del curso, la plataforma generará automáticamente un certificado a tu nombre que valida tu participación y aprendizaje con Oratoria Efectiva.
+                Al completar todas las lecciones del curso, la plataforma generará automáticamente un certificado a tu nombre que valida tu participación y aprendizaje con victormartinezpro.
               </div>
             </details>
 

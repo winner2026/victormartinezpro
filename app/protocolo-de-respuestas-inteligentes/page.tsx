@@ -121,7 +121,7 @@ export default function ProtocoloRespuestasPage() {
       <nav className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between border-b border-white/10 relative z-20">
         <div className="flex items-center gap-2 select-none">
           <span className="font-black tracking-tight text-lg sm:text-xl text-white">
-            ORATORIA<span className="text-amber-400">EFECTIVA</span>
+            victor<span className="text-amber-400">martinezpro</span>
           </span>
           <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-red-600/20 border border-red-500/30 text-red-300">
             Libro
@@ -609,7 +609,7 @@ export default function ProtocoloRespuestasPage() {
               Docente uruguayo de Educación Secundaria y Educación Técnico Profesional, con más de dos décadas formando a profesionales, líderes y emprendedores en comunicación, retórica y oratoria práctica.
             </p>
             <p className="text-sm sm:text-base">
-              Fundador del canal de YouTube <strong className="text-white">@oratoria_efectiva</strong> (con cientos de miles de visualizaciones y una comunidad activa en México, Uruguay, España y Latinoamérica), Víctor ha dedicado su vida a desarmar el mito de que «la oratoria es un don natural».
+              Fundador del canal de YouTube <strong className="text-white">@victormartinezpro</strong> (con cientos de miles de visualizaciones y una comunidad activa en México, Uruguay, España y Latinoamérica), Víctor ha dedicado su vida a desarmar el mito de que «la oratoria es un don natural».
             </p>
             <div className="p-4 rounded-xl bg-white/[0.03] border-l-2 border-amber-400 text-xs sm:text-sm text-slate-300 italic">
               «La autoridad no se improvisa con suerte ni carisma fingido. Se entrena mediante estructuras cognitivas y pausas deliberadas. Cuando tienes un método probado, el miedo a la pregunta difícil simplemente desaparece.»
@@ -827,8 +827,8 @@ export default function ProtocoloRespuestasPage() {
       <footer className="w-full border-t border-white/5 py-10 px-6 bg-slate-950 text-slate-500 text-xs">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <span className="font-black text-white text-sm tracking-tight">ORATORIA EFECTIVA</span>
-            <span>&copy; {new Date().getFullYear()} Oratoria Efectiva. Todos los derechos reservados.</span>
+            <span className="font-black text-white text-sm tracking-tight">victormartinezpro</span>
+            <span>&copy; {new Date().getFullYear()} victormartinezpro. Todos los derechos reservados.</span>
           </div>
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-5 text-slate-400 text-xs">
             <span className="flex items-center gap-1 text-emerald-400 font-semibold">

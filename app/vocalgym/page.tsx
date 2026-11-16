@@ -22,7 +22,7 @@ export default function ExperimentalConversionLanding() {
       <header className="absolute top-0 left-0 w-full p-6 md:px-20 py-8 z-50 flex items-center justify-between border-b border-white/5 bg-[#05070A]/80 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <span className="font-black tracking-tighter text-sm md:text-xl uppercase block">
-            Oratoria <span className="text-amber-400">Efectiva</span>
+            victor<span className="text-amber-400">martinezpro</span>
           </span>
         </div>
         
@@ -242,14 +242,14 @@ export default function ExperimentalConversionLanding() {
                 V
               </div>
               <div className="text-left">
-                <h4 className="font-bold text-base text-white">Oratoria Efectiva</h4>
+                <h4 className="font-bold text-base text-white">victormartinezpro</h4>
                 <p className="text-xs text-amber-400 font-medium">Contenido y entrenamiento sobre comunicación y oratoria</p>
               </div>
             </div>
 
             <div className="pt-2 border-t border-white/10 text-center space-y-1">
               <span className="text-3xl font-black text-white tracking-tight">+9.000 personas</span>
-              <p className="text-xs text-slate-400">siguen la comunidad y metodología de Oratoria Efectiva.</p>
+              <p className="text-xs text-slate-400">siguen la comunidad y metodología de victormartinezpro.</p>
             </div>
           </div>
 
