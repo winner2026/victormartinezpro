@@ -11,17 +11,19 @@ import { CoachingRepository } from '@/infrastructure/db/repositories/coachingRep
 import { diagnoseAndPrescribeUseCase } from '@/application/coaching/diagnoseAndPrescribeUseCase';
 import { VoiceSessionStore } from '@/infrastructure/db/voiceSessionStore';
 import { analyzeVoiceUseCase } from '@/application/analyzeVoice/analyzeVoiceUseCase';
-import { getOrCreateVisitorIdServer } from '@/lib/auth/visitorIdentity';
+import { getOrCreateVisitorIdServer, ONBOARDING_COOKIE_NAME, verifyOnboardingUserId } from '@/lib/auth/visitorIdentity';
 import { checkUsage } from '@/lib/usage/checkUsage';
 import { VOICE_ARCHETYPES, calculateAcousticDistance } from '@/domain/archetype/ArchetypeEngine';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    const userId = session?.user?.id;
+    const sessionUserId = session?.user?.id;
+    const onboardingUserId = verifyOnboardingUserId(req.cookies.get(ONBOARDING_COOKIE_NAME)?.value);
+    const userId = (sessionUserId && sessionUserId !== 'guest-1') ? sessionUserId : onboardingUserId;
 
-    if (!userId || userId === 'guest-1') {
-      return NextResponse.json({ error: 'Debes iniciar sesión para usar el analizador de voz.' }, { status: 401 });
+    if (!userId) {
+      return NextResponse.json({ error: 'Completa primero tu diagnóstico en /onboarding para usar el analizador de voz.' }, { status: 401 });
     }
 
     const formData = await req.formData();

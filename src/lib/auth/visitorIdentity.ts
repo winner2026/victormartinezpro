@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const VISITOR_COOKIE_NAME = 'visitor_id';
+export const ONBOARDING_COOKIE_NAME = 'onboarding_uid';
 
 // Expresión regular estricta para validar formato UUID v4
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -162,4 +163,32 @@ export function processVisitorIdentityMiddleware(req: NextRequest): { response: 
   });
 
   return { response, visitorId: newVisitorId, signedCookie: newSignedCookie, isNew: true };
+}
+
+/**
+ * Firma un userId de onboarding (CUID, UUID o ID local) con HMAC para autorizar el análisis de voz tras completar /onboarding.
+ */
+export function signOnboardingUserId(userId: string): string {
+  const secret = getVisitorHmacSecret();
+  const signature = computeSimpleHmac(userId, secret);
+  return `${userId}.${signature}`;
+}
+
+/**
+ * Verifica y extrae el userId de la cookie 'onboarding_uid'.
+ */
+export function verifyOnboardingUserId(signedCookieValue: string | null | undefined): string | null {
+  if (!signedCookieValue || typeof signedCookieValue !== 'string') return null;
+  const lastDot = signedCookieValue.lastIndexOf('.');
+  if (lastDot <= 0) return null;
+
+  const userId = signedCookieValue.slice(0, lastDot);
+  const signature = signedCookieValue.slice(lastDot + 1);
+  if (!userId || !HEX_SHA256_REGEX.test(signature)) return null;
+
+  const secret = getVisitorHmacSecret();
+  const expectedSignature = computeSimpleHmac(userId, secret);
+  if (signature !== expectedSignature) return null;
+
+  return userId;
 }

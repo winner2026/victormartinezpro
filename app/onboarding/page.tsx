@@ -27,7 +27,7 @@ const ArchetypeDashboardPanel = dynamic(
 );
 
 import { calculateVoiceArchetype } from "@/domain/archetype/ArchetypeEngine";
-import { getArchetypeAvatarUrl, calculateDynamicDimensions } from "@/domain/archetype/ArchetypeScoring";
+import { calculateDynamicDimensions } from "@/domain/archetype/ArchetypeScoring";
 import { trackDiagnosticCompleted } from "@/lib/analytics/gtag";
 
 
@@ -172,21 +172,48 @@ export default function OnboardingPage() {
   const { data: session, status } = useSession();
 
   const [step, setStep] = useState(0); // 0 a 11 (preguntas), 12 (síntesis y guardado)
+  const [hasEnteredProfile, setHasEnteredProfile] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [userEmail, setUserEmail] = useState("");
   const [userName, setUserName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Sincronizar email de la sesión si está autenticado
+  // Sincronizar email y nombre de la sesión o localStorage si existen
   useEffect(() => {
     if (session?.user?.email) {
       setUserEmail(session.user.email);
     }
     if (session?.user?.name) {
       setUserName(session.user.name);
+      setHasEnteredProfile(true);
+    } else if (typeof window !== "undefined") {
+      try {
+        const storedName = localStorage.getItem("user_name");
+        const storedEmail = localStorage.getItem("user_email");
+        if (storedName) setUserName(storedName);
+        if (storedEmail && !session?.user?.email) setUserEmail(storedEmail);
+      } catch {}
     }
   }, [session]);
+
+  const handleStartOnboarding = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = userName.trim();
+    if (cleanName.length < 2) {
+      setNameError("Ingresa tu nombre para personalizar tu perfil vocal.");
+      return;
+    }
+    setNameError(null);
+    setUserName(cleanName);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("user_name", cleanName);
+      } catch {}
+    }
+    setHasEnteredProfile(true);
+  };
 
   const handleSelect = (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
@@ -207,6 +234,13 @@ export default function OnboardingPage() {
     setSaveError(null);
 
     const emailToSave = (userEmail || session?.user?.email || "").trim().toLowerCase();
+    const nameToSave = (userName || session?.user?.name || "").trim();
+
+    if (!nameToSave || nameToSave.length < 2) {
+      setSaveError("Por favor ingresa tu nombre para personalizar tu perfil.");
+      setIsSaving(false);
+      return;
+    }
 
     if (!emailToSave || !emailToSave.includes("@")) {
       setSaveError("Por favor ingresa un correo electrónico válido para registrar tu arquetipo.");
@@ -219,6 +253,8 @@ export default function OnboardingPage() {
       if (typeof window !== "undefined") {
         try {
           localStorage.setItem("user_archetype_target", JSON.stringify(synthesizedArchetype));
+          localStorage.setItem("user_name", nameToSave);
+          localStorage.setItem("user_email", emailToSave);
         } catch {}
       }
 
@@ -227,7 +263,7 @@ export default function OnboardingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: emailToSave,
-          name: userName || session?.user?.name || "",
+          name: nameToSave,
           answers,
           archetypeId: synthesizedArchetype.id,
           archetypeName: synthesizedArchetype.name,
@@ -238,7 +274,15 @@ export default function OnboardingPage() {
       const data = await response.json().catch(() => null);
 
       if (!response.ok || !data?.success) {
-        throw new Error(data?.error || "No se pudo guardar tu perfil. Inténtalo de nuevo.");
+        setSaveError(data?.error || "No se pudo guardar tu perfil. Inténtalo de nuevo.");
+        setIsSaving(false);
+        return;
+      }
+
+      if (typeof window !== "undefined" && data?.userId) {
+        try {
+          localStorage.setItem("user_id", data.userId);
+        } catch {}
       }
 
       // Enviar evento de conversión a GA4
@@ -259,6 +303,57 @@ export default function OnboardingPage() {
       setIsSaving(false);
     }
   };
+
+  // PANTALLA INICIAL: NOMBRE DEL PERFIL ANTES DE INICIAR EL DIAGNÓSTICO
+  if (!hasEnteredProfile) {
+    return (
+      <div suppressHydrationWarning className="min-h-screen bg-[#040608] text-white flex items-center justify-center p-4 sm:p-6 selection:bg-amber-500/30">
+        <div className="max-w-md w-full rounded-3xl bg-[#0A0F1A] border border-white/15 p-7 sm:p-9 shadow-2xl space-y-6">
+          <div className="space-y-2 text-center">
+            <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-widest text-amber-400">
+              Entrenamiento Vocal Personalizado
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+              Crea tu Perfil Vocal
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Ingresa tu nombre para personalizar tu diagnóstico. Al finalizar los 12 pasos descubrirás qué tipo de líder vocal eres.
+            </p>
+          </div>
+
+          <form onSubmit={handleStartOnboarding} className="space-y-4">
+            <div>
+              <label htmlFor="profile-name" className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                Nombre del perfil *
+              </label>
+              <input
+                id="profile-name"
+                type="text"
+                value={userName}
+                onChange={(e) => setUserName(e.target.value)}
+                placeholder="Ej. Juan Pérez"
+                autoFocus
+                className="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-white/15 text-white text-sm outline-none focus:border-amber-400"
+              />
+            </div>
+
+            {nameError && (
+              <p role="alert" className="text-xs text-rose-300 bg-rose-500/10 p-2.5 rounded-lg border border-rose-500/20">
+                {nameError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs sm:text-sm uppercase tracking-widest transition-all cursor-pointer"
+            >
+              Comenzar Diagnóstico →
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   // PANTALLA FINAL: SÍNTESIS DEL ARQUETIPO Y REGISTRO CON CORREO
   if (step === STRATEGIC_QUESTIONS_12.length) {
@@ -282,7 +377,7 @@ export default function OnboardingPage() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-tight">
-              Tu Arquetipo Vocal <br />
+              {userName ? `${userName}, tu perfil` : "Tu Arquetipo Vocal"} <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400">
                 Está Consolidado
               </span>
@@ -292,15 +387,10 @@ export default function OnboardingPage() {
               <p>
                 <strong className="text-white">Meta Primaria:</strong> {objectiveChoice || "Liderazgo y Autoridad"}
               </p>
-              <div className="p-4 rounded-xl border border-white/10 bg-[#0d1527] flex items-center gap-4">
-                <img
-                  src={getArchetypeAvatarUrl(synthesizedArchetype.id, true)}
-                  alt={synthesizedArchetype.name}
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-emerald-400/80 shadow-[0_0_20px_rgba(16,185,129,0.35)] p-0.5 bg-slate-950 object-cover shrink-0"
-                />
+              <div className="p-4 rounded-xl border border-white/10 bg-[#0d1527]">
                 <div className="space-y-1 min-w-0">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 block font-bold">
-                    ARQUETIPO VOCAL DETERMINADO:
+                    TIPO DE LÍDER VOCAL DETERMINADO:
                   </span>
                   <span className="text-base sm:text-xl text-emerald-400 font-black block truncate">
                     {synthesizedArchetype.name} ({synthesizedArchetype.code})
@@ -374,7 +464,7 @@ export default function OnboardingPage() {
 
           {/* Lado Derecho: Panel de Auditoría Consolidado */}
           <div className="flex justify-center">
-            <ArchetypeDashboardPanel answers={answers} currentStepIndex={11} userName={userName} />
+            <ArchetypeDashboardPanel answers={answers} currentStepIndex={11} userName={userName} revealArchetype={true} />
           </div>
         </div>
       </div>
@@ -513,7 +603,7 @@ export default function OnboardingPage() {
 
         {/* Lado Derecho: Matriz Científica con Barras Gruesas de Neón y Radar de Arquetipo */}
         <aside className="w-full lg:w-[500px] xl:w-[560px] shrink-0 sticky top-20 flex justify-center">
-          <ArchetypeDashboardPanel answers={answers} currentStepIndex={step} userName={userName} />
+          <ArchetypeDashboardPanel answers={answers} currentStepIndex={step} userName={userName} revealArchetype={false} />
         </aside>
       </main>
     </div>

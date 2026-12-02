@@ -10,6 +10,7 @@ interface ArchetypeDashboardProps {
   className?: string;
   showTopPills?: boolean;
   userName?: string;
+  revealArchetype?: boolean;
 }
 
 interface DimensionData {
@@ -42,6 +43,7 @@ export default function ArchetypeDashboardPanel({
   className = "",
   showTopPills = false,
   userName = "",
+  revealArchetype = false,
 }: ArchetypeDashboardProps) {
   const answeredCount = Object.keys(answers).length;
   const isUnanswered = answeredCount === 0;
@@ -541,29 +543,27 @@ export default function ArchetypeDashboardPanel({
 
           {/* Información del Usuario */}
           <div className="flex-1 w-full space-y-4">
-            <div className="flex items-center space-x-3.5">
-              <div className="relative shrink-0">
-                <img
-                  src={getArchetypeAvatarUrl(activeArchetype?.id, answeredCount >= 12)}
-                  alt="Avatar de Arquetipo Vocal"
-                  className={`w-14 h-14 rounded-full p-0.5 object-cover border-2 transition-all duration-500 ${
-                    isUnanswered
-                      ? "border-slate-700 opacity-60 bg-slate-900"
-                      : "border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.4)] opacity-100 bg-slate-950"
-                  }`}
-                />
-              </div>
-              <div>
-                <h3 className="text-base md:text-lg font-bold leading-snug text-white">
-                  <span className={isUnanswered ? "text-slate-400" : "text-amber-300"}>{userName || (isUnanswered ? "Aspirante en Calibración" : "Tu Perfil Biométrico")}</span>
-                  <span className="text-slate-400 font-normal"> - {isUnanswered ? "Calibración en Reposo" : activeArchetype.name}</span>
-                </h3>
-                <p className="text-xs text-slate-400 font-medium mt-0.5 line-clamp-1">
-                  {isUnanswered
-                    ? "Selecciona tu primera respuesta para activar el escaneo bioacústico"
-                    : activeArchetype.tagline}
-                </p>
-              </div>
+            <div>
+              <h3 className="text-base md:text-lg font-bold leading-snug text-white">
+                <span className={isUnanswered && !userName ? "text-slate-400" : "text-amber-300"}>
+                  {userName || (isUnanswered ? "Tu Perfil Vocal" : "Tu Perfil Biométrico")}
+                </span>
+                <span className="text-slate-400 font-normal">
+                  {" "}-{" "}
+                  {revealArchetype
+                    ? activeArchetype.name
+                    : isUnanswered
+                    ? "Calibración en Reposo"
+                    : "Diagnóstico en Curso"}
+                </span>
+              </h3>
+              <p className="text-xs text-slate-400 font-medium mt-0.5 line-clamp-1">
+                {revealArchetype
+                  ? activeArchetype.tagline
+                  : isUnanswered
+                  ? "Selecciona tu primera respuesta para iniciar el análisis"
+                  : `Responde los 12 nodos para revelar tu tipo de líder (${answeredCount}/12)`}
+              </p>
             </div>
 
             <div className="grid grid-cols-3 gap-3">
@@ -616,10 +616,10 @@ export default function ArchetypeDashboardPanel({
             </h4>
             <span
               className={`text-[10px] font-mono border px-2.5 py-0.5 rounded font-bold uppercase transition-all duration-300 ${
-                isUnanswered ? "bg-white/5 border-white/10 text-slate-400" : ""
+                !revealArchetype ? "bg-white/5 border-white/10 text-slate-400" : ""
               }`}
               style={
-                isUnanswered
+                !revealArchetype
                   ? {}
                   : {
                       backgroundColor: `${activeArchetype.themeColor}20`,
@@ -629,7 +629,11 @@ export default function ArchetypeDashboardPanel({
                     }
               }
             >
-              {isUnanswered ? "CALIBRACIÓN EN REPOSO" : activeArchetype.name}
+              {revealArchetype
+                ? activeArchetype.name
+                : isUnanswered
+                ? "CALIBRACIÓN EN REPOSO"
+                : "EVALUANDO PERFIL"}
             </span>
           </div>
           <span className={`text-xs font-mono font-bold tracking-wider uppercase transition-colors duration-500 ${
@@ -637,7 +641,7 @@ export default function ArchetypeDashboardPanel({
               ? "text-slate-500"
               : "text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.3)]"
           }`}>
-            {isUnanswered ? "EN ESPERA" : activeArchetype.code}
+            {revealArchetype ? activeArchetype.code : isUnanswered ? "EN ESPERA" : `${answeredCount}/12`}
           </span>
         </div>
 

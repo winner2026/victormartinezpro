@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { prisma } from "@/infrastructure/db/client";
 import { calculateVoiceArchetype } from "@/domain/archetype/ArchetypeEngine";
+import { ONBOARDING_COOKIE_NAME, signOnboardingUserId } from "@/lib/auth/visitorIdentity";
 
 export const runtime = "nodejs";
 
@@ -23,36 +24,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Identificar o crear usuario en la base de datos
-    let targetUserId = session?.user?.id;
-
-    if (!targetUserId && email) {
-      const user = await prisma.user.upsert({
-        where: { email },
-        update: {
-          name: bodyName || undefined,
-        },
-        create: {
-          email,
-          name: bodyName || null,
-        },
-      });
-      targetUserId = user.id;
-    } else if (targetUserId && email) {
-      // Asegurar que el usuario tenga su email actualizado
-      await prisma.user.update({
-        where: { id: targetUserId },
-        data: { email },
-      }).catch(() => null);
-    }
-
-    if (!targetUserId) {
-      return NextResponse.json(
-        { success: false, error: "No se pudo vincular el usuario." },
-        { status: 400 }
-      );
-    }
-
     // Extraer respuestas individuales
     const answersData = answers || body;
 
@@ -66,47 +37,91 @@ export async function POST(req: NextRequest) {
     const archetypeId = body.archetypeId || synthesizedArchetype.id;
     const archetypeName = body.archetypeName || synthesizedArchetype.name;
 
-    // 1. Guardar en OnboardingProfile
-    const profile = await prisma.onboardingProfile.upsert({
-      where: { userId: targetUserId },
-      update: {
-        objective,
-        difficulty,
-        profession,
-        situation,
-        interest: archetypeId,
-        isCompleted: true,
-      },
-      create: {
-        userId: targetUserId,
-        objective,
-        difficulty,
-        profession,
-        situation,
-        interest: archetypeId,
-        isCompleted: true,
-      },
-    });
+    // Identificar o crear usuario y guardar perfil en la base de datos
+    let targetUserId = session?.user?.id;
+    let profile: unknown = null;
+    let persisted = false;
 
-    // 2. Guardar registro completo de las 12 respuestas asociadas al email y al arquetipo
-    const recordPayload = {
-      email,
-      userId: targetUserId,
-      answers: answersData,
-      archetypeId,
-      archetypeName,
-      archetypeData: synthesizedArchetype,
-      timestamp: new Date().toISOString(),
-      type: "onboarding-arquetipo-12",
-    };
+    try {
+      if (!targetUserId && email) {
+        const user = await prisma.user.upsert({
+          where: { email },
+          update: {
+            name: bodyName && bodyName.trim() ? bodyName.trim() : undefined,
+          },
+          create: {
+            email,
+            name: bodyName && bodyName.trim() ? bodyName.trim() : null,
+          },
+        });
+        targetUserId = user.id;
+      } else if (targetUserId && email) {
+        await prisma.user.update({
+          where: { id: targetUserId },
+          data: {
+            email,
+            ...(bodyName && bodyName.trim() ? { name: bodyName.trim() } : {}),
+          },
+        }).catch(() => null);
+      }
 
-    await prisma.coachingRecord.create({
-      data: {
-        id: crypto.randomUUID(),
-        visitorId: email || targetUserId,
-        payload: recordPayload as any,
-      },
-    }).catch((err) => console.error("Error guardando CoachingRecord:", err));
+      if (targetUserId) {
+        profile = await prisma.onboardingProfile.upsert({
+          where: { userId: targetUserId },
+          update: {
+            objective,
+            difficulty,
+            profession,
+            situation,
+            interest: archetypeId,
+            isCompleted: true,
+          },
+          create: {
+            userId: targetUserId,
+            objective,
+            difficulty,
+            profession,
+            situation,
+            interest: archetypeId,
+            isCompleted: true,
+          },
+        });
+
+        const recordPayload = {
+          email,
+          userId: targetUserId,
+          answers: answersData,
+          archetypeId,
+          archetypeName,
+          archetypeData: synthesizedArchetype,
+          timestamp: new Date().toISOString(),
+          type: "onboarding-arquetipo-12",
+        };
+
+        await prisma.coachingRecord.create({
+          data: {
+            id: crypto.randomUUID(),
+            visitorId: email || targetUserId,
+            payload: recordPayload as any,
+          },
+        }).catch((err) => console.error("Error guardando CoachingRecord:", err));
+
+        persisted = true;
+      }
+    } catch (dbError) {
+      if (process.env.NODE_ENV === "production") {
+        throw dbError;
+      }
+      console.warn("[ONBOARDING] Base de datos local no disponible, continuando en modo local:", dbError);
+      targetUserId = targetUserId || `local-${crypto.randomUUID()}`;
+    }
+
+    if (!targetUserId) {
+      return NextResponse.json(
+        { success: false, error: "No se pudo vincular el usuario." },
+        { status: 400 }
+      );
+    }
 
     // 3. Opcional: sincronizar con Google Sheets si existe webhook configurado
     const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
@@ -126,11 +141,24 @@ export async function POST(req: NextRequest) {
       }).catch((webhookErr) => console.error("Error webhook Google Sheets:", webhookErr));
     }
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       success: true,
+      persisted,
+      userId: targetUserId,
+      name: bodyName || session?.user?.name || null,
       email,
       profile,
     });
+
+    res.cookies.set(ONBOARDING_COOKIE_NAME, signOnboardingUserId(targetUserId), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 30,
+      path: "/",
+    });
+
+    return res;
   } catch (error) {
     console.error("Error guardando respuestas de onboarding:", error);
     return NextResponse.json(

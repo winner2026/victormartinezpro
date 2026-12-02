@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { useSession, signIn } from "next-auth/react";
+import { useState, useRef, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AudioVisualizer from "@/components/AudioVisualizer";
 
@@ -82,8 +83,20 @@ interface AnalysisResultData {
 }
 
 export default function VozEfectivaPage() {
+  const router = useRouter();
   const { data: session, status } = useSession();
   const isAuthenticated = status === "authenticated" && (session?.user as any)?.id !== "guest-1";
+  const [hasOnboardingProfile, setHasOnboardingProfile] = useState(false);
+
+  useEffect(() => {
+    try {
+      const uid = localStorage.getItem("user_id");
+      const email = localStorage.getItem("user_email");
+      if (uid && email) {
+        setHasOnboardingProfile(true);
+      }
+    } catch {}
+  }, []);
 
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -102,8 +115,8 @@ export default function VozEfectivaPage() {
 
   // Iniciar diagnóstico vocal de 15 segundos
   const handleStartDiagnostic = async () => {
-    if (!isAuthenticated) {
-      signIn("google", { callbackUrl: "/voz_efectiva" });
+    if (!isAuthenticated && !hasOnboardingProfile) {
+      router.push("/onboarding");
       return;
     }
 
