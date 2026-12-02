@@ -170,7 +170,51 @@ export default function ProductosPage() {
           </div>
         </div>
 
-        {/* PRODUCT 3: Diagnóstico Vocal Gratuito & VocalGym */}
+        {/* PRODUCT 3: Negociación y Persuasión */}
+        <div className="p-5 sm:p-8 md:p-12 rounded-3xl sm:rounded-[2.5rem] bg-slate-900/40 border border-white/10 hover:border-amber-500/30 transition-all shadow-xl relative overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+            <div className="lg:col-span-5 flex justify-center">
+              <div className="relative w-full max-w-xs aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+                <img
+                  src="/nego-persuasion-3d.jpg"
+                  alt="Libro Negociación y Persuasión"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <div className="absolute top-3 left-3 bg-neutral-900/90 text-amber-400 border border-amber-500/40 font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full">
+                  Ebook Digital
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-4">
+              <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
+                Potentes Disparadores de Ventas
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black uppercase text-white">
+                Negociación y Persuasión: Cómo Influenciar y Convencer
+              </h2>
+              <p className="text-slate-300 text-sm leading-relaxed font-light">
+                Domina los 6 potentes disparadores de ventas, la psicología inversa, la prueba social y la autoridad para influir en las decisiones de compra de tus clientes.
+              </p>
+              <div className="flex items-baseline gap-3">
+                <span className="text-3xl font-black text-white">4,99 USD</span>
+                <span className="text-xs text-slate-400">Pago único &bull; Acceso inmediato</span>
+              </div>
+              <div className="pt-2">
+                <Link
+                  href="/negociacion-y-persuasion"
+                  className="inline-flex items-center justify-center min-h-[48px] w-full sm:w-auto gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-widest transition-all"
+                >
+                  <span>Ver Landing del Ebook y Adquirir</span>
+                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* PRODUCT 4: Diagnóstico Vocal Gratuito & VocalGym */}
         <div className="p-5 sm:p-8 md:p-12 rounded-3xl sm:rounded-[2.5rem] bg-slate-900/20 border border-white/5 hover:border-white/15 transition-all shadow-xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             
@@ -213,6 +257,7 @@ export default function ProductosPage() {
               Libro Protocolo
             </Link>
             <Link href="/sin_miedo_a_hablar" className="hover:text-white transition-colors">Curso Sin Miedo</Link>
+            <Link href="/negociacion-y-persuasion" className="hover:text-white transition-colors">Negociación y Persuasión</Link>
           </div>
         </div>
       </footer>
