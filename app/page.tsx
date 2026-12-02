@@ -522,8 +522,62 @@ export default function Home() {
 
                 <p className="text-[11px] text-slate-300 flex items-center justify-center gap-1.5 font-medium">
                   <span className="material-symbols-outlined text-[14px] text-amber-400">verified_user</span>
-                  Garantía de 7 días · Hotmart
+                  Garantía de 7 días · Acceso inmediato
                 </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        {/* PRODUCT 3: E-BOOK NEGOCIACIÓN Y PERSUASIÓN */}
+        <div className="mt-10 sm:mt-12 p-5 sm:p-8 md:p-14 rounded-3xl md:rounded-[2.5rem] bg-gradient-to-br from-slate-900/90 via-slate-900/60 to-neutral-950 border border-amber-500/30 shadow-xl relative overflow-hidden group">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+            
+            <div className="lg:col-span-5 flex flex-col items-center justify-center">
+              <div className="relative w-full max-w-xs aspect-square rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.9)] border border-amber-500/30 group-hover:scale-105 transition-transform duration-500">
+                <img
+                  src="/nego-persuasion-3d.jpg"
+                  alt="E-BOOK Negociación y Persuasión - Víctor Martínez"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <div className="absolute top-3 right-3 bg-amber-500 text-slate-950 font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full shadow-lg">
+                  E-BOOK Digital
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-black uppercase tracking-widest">
+                <span className="material-symbols-outlined text-[16px]">menu_book</span>
+                Potentes Disparadores de Ventas
+              </div>
+
+              <h3 className="text-xl sm:text-2xl md:text-4xl font-black uppercase tracking-tight text-white leading-tight">
+                Negociación y Persuasión: <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500">
+                  Influencia y Cierre de Ventas
+                </span>
+              </h3>
+
+              <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-light">
+                Domina los 6 potentes disparadores de ventas, la psicología inversa, la prueba social y la autoridad para influir en las decisiones de compra de tus clientes.
+              </p>
+
+              <div className="flex items-baseline gap-3">
+                <span className="text-3xl sm:text-4xl font-black text-amber-400">$4,99 USD</span>
+                <span className="text-xs text-slate-400 font-medium">Pago único &bull; Acceso inmediato</span>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center">
+                <Link
+                  href="/negociacion-y-persuasion"
+                  className="w-full sm:w-auto px-6 sm:px-8 py-4 min-h-[48px] rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs uppercase tracking-widest text-center transition-all shadow-[0_0_25px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <span>Ver Landing del E-BOOK</span>
+                  <span className="material-symbols-outlined text-base">arrow_forward</span>
+                </Link>
               </div>
             </div>
 
