@@ -13,7 +13,7 @@ import { VoiceSessionStore } from '@/infrastructure/db/voiceSessionStore';
 import { analyzeVoiceUseCase } from '@/application/analyzeVoice/analyzeVoiceUseCase';
 import { getOrCreateVisitorIdServer, ONBOARDING_COOKIE_NAME, verifyOnboardingUserId } from '@/lib/auth/visitorIdentity';
 import { checkUsage } from '@/lib/usage/checkUsage';
-import { VOICE_ARCHETYPES, calculateAcousticDistance } from '@/domain/archetype/ArchetypeEngine';
+import { VOICE_ARCHETYPES, determineArchetypeFromVoice } from '@/domain/archetype/ArchetypeEngine';
 
 export async function POST(req: NextRequest) {
   try {
@@ -100,15 +100,22 @@ export async function POST(req: NextRequest) {
       simulateDbFailure,
     });
 
-    // 7. Evaluar distancia bioacústica con respecto al arquetipo personalizado del usuario
+    // 7. Determinar el arquetipo de liderazgo vocal a partir de la grabación real de 15s
     const onboardingProfile = await prisma.onboardingProfile.findUnique({
       where: { userId },
     }).catch(() => null);
 
-    const targetArchetypeId = onboardingProfile?.interest || 'LIDER_MAGNETICO';
-    const targetArchetype = VOICE_ARCHETYPES[targetArchetypeId] || VOICE_ARCHETYPES.LIDER_MAGNETICO;
+    const { archetype: targetArchetype, comparison: acousticComparison } = determineArchetypeFromVoice(
+      result.metrics,
+      onboardingProfile?.interest
+    );
 
-    const acousticComparison = calculateAcousticDistance(targetArchetype, result.metrics);
+    if (onboardingProfile) {
+      await prisma.onboardingProfile.update({
+        where: { userId },
+        data: { interest: targetArchetype.id },
+      }).catch(() => null);
+    }
 
     return NextResponse.json({
       success: true,

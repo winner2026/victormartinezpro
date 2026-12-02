@@ -442,3 +442,39 @@ export function calculateAcousticDistance(
     bottleneckDimension: scores[0].dim,
   };
 }
+
+/**
+ * Determina el Arquetipo de Liderazgo Vocal a partir de las métricas reales de la grabación de 15s,
+ * usando las respuestas previas del onboarding únicamente como afinidad de desempate (+4 pts).
+ */
+export function determineArchetypeFromVoice(
+  measuredMetrics: {
+    wordsPerMinute: number;
+    avgPauseDuration: number;
+    pitchVariation: number | null;
+    energyStability: number | null;
+    fillerCount?: number;
+  },
+  preferredArchetypeId?: string | null
+): {
+  archetype: VoiceArchetype;
+  comparison: ReturnType<typeof calculateAcousticDistance>;
+} {
+  const candidates = Object.values(VOICE_ARCHETYPES).map((archetype) => {
+    const comparison = calculateAcousticDistance(archetype, measuredMetrics);
+    const affinityBonus = preferredArchetypeId && archetype.id === preferredArchetypeId ? 4 : 0;
+    return {
+      archetype,
+      comparison,
+      weightedScore: comparison.matchScore + affinityBonus,
+    };
+  });
+
+  candidates.sort((a, b) => b.weightedScore - a.weightedScore);
+  const best = candidates[0];
+
+  return {
+    archetype: best.archetype,
+    comparison: best.comparison,
+  };
+}

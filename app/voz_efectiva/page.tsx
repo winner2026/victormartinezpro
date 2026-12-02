@@ -87,11 +87,14 @@ export default function VozEfectivaPage() {
   const { data: session, status } = useSession();
   const isAuthenticated = status === "authenticated" && (session?.user as any)?.id !== "guest-1";
   const [hasOnboardingProfile, setHasOnboardingProfile] = useState(false);
+  const [userName, setUserName] = useState("");
 
   useEffect(() => {
     try {
       const uid = localStorage.getItem("user_id");
       const email = localStorage.getItem("user_email");
+      const name = localStorage.getItem("user_name");
+      if (name) setUserName(name);
       if (uid && email) {
         setHasOnboardingProfile(true);
       }
@@ -509,19 +512,22 @@ export default function VozEfectivaPage() {
               </p>
             </div>
 
-            {/* Comparativa Bioacústica con el Arquetipo Objetivo */}
+            {/* Tipo de Líder Vocal Determinado por el Ejercicio de Voz */}
             {analysisResult.archetypeComparison && (
               <div className="p-5 rounded-2xl bg-[#0c1424] border border-cyan-500/30 space-y-3 shadow-lg">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div className="flex items-center justify-between border-b border-white/10 pb-2.5 gap-3">
                   <div>
                     <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400 block">
-                      DISTANCIA A TU ARQUETIPO DESTINO
+                      {userName ? `${userName}, TU TIPO DE LÍDER VOCAL ES:` : "TU TIPO DE LÍDER VOCAL ES:"}
                     </span>
-                    <h3 className="text-base font-black text-white">
+                    <h3 className="text-lg font-black text-emerald-400">
                       {analysisResult.archetypeComparison.targetArchetype.name} ({analysisResult.archetypeComparison.targetArchetype.code})
                     </h3>
+                    <p className="text-xs text-amber-300/90 mt-0.5">
+                      "{analysisResult.archetypeComparison.targetArchetype.tagline}"
+                    </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span className="text-xs font-mono font-bold text-amber-300">
                       {analysisResult.archetypeComparison.matchScore}% AFINIDAD
                     </span>

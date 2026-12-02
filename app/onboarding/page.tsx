@@ -377,9 +377,9 @@ export default function OnboardingPage() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-tight">
-              {userName ? `${userName}, tu perfil` : "Tu Arquetipo Vocal"} <br />
+              {userName ? `${userName}, tu perfil` : "Tu Perfil Base"} <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400">
-                Está Consolidado
+                Está Calibrado
               </span>
             </h1>
 
@@ -387,24 +387,18 @@ export default function OnboardingPage() {
               <p>
                 <strong className="text-white">Meta Primaria:</strong> {objectiveChoice || "Liderazgo y Autoridad"}
               </p>
-              <div className="p-4 rounded-xl border border-white/10 bg-[#0d1527]">
-                <div className="space-y-1 min-w-0">
+              <div className="p-4 rounded-xl border border-cyan-500/25 bg-[#0d1527]">
+                <div className="space-y-1.5 min-w-0">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 block font-bold">
-                    TIPO DE LÍDER VOCAL DETERMINADO:
+                    SIGUIENTE PASO OBLIGATORIO: ANÁLISIS DE VOZ (15S)
                   </span>
-                  <span className="text-base sm:text-xl text-emerald-400 font-black block truncate">
-                    {synthesizedArchetype.name} ({synthesizedArchetype.code})
-                  </span>
-                  <p className="text-xs text-amber-300/90 font-medium">
-                    "{synthesizedArchetype.tagline}"
+                  <p className="text-sm sm:text-base text-white font-bold">
+                    Tu tipo de líder vocal se revelará al completar la prueba de voz.
+                  </p>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Tus 12 respuestas ya quedaron calibradas. Registra tu nombre y correo para analizar tu grabación de 15 segundos y descubrir qué arquetipo de líder proyecta tu voz hoy.
                   </p>
                 </div>
-              </div>
-              <p className="text-xs text-slate-400 border-t border-white/5 pt-2">
-                {synthesizedArchetype.description}
-              </p>
-              <div className="text-[11px] font-mono text-cyan-300 bg-cyan-950/40 p-2.5 rounded-lg border border-cyan-500/20">
-                🎯 Target Acústico: {synthesizedArchetype.acousticVector.wpmRange[0]}-{synthesizedArchetype.acousticVector.wpmRange[1]} WPM | Pausas: {synthesizedArchetype.acousticVector.pauseDurationSec}s | Resonancia: {Math.round(synthesizedArchetype.acousticVector.energyStability * 100)}%
               </div>
             </div>
 
@@ -457,14 +451,14 @@ export default function OnboardingPage() {
                 disabled={isSaving}
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 text-slate-950 font-black text-sm uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-[0_0_30px_rgba(16,185,129,0.35)] disabled:opacity-50 cursor-pointer"
               >
-                {isSaving ? "Guardando Registro..." : "Guardar Arquetipo y Probar Mi Voz (15s)"}
+                {isSaving ? "Guardando Registro..." : "Guardar y Descubrir Mi Tipo de Líder (15s)"}
               </button>
             </div>
           </motion.div>
 
           {/* Lado Derecho: Panel de Auditoría Consolidado */}
           <div className="flex justify-center">
-            <ArchetypeDashboardPanel answers={answers} currentStepIndex={11} userName={userName} revealArchetype={true} />
+            <ArchetypeDashboardPanel answers={answers} currentStepIndex={11} userName={userName} revealArchetype={false} />
           </div>
         </div>
       </div>
