@@ -646,27 +646,38 @@ export default function Home() {
 
       {/* 8. AUTOR: ¿QUIÉN ESTÁ DETRÁS DE ESTE MÉTODO? */}
       <section id="sobre-mi" className="border-t border-white/10 bg-[#0A0C10] py-20 px-6">
-        <div className="max-w-4xl mx-auto space-y-5">
-          <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
-            ¿QUIÉN ESTÁ DETRÁS DE{" "}
-            <span className="text-amber-400">ESTE MÉTODO?</span>
-          </h2>
-          <div className="space-y-4 text-slate-300 text-base leading-relaxed">
-            <p>
-              Soy <strong className="text-white">Víctor Martínez</strong>, docente con más de 20 años de experiencia en la enseñanza de Lengua y Comunicación.
-            </p>
-            <p>
-              A lo largo de mi trayectoria he trabajado en el desarrollo de habilidades relacionadas con la expresión oral, la claridad del discurso y la capacidad de comunicar ideas.
-            </p>
-            <p>
-              Mi trabajo integra oratoria, entrenamiento vocal, comunicación asertiva, psicología del comportamiento y persuasión.
-            </p>
-            <p>
-              A través de <strong className="text-white">Víctor Martínez | Comunicación de Autoridad</strong>, desarrollo herramientas prácticas para ayudar a profesionales y personas que desean expresar sus ideas con mayor seguridad, responder inteligentemente ante situaciones difíciles y proyectar autoridad al comunicarse.
-            </p>
-            <p className="text-white font-semibold">
-              Mi objetivo es que aprendas a comunicar el valor de lo que sabes y a defender tus ideas con criterio, claridad y firmeza.
-            </p>
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+          <div className="md:col-span-5">
+            <div className="aspect-square rounded-3xl overflow-hidden border-2 border-amber-400/50 bg-black shadow-2xl">
+              <img
+                src="/victor-martinez.png"
+                alt="Víctor Martínez - Comunicación de Autoridad"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-7 space-y-5">
+            <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
+              ¿QUIÉN ESTÁ DETRÁS DE{" "}
+              <span className="text-amber-400">ESTE MÉTODO?</span>
+            </h2>
+            <div className="space-y-4 text-slate-300 text-base leading-relaxed">
+              <p>
+                Soy <strong className="text-white">Víctor Martínez</strong>, docente con más de 20 años de experiencia en la enseñanza de Lengua y Comunicación.
+              </p>
+              <p>
+                A lo largo de mi trayectoria he trabajado en el desarrollo de habilidades relacionadas con la expresión oral, la claridad del discurso y la capacidad de comunicar ideas.
+              </p>
+              <p>
+                Mi trabajo integra oratoria, entrenamiento vocal, comunicación asertiva, psicología del comportamiento y persuasión.
+              </p>
+              <p>
+                A través de <strong className="text-white">Víctor Martínez | Comunicación de Autoridad</strong>, desarrollo herramientas prácticas para ayudar a profesionales y personas que desean expresar sus ideas con mayor seguridad, responder inteligentemente ante situaciones difíciles y proyectar autoridad al comunicarse.
+              </p>
+              <p className="text-white font-semibold">
+                Mi objetivo es que aprendas a comunicar el valor de lo que sabes y a defender tus ideas con criterio, claridad y firmeza.
+              </p>
+            </div>
           </div>
         </div>
       </section>
