@@ -191,7 +191,7 @@ export default function Home() {
             </a>
             <a
               href="#oferta"
-              className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-[11px] sm:text-xs uppercase tracking-wider transition-colors shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-xs uppercase tracking-wider transition-colors shrink-0"
             >
               ACCEDER A LA FORMACIÓN
             </a>
@@ -225,7 +225,7 @@ export default function Home() {
                 productName="Sistema de Comunicación de Autoridad"
                 price={29}
                 location="hero"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-sm uppercase tracking-widest transition-all shadow-[0_0_30px_rgba(251,191,36,0.3)]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(251,191,36,0.3)]"
               >
                 <span>QUIERO HABLAR CON AUTORIDAD</span>
                 <span className="material-symbols-outlined text-lg">arrow_forward</span>
@@ -431,7 +431,7 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-4">
                   <Link
                     href="/protocolo-de-respuestas-inteligentes"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-widest transition-colors"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-base uppercase tracking-wider transition-colors"
                   >
                     <span>DESCUBRIR EL LIBRO</span>
                     <span className="material-symbols-outlined text-base">arrow_forward</span>
@@ -677,7 +677,7 @@ export default function Home() {
 
           <Link
             href="/sin_miedo_a_hablar"
-            className="w-full inline-flex items-center justify-center gap-3 px-8 py-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-sm uppercase tracking-widest transition-all"
+            className="w-full inline-flex items-center justify-center gap-3 px-8 py-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-base uppercase tracking-wider transition-all"
           >
             <span>QUIERO DESARROLLAR MI COMUNICACIÓN DE AUTORIDAD</span>
             <span className="material-symbols-outlined text-lg">arrow_forward</span>
@@ -751,7 +751,7 @@ export default function Home() {
               productName="Sistema de Comunicación de Autoridad"
               price={29}
               location="mid_page"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-sm uppercase tracking-widest transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-base uppercase tracking-wider transition-all"
             >
               <span>QUIERO HABLAR CON AUTORIDAD</span>
               <span className="material-symbols-outlined text-lg">arrow_forward</span>

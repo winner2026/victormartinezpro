@@ -156,7 +156,7 @@ export default function LibrosPage() {
 
                 <Link
                   href={book.slug}
-                  className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-widest transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-base uppercase tracking-wider transition-colors"
                 >
                   <span>{book.ctaLabel}</span>
                   <span className="material-symbols-outlined text-base">arrow_forward</span>
@@ -181,7 +181,7 @@ export default function LibrosPage() {
           </div>
           <Link
             href="/sin_miedo_a_hablar"
-            className="px-6 py-3.5 rounded-xl border border-amber-400/50 text-amber-400 hover:bg-amber-400 hover:text-black font-black text-xs uppercase tracking-widest transition-colors shrink-0"
+            className="w-full md:w-auto text-center px-6 py-4 rounded-xl border border-amber-400/50 text-amber-400 hover:bg-amber-400 hover:text-black font-black text-sm sm:text-base uppercase tracking-wider transition-colors shrink-0"
           >
             Ver Formación Completa (USD 29)
           </Link>

@@ -228,7 +228,7 @@ export default function ProtocoloLandingClient() {
             productName={PRODUCT_NAME}
             price={PRODUCT_PRICE}
             category={PRODUCT_CATEGORY}
-            className="px-4 sm:px-5 py-2.5 min-h-[42px] rounded-full bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shrink-0"
+            className="px-4 sm:px-5 py-2.5 min-h-[42px] rounded-full bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 shrink-0"
           >
             <span>Obtener el Protocolo</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -272,7 +272,7 @@ export default function ProtocoloLandingClient() {
                 productName={PRODUCT_NAME}
                 price={PRODUCT_PRICE}
                 category={PRODUCT_CATEGORY}
-                className="w-full sm:w-auto px-7 py-4 min-h-[52px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.25)] flex items-center justify-center gap-2.5"
+                className="w-full sm:w-auto px-7 py-4 min-h-[54px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.25)] flex items-center justify-center gap-2.5"
               >
                 <span>Quiero el Protocolo ($9,99 USD)</span>
                 <ArrowRight className="w-4 h-4" />
@@ -710,7 +710,7 @@ export default function ProtocoloLandingClient() {
             productName={PRODUCT_NAME}
             price={PRODUCT_PRICE}
             category={PRODUCT_CATEGORY}
-            className="w-full max-w-md mx-auto py-4 px-8 min-h-[54px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm sm:text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2.5"
+            className="w-full max-w-md mx-auto py-4 px-8 min-h-[56px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2.5"
           >
             <span>Quiero Mi Libro ($9,99 USD)</span>
             <ArrowRight className="w-4 h-4" />
@@ -784,7 +784,7 @@ export default function ProtocoloLandingClient() {
             productName={PRODUCT_NAME}
             price={PRODUCT_PRICE}
             category={PRODUCT_CATEGORY}
-            className="inline-flex items-center justify-center gap-2.5 px-8 py-4 min-h-[52px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm uppercase tracking-wider transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 min-h-[54px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider transition-all"
           >
             <span>Obtener mi copia ($9,99 USD)</span>
             <ArrowRight className="w-4 h-4" />
@@ -826,7 +826,7 @@ export default function ProtocoloLandingClient() {
               productName={PRODUCT_NAME}
               price={PRODUCT_PRICE}
               category={PRODUCT_CATEGORY}
-              className="px-5 py-3 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm uppercase tracking-wider shrink-0 flex items-center gap-1.5"
+              className="px-5 py-3 min-h-[46px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase tracking-wider shrink-0 flex items-center gap-1.5"
             >
               <span>Comprar</span>
               <ArrowRight className="w-3.5 h-3.5" />

@@ -187,7 +187,7 @@ export default function SinMiedoLandingClient() {
             productName={PRODUCT_NAME}
             price={PRODUCT_PRICE}
             category={PRODUCT_CATEGORY}
-            className="px-4 sm:px-5 py-2.5 min-h-[42px] rounded-full bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shrink-0"
+            className="px-4 sm:px-5 py-2.5 min-h-[42px] rounded-full bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 shrink-0"
           >
             <span>Inscribirme al Curso</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export default function SinMiedoLandingClient() {
               productName={PRODUCT_NAME}
               price={PRODUCT_PRICE}
               category={PRODUCT_CATEGORY}
-              className="w-full sm:w-auto px-8 py-4 min-h-[52px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm sm:text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.25)] flex items-center justify-center gap-2.5"
+              className="w-full sm:w-auto px-8 py-4 min-h-[54px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.25)] flex items-center justify-center gap-2.5"
             >
               <span>Empezar Ahora (29 USD)</span>
               <ArrowRight className="w-4 h-4" />
@@ -399,7 +399,7 @@ export default function SinMiedoLandingClient() {
                 productName={PRODUCT_NAME}
                 price={PRODUCT_PRICE}
                 category={PRODUCT_CATEGORY}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm uppercase tracking-wider transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 min-h-[52px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider transition-all"
               >
                 <span>Acceder al Curso Ahora</span>
                 <ArrowRight className="w-4 h-4" />
@@ -602,7 +602,7 @@ export default function SinMiedoLandingClient() {
             productName={PRODUCT_NAME}
             price={PRODUCT_PRICE}
             category={PRODUCT_CATEGORY}
-            className="w-full max-w-md mx-auto py-4 px-8 min-h-[54px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm sm:text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2.5"
+            className="w-full max-w-md mx-auto py-4 px-8 min-h-[56px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2.5"
           >
             <span>Quiero Mi Curso (29 USD)</span>
             <ArrowRight className="w-4 h-4" />
