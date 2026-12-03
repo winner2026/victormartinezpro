@@ -71,16 +71,16 @@ const LOSS_COSTS = [
 
 const BEFORE_AFTER = {
   before: [
-    "Presentas características esperando que el cliente se convenza solo.",
-    "Sientes que presionar aleja al comprador, pero no sabes cómo guiarlo.",
-    "Dependes de bajar precios para cerrar una venta difícil.",
+    "Presentas características técnicas esperando que el cliente se convenza solo.",
+    "Persigues respuestas tras la reunión y sientes que insistir genera rechazo.",
+    "Terminas negociando descuentos porque no se percibe el valor de tu oferta.",
     "No aprovechas la prueba social ni tu autoridad como experto.",
   ],
   after: [
-    "Activas los 6 disparadores de ventas para captar atención e interés real.",
-    "Aplicas psicología inversa para presentar tu oferta sin generar rechazo.",
-    "Usas testimonios, reseñas y casos de éxito para generar confianza inmediata.",
-    "Comunicas desde la autoridad y guías al cliente hacia la compra.",
+    "Comunicas valor desde el primer minuto activando los 6 disparadores de ventas.",
+    "Comprendes las resistencias del comprador y adaptas tu presentación sin manipular ni presionar.",
+    "Utilizas pruebas de credibilidad y testimonios para generar confianza inmediata.",
+    "Conduces conversaciones comerciales con criterio, autoridad y claridad.",
   ],
 };
 
@@ -91,27 +91,31 @@ const CHAPTER_SYSTEM = [
     title: "Los 6 Potentes Disparadores de Ventas",
     description:
       "Herramientas concretas para persuadir con eficacia: cómo captar la atención desde el primer contacto, despertar interés genuino y guiar al cliente hacia la decisión de compra.",
+    outcome: "Aprende a captar la atención de un potencial comprador.",
   },
   {
     chapter: "Capítulo 02",
     icon: RefreshCw,
     title: "El Poder de la Psicología Inversa",
     description:
-      "Cómo presentar tus productos o servicios de manera atractiva para provocar una respuesta positiva en la mente del cliente, evitando la fricción de la venta agresiva.",
+      "Cómo comprender las resistencias naturales del comprador y adaptar la presentación de tu oferta sin manipular ni recurrir a la venta agresiva.",
+    outcome: "Comprende cómo presentar tu oferta sin generar resistencia.",
   },
   {
     chapter: "Capítulo 03",
     icon: Users,
     title: "El Mundo de la Prueba Social",
     description:
-      "Cómo estructurar y utilizar testimonios, reseñas y casos de éxito para construir confianza y credibilidad real en tu marca frente a nuevos compradores.",
+      "Cómo estructurar y utilizar testimonios, reseñas y casos reales para construir confianza y credibilidad frente a nuevos compradores.",
+    outcome: "Aprende a utilizar testimonios para generar confianza.",
   },
   {
     chapter: "Capítulo 04",
     icon: Award,
     title: "Conviértete en Autoridad en tu Negocio",
     description:
-      "Cómo construir tu reputación como experto en tu industria y aprovechar esa autoridad para influir en las decisiones de compra sin tener que perseguir clientes.",
+      "Cómo construir tu reputación profesional y aprovechar esa autoridad para respaldar tus propuestas sin tener que perseguir clientes.",
+    outcome: "Comunica tu experiencia para fortalecer tu credibilidad.",
   },
   {
     chapter: "Capítulo 05",
@@ -119,34 +123,51 @@ const CHAPTER_SYSTEM = [
     title: "Estrategias en Acción",
     description:
       "Consejos prácticos y ejemplos reales para llevar lo aprendido a tus conversaciones, presentaciones y procesos de venta de forma inmediata.",
+    outcome: "Aplica las estrategias en conversaciones comerciales.",
   },
 ];
 
-const CONCRETE_CAPABILITIES = [
-  "Captar la atención y despertar interés real en tu oferta.",
-  "Persuadir sin sonar insistente ni depender de presión artificial.",
-  "Usar la psicología inversa a favor de tu presentación comercial.",
-  "Convertir testimonios y reseñas en credibilidad que cierra ventas.",
-  "Posicionarte como una autoridad confiable en tu sector.",
-  "Aplicar ejemplos prácticos directamente en tu negocio.",
+const BOOK_SAMPLE_PAGES = [
+  {
+    pageLabel: "Muestra · Cap. 01",
+    title: "Por qué las características no venden por sí solas",
+    excerpt:
+      "Cuando enumeras lo que incluye tu servicio antes de que el cliente reconozca su problema, su mente lo filtra como un gasto. Primero debes activar atención sobre la brecha que hoy le cuesta dinero o tiempo.",
+  },
+  {
+    pageLabel: "Muestra · Cap. 02",
+    title: "Reducir la resistencia sin presionar",
+    excerpt:
+      "Cuanto más empujas una decisión, más se defiende el comprador. Al dar espacio para evaluar si realmente encaja con su necesidad, eliminas la tensión comercial y abres una conversación honesta.",
+  },
+  {
+    pageLabel: "Muestra · Cap. 03 y 04",
+    title: "Prueba social + criterio de autoridad",
+    excerpt:
+      "Un testimonio concreto de alguien con un problema similar vale más que diez adjetivos sobre tu producto. Sumado a una explicación clara de tu método, posiciona el precio como una inversión lógica.",
+  },
 ];
 
 const FAQS = [
   {
-    q: "¿Qué formato tiene este libro y cómo lo recibo?",
-    a: "Es un libro electrónico digital («Potentes Disparadores de Ventas: Persuade a tus Clientes para Comprar») en español. Tras completar tu compra, recibes acceso inmediato para leerlo desde cualquier dispositivo.",
+    q: "¿Qué formato tiene este libro, cuántos capítulos incluye y cómo lo recibo?",
+    a: "Es un e-book digital en español de 5 capítulos completos («Potentes Disparadores de Ventas: Persuade a tus Clientes para Comprar»). Tras completar tu compra en Hotmart, recibes acceso digital inmediato para leerlo en móvil, tablet u ordenador.",
   },
   {
-    q: "¿Para quién está pensado?",
-    a: "Para emprendedores, profesionales, vendedores y dueños de negocio que quieren mejorar su capacidad de influir, negociar y persuadir a sus clientes para impulsar sus ventas.",
+    q: "¿Para quién está pensado exactamente?",
+    a: "Para emprendedores, profesionales independientes, consultores, vendedores y dueños de negocio que tienen un buen producto o servicio, pero necesitan comunicar su valor con mayor claridad y credibilidad.",
+  },
+  {
+    q: "¿Cómo puedo aplicar lo que enseña si no soy vendedor profesional?",
+    a: "No necesitas técnicas agresivas de cierre. El libro está diseñado para cualquier persona que deba presentar propuestas, defender honorarios o responder dudas de clientes en conversaciones reales.",
   },
   {
     q: "¿Es teoría abstracta o incluye aplicación práctica?",
-    a: "Además de explicar los fundamentos de persuasión, prueba social, psicología inversa y autoridad, el Capítulo 5 está dedicado a consejos prácticos y ejemplos reales para implementar de inmediato.",
+    a: "Además de explicar los fundamentos de psicología de compra, prueba social, psicología inversa y autoridad, el Capítulo 5 está dedicado a consejos prácticos y ejemplos reales para implementar de inmediato.",
   },
   {
-    q: "¿Cómo funciona el pago y el acceso?",
-    a: "El pago es único de $4,99 USD. Al hacer clic en cualquiera de los botones de compra irás directamente a la página de pago segura, donde verás el equivalente en tu moneda local y los medios de pago disponibles.",
+    q: "¿Cómo funciona el pago y qué dispositivos son compatibles?",
+    a: "El pago es único de USD 4,99 a través de Hotmart (tarjeta o medios locales habilitados según tu país). El archivo digital es compatible con cualquier teléfono, tablet o computadora.",
   },
 ];
 
@@ -175,11 +196,11 @@ export default function PersuasionLandingClient() {
       <header className="sticky top-0 z-40 w-full bg-[#070709]/90 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 select-none">
-            <span className="font-display font-bold tracking-tight text-lg sm:text-xl text-white">
-              victor<span className="text-amber-400">martinezpro</span>
-            </span>
+            <a href="/" className="font-display font-bold tracking-tight text-lg sm:text-xl text-white hover:text-amber-400 transition-colors">
+              VÍCTOR <span className="text-amber-400">MARTÍNEZ</span>
+            </a>
             <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-neutral-300">
-              Negociación y Persuasión
+              Comunicación de Autoridad · Biblioteca
             </span>
           </div>
 
@@ -208,22 +229,22 @@ export default function PersuasionLandingClient() {
           <div className="lg:col-span-7 space-y-6 text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/15 border border-red-500/30 text-red-300 text-xs font-semibold uppercase tracking-widest">
               <span className="w-2 h-2 rounded-full bg-red-500" />
-              Libro Digital · Negociación y Persuasión
+              Línea Editorial · Negociación y Persuasión
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.3rem] font-bold tracking-tight text-white leading-[1.08]">
-              Deja de perseguir clientes y aprende a{" "}
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.1rem] font-bold tracking-tight text-white leading-[1.08] uppercase">
+              DEJA DE PERSEGUIR CLIENTES.{" "}
               <span className="text-amber-400">
-                influir en sus decisiones de compra.
+                APRENDE A CONSTRUIR RAZONES PARA QUE TE COMPREN.
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-2xl">
-              Con{" "}
+              Descubre cómo utilizar la{" "}
               <strong className="text-white font-semibold">
-                Potentes Disparadores de Ventas: Persuade a tus Clientes para Comprar
-              </strong>
-              , pasas de improvisar argumentos o competir por precio a comunicar valor con autoridad, psicología inversa y prueba social real.
+                psicología de compra, la autoridad y la prueba social
+              </strong>{" "}
+              para comunicar el valor de tu oferta y persuadir sin recurrir a la presión comercial.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
@@ -238,42 +259,47 @@ export default function PersuasionLandingClient() {
                 category={PRODUCT_CATEGORY}
                 className="w-full sm:w-auto px-7 py-4 min-h-[54px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.25)] flex items-center justify-center gap-2.5"
               >
-                <span>Quiero Mi Libro ($4,99 USD)</span>
+                <span>QUIERO MI LIBRO — USD 4,99</span>
                 <ArrowRight className="w-4 h-4" />
               </CtaButton>
 
               <a
-                href="#sistema"
+                href="#muestra"
                 className="w-full sm:w-auto px-6 py-4 min-h-[52px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2"
               >
                 <BookOpen className="w-4 h-4 text-amber-400" />
-                <span>Ver qué aprenderás</span>
+                <span>Ver muestra del libro</span>
               </a>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-400 pt-1">
               <span className="flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5 text-amber-400" />
-                E-BOOK en español
+                E-book en español
               </span>
               <span className="flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-amber-400" />
-                Pago único de $4,99 USD
+                Pago único
               </span>
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-                Acceso inmediato tras la compra
+                Acceso digital inmediato
               </span>
             </div>
           </div>
 
           <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative w-full max-w-[340px] sm:max-w-[400px]">
+            <div className="relative w-full max-w-[360px] sm:max-w-[420px]">
               <div className="absolute -inset-4 bg-gradient-to-tr from-red-600/20 via-amber-500/15 to-transparent rounded-3xl blur-2xl pointer-events-none" />
               <img
                 src="/nego-persuasion-3d.jpg"
                 alt="Negociación y Persuasión: Cómo Influenciar y Convencer para Alcanzar el Éxito"
                 className="relative z-10 w-full h-auto rounded-2xl border border-white/15 shadow-2xl"
+              />
+              <img
+                src="/nego-persuasion-mockup.jpg"
+                alt="Vista digital del E-book en dispositivo"
+                className="relative z-20 -mt-12 ml-auto w-44 sm:w-52 h-auto rounded-xl border-2 border-amber-400/50 shadow-2xl"
               />
             </div>
           </div>
@@ -288,7 +314,7 @@ export default function PersuasionLandingClient() {
               Por qué se frenan tus ventas
             </span>
             <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
-              Tener un buen producto no basta si no sabes cómo decide el comprador.
+              Tener un buen producto no significa que sepas comunicar por qué alguien debería comprarlo.
             </h2>
             <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
               Cuando una conversación comercial no avanza, casi siempre se repite uno de estos escenarios:
@@ -441,6 +467,9 @@ export default function PersuasionLandingClient() {
                   <p className="text-sm text-neutral-300 leading-relaxed">
                     {item.description}
                   </p>
+                  <p className="text-xs font-semibold text-amber-400 pt-2 border-t border-white/10">
+                    Resultado práctico: {item.outcome}
+                  </p>
                 </div>
               );
             })}
@@ -448,28 +477,64 @@ export default function PersuasionLandingClient() {
         </div>
       </section>
 
-      {/* 6. BENEFICIOS CONCRETOS (CLARO) */}
-      <section className="bg-[#E5E7EB] text-[#0A0A0D] py-16 sm:py-20 px-4 sm:px-6 border-b border-neutral-200">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-10 space-y-2">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-red-600">
-              Resultados prácticos
+      {/* 6. DEMOSTRACIÓN PRÁCTICA Y MUESTRA DEL LIBRO (CLARO) */}
+      <section id="muestra" className="bg-[#E5E7EB] text-[#0A0A0D] py-16 sm:py-20 px-4 sm:px-6 border-b border-neutral-200">
+        <div className="max-w-5xl mx-auto space-y-12">
+          <div className="rounded-3xl bg-[#070709] text-white p-7 sm:p-10 border border-amber-500/30 space-y-5">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
+              Demostración práctica de contenido
             </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
-              Qué podrás aplicar en tus próximas conversaciones de venta
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+              Cómo aplicar un disparador ante el clásico «lo voy a pensar»
             </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm leading-relaxed">
+              <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-red-400">
+                  Respuesta improvisada (genera presión)
+                </p>
+                <p className="text-neutral-300">
+                  «¿Por qué lo tienes que pensar? Si cierras hoy te hago un 10% de descuento.» → El cliente siente urgencia artificial y baja la percepción de valor.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-400">
+                  Aplicación estratégica (psicología inversa + prueba social)
+                </p>
+                <p className="text-neutral-200">
+                  «Tiene todo sentido evaluarlo con calma; de hecho, solo trabajamos con quienes ven claro el retorno desde la primera semana. ¿Qué punto específico te gustaría confirmar para saber si aplica a tu caso?» → Reduces resistencia y detectas la objeción real.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {CONCRETE_CAPABILITIES.map((cap, idx) => (
-              <div
-                key={idx}
-                className="flex items-start gap-3 p-4 rounded-xl bg-[#F1F3F5] border border-neutral-300 shadow-sm"
-              >
-                <CheckCircle2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                <span className="text-sm sm:text-base text-neutral-800">{cap}</span>
-              </div>
-            ))}
+          <div className="space-y-6">
+            <div className="text-center space-y-2">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-red-600">
+                Vista previa del interior
+              </span>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                Muestra de lectura del libro
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {BOOK_SAMPLE_PAGES.map((sample) => (
+                <div
+                  key={sample.pageLabel}
+                  className="p-6 rounded-2xl bg-[#F1F3F5] border border-neutral-300 shadow-sm space-y-3"
+                >
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-amber-700 bg-amber-500/15 px-2.5 py-1 rounded-full">
+                    {sample.pageLabel}
+                  </span>
+                  <h4 className="font-display font-bold text-lg text-[#0A0A0D]">
+                    {sample.title}
+                  </h4>
+                  <p className="text-sm text-neutral-700 leading-relaxed">
+                    “{sample.excerpt}”
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -491,16 +556,16 @@ export default function PersuasionLandingClient() {
 
             <div className="md:col-span-8 space-y-4">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
-                Respaldo de marca
+                VÍCTOR MARTÍNEZ · Docente y divulgador de comunicación
               </span>
               <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
-                Comunicación orientada a influir con criterio y claridad.
+                Comunicación de Autoridad aplicada a conversaciones comerciales.
               </h3>
               <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                Víctor Martínez es docente uruguayo de Educación Secundaria y Educación Técnico Profesional, con más de 20 años de experiencia en Lengua y Comunicación.
+                Con más de 20 años de experiencia docente en Lengua y Comunicación, Víctor Martínez desarrolla recursos prácticos para comprender y mejorar la manera en que las personas hablan, argumentan, negocian y persuaden.
               </p>
               <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                A través de <strong className="text-white">@victormartinezpro</strong>, reúne recursos prácticos para hablar, negociar y persuadir con mayor autoridad en entornos profesionales y comerciales.
+                Su enfoque integra conocimientos de comunicación, oratoria, psicología del comportamiento y estrategias de influencia aplicadas a situaciones profesionales y comerciales. A través de <strong className="text-white">Víctor Martínez | Comunicación de Autoridad</strong>, comparte herramientas para comunicar con claridad, proyectar credibilidad y conseguir que las ideas tengan mayor influencia.
               </p>
             </div>
           </div>
@@ -524,23 +589,19 @@ export default function PersuasionLandingClient() {
           <div className="max-w-md mx-auto text-left space-y-3 mb-8 bg-white/[0.04] border border-white/10 p-5 sm:p-6 rounded-2xl">
             <div className="flex items-start gap-2.5 text-sm text-neutral-200">
               <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Capítulo 1: Los 6 Potentes Disparadores de Ventas.</span>
+              <span>Formato: E-book digital en español (5 capítulos completos).</span>
             </div>
             <div className="flex items-start gap-2.5 text-sm text-neutral-200">
               <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Capítulo 2: Técnica de Psicología Inversa aplicada a ventas.</span>
+              <span>Acceso inmediato vía Hotmart tras confirmar el pago.</span>
             </div>
             <div className="flex items-start gap-2.5 text-sm text-neutral-200">
               <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Capítulo 3: Estrategia de Prueba Social y credibilidad.</span>
+              <span>Compatible con móvil, tablet y ordenador.</span>
             </div>
             <div className="flex items-start gap-2.5 text-sm text-neutral-200">
               <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Capítulo 4: Cómo construir Autoridad en tu industria.</span>
-            </div>
-            <div className="flex items-start gap-2.5 text-sm text-neutral-200">
-              <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Capítulo 5: Consejos prácticos y ejemplos reales de aplicación.</span>
+              <span>Incluye psicología de compra, prueba social, psicología inversa, autoridad y ejemplos reales.</span>
             </div>
           </div>
 
