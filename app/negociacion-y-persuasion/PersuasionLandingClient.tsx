@@ -296,11 +296,6 @@ export default function PersuasionLandingClient() {
                 alt="Negociación y Persuasión: Cómo Influenciar y Convencer para Alcanzar el Éxito"
                 className="relative z-10 w-full h-auto rounded-2xl border border-white/15 shadow-2xl"
               />
-              <img
-                src="/nego-persuasion-mockup.jpg"
-                alt="Vista digital del E-book en dispositivo"
-                className="relative z-20 -mt-12 ml-auto w-44 sm:w-52 h-auto rounded-xl border-2 border-amber-400/50 shadow-2xl"
-              />
             </div>
           </div>
         </div>
