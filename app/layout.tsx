@@ -15,10 +15,6 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "victormartinezpro | Entrenamiento vocal",
   description: "Entrena tu oratoria con ejercicios breves y un diagnóstico vocal gratuito para descubrir qué practicar primero.",
-  icons: {
-    icon: "/logo-new.png",
-    apple: "/logo-new.png",
-  },
 };
 
 import { Suspense } from "react";
