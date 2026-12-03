@@ -2,7 +2,6 @@ export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/db/client";
-import { recordFunnelEvent } from "@/lib/events/funnelTracker";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
 const REVERSAL_EVENTS = new Set([
@@ -13,13 +12,41 @@ const REVERSAL_EVENTS = new Set([
   "PURCHASE_EXPIRED",
 ]);
 
+const EMAIL_REGEX = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
+const UNTRUSTED_EMAIL_PREFIXES = ["noreply@", "no-reply@", "donotreply@", "unknown@"];
+
+export function normalizeTrustedEmail(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const email = raw.trim().toLowerCase();
+  if (email.length < 5 || email.length > 254) return null;
+  if (!EMAIL_REGEX.test(email)) return null;
+  if (UNTRUSTED_EMAIL_PREFIXES.some((prefix) => email.startsWith(prefix))) {
+    return null;
+  }
+  return email;
+}
+
+class DuplicateWebhookError extends Error {
+  constructor() {
+    super("DUPLICATE_WEBHOOK");
+  }
+}
+
+class MissingPriorPurchaseError extends Error {
+  constructor() {
+    super("NO_PRIOR_PURCHASE");
+  }
+}
+
 /**
  * POST /api/webhooks/hotmart
  *
  * - Valida x-hotmart-hottok.
- * - Deduplica por transacción para evitar doble conteo (ej. PURCHASE_APPROVED + PURCHASE_COMPLETE).
- * - Crea User automáticamente si el comprador aún no tenía cuenta registrada.
- * - Registra PURCHASE_REVERSED ante cancelaciones, reembolsos o contracargos.
+ * - Ejecuta en una transacción atómica (prisma.$transaction) el registro del
+ *   WebhookEvent y el FunnelEvent para evitar inconsistencias ante fallos o reintentos.
+ * - Deduplica por transacción (hotmart:purchase:<tx> / hotmart:reversal:<tx>).
+ * - Exige compra previa registrada antes de aceptar una reversión (PURCHASE_REVERSED).
+ * - Valida estrictamente el correo del comprador antes de vincular/crear User.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -59,7 +86,6 @@ export async function POST(req: NextRequest) {
     const isApproved = APPROVED_EVENTS.has(eventType);
     const isReversal = REVERSAL_EVENTS.has(eventType);
 
-    // Clave idempotente por transacción y categoría (compra vs reversión)
     const idempotencyKey = transaction
       ? isApproved
         ? `hotmart:purchase:${transaction}`
@@ -68,29 +94,105 @@ export async function POST(req: NextRequest) {
         : `hotmart:${eventType}:${transaction}`
       : `hotmart:event:${rawEventId}`;
 
-    const existing = await prisma.webhookEvent
-      .findUnique({ where: { eventId: idempotencyKey } })
-      .catch(() => null);
+    const trustedEmail = normalizeTrustedEmail(payload.data?.buyer?.email);
+    const buyerName = String(payload.data?.buyer?.name || "").trim();
+    const productId = String(payload.data?.product?.id || "");
+    const productName = String(payload.data?.product?.name || "");
+    const price = payload.data?.purchase?.price?.value ?? null;
+    const currency = payload.data?.purchase?.price?.currency_value || "USD";
 
-    if (existing) {
-      return NextResponse.json({
-        success: true,
-        duplicate: true,
-        eventId: idempotencyKey,
+    const txResult = await prisma.$transaction(async (tx) => {
+      const existing = await tx.webhookEvent.findUnique({
+        where: { eventId: idempotencyKey },
+        select: { id: true },
       });
-    }
 
-    await prisma.webhookEvent
-      .create({
+      if (existing) {
+        throw new DuplicateWebhookError();
+      }
+
+      if (isReversal) {
+        if (!transaction) {
+          throw new MissingPriorPurchaseError();
+        }
+        const priorPurchase = await tx.webhookEvent.findUnique({
+          where: { eventId: `hotmart:purchase:${transaction}` },
+          select: { id: true },
+        });
+        if (!priorPurchase) {
+          throw new MissingPriorPurchaseError();
+        }
+      }
+
+      await tx.webhookEvent.create({
         data: {
           eventId: idempotencyKey,
           provider: "hotmart",
           status: isApproved || isReversal ? "success" : "ignored",
         },
-      })
-      .catch((err) => console.warn("[HOTMART_WEBHOOK] Error guardando WebhookEvent:", err));
+      });
 
-    if (!isApproved && !isReversal) {
+      if (!isApproved && !isReversal) {
+        return {
+          ignored: true as const,
+          userId: null,
+          funnelEventName: null,
+        };
+      }
+
+      let buyerUserId: string | null = null;
+      if (trustedEmail) {
+        if (isApproved) {
+          const user = await tx.user.upsert({
+            where: { email: trustedEmail },
+            update: {
+              ...(buyerName ? { name: buyerName } : {}),
+            },
+            create: {
+              email: trustedEmail,
+              name: buyerName || null,
+              plan: "STARTER",
+            },
+            select: { id: true },
+          });
+          buyerUserId = user.id;
+        } else {
+          // En reversiones nunca creamos un usuario nuevo; solo vinculamos si existe
+          const existingUser = await tx.user.findUnique({
+            where: { email: trustedEmail },
+            select: { id: true },
+          });
+          buyerUserId = existingUser?.id ?? null;
+        }
+      }
+
+      const funnelEventName = isApproved ? "PURCHASE_COMPLETED" : "PURCHASE_REVERSED";
+
+      await tx.funnelEvent.create({
+        data: {
+          userId: buyerUserId,
+          eventName: funnelEventName,
+          metadata: {
+            provider: "hotmart",
+            transaction: transaction || rawEventId,
+            productId,
+            productName,
+            price,
+            currency,
+            buyerEmail: trustedEmail,
+            hotmartEvent: eventType,
+          },
+        },
+      });
+
+      return {
+        ignored: false as const,
+        userId: buyerUserId,
+        funnelEventName,
+      };
+    });
+
+    if (txResult.ignored) {
       return NextResponse.json({
         success: true,
         ignored: true,
@@ -98,62 +200,38 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const buyerEmail = String(payload.data?.buyer?.email || "")
-      .trim()
-      .toLowerCase();
-    const buyerName = String(payload.data?.buyer?.name || "").trim();
-    const productId = String(payload.data?.product?.id || "");
-    const productName = String(payload.data?.product?.name || "");
-    const price = payload.data?.purchase?.price?.value ?? null;
-    const currency = payload.data?.purchase?.price?.currency_value || "USD";
-
-    // Vincular o crear usuario si el comprador aún no tenía cuenta registrada
-    let buyerUserId: string | null = null;
-    if (buyerEmail) {
-      try {
-        const user = await prisma.user.upsert({
-          where: { email: buyerEmail },
-          update: {
-            ...(buyerName ? { name: buyerName } : {}),
-          },
-          create: {
-            email: buyerEmail,
-            name: buyerName || null,
-            plan: isApproved ? "STARTER" : "FREE",
-          },
-          select: { id: true },
-        });
-        buyerUserId = user.id;
-      } catch (userErr) {
-        console.warn("[HOTMART_WEBHOOK] No se pudo vincular/crear User:", userErr);
-      }
-    }
-
-    const funnelEventName = isApproved ? "PURCHASE_COMPLETED" : "PURCHASE_REVERSED";
-
-    await recordFunnelEvent({
-      userId: buyerUserId,
-      eventName: funnelEventName,
-      metadata: {
-        provider: "hotmart",
-        transaction: transaction || rawEventId,
-        productId,
-        productName,
-        price,
-        currency,
-        buyerEmail: buyerEmail || null,
-        hotmartEvent: eventType,
-      },
-    });
-
     return NextResponse.json({
       success: true,
       recorded: true,
-      eventName: funnelEventName,
-      userId: buyerUserId,
+      eventName: txResult.funnelEventName,
+      userId: txResult.userId,
       eventId: idempotencyKey,
     });
-  } catch (error) {
+  } catch (error: unknown) {
+    if (error instanceof DuplicateWebhookError) {
+      return NextResponse.json({
+        success: true,
+        duplicate: true,
+      });
+    }
+    if (error instanceof MissingPriorPurchaseError) {
+      return NextResponse.json({
+        success: true,
+        ignored: true,
+        reason: "NO_PRIOR_PURCHASE",
+      });
+    }
+    const prismaCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? String((error as { code?: unknown }).code)
+        : "";
+    if (prismaCode === "P2002") {
+      return NextResponse.json({
+        success: true,
+        duplicate: true,
+      });
+    }
+
     console.error("[HOTMART_WEBHOOK] Error:", error);
     return NextResponse.json(
       { error: "Error procesando webhook de Hotmart" },
