@@ -712,7 +712,7 @@ export default function ProtocoloLandingClient() {
             category={PRODUCT_CATEGORY}
             className="w-full max-w-md mx-auto py-4 px-8 min-h-[54px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm sm:text-base uppercase tracking-wider transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2.5"
           >
-            <span>Adquirir el Protocolo Ahora</span>
+            <span>Quiero Mi Libro ($9,99 USD)</span>
             <ArrowRight className="w-4 h-4" />
           </CtaButton>
 

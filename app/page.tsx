@@ -675,17 +675,13 @@ export default function Home() {
             </p>
           </div>
 
-          <CtaButton
-            href={CHECKOUT_URL}
-            productId="sin-miedo-a-hablar"
-            productName="Sistema de Comunicación de Autoridad"
-            price={29}
-            location="pricing"
+          <Link
+            href="/sin_miedo_a_hablar"
             className="w-full inline-flex items-center justify-center gap-3 px-8 py-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-sm uppercase tracking-widest transition-all"
           >
             <span>QUIERO DESARROLLAR MI COMUNICACIÓN DE AUTORIDAD</span>
             <span className="material-symbols-outlined text-lg">arrow_forward</span>
-          </CtaButton>
+          </Link>
 
           <p className="text-xs sm:text-sm text-slate-400">
             Accede a la formación, comienza a practicar y desarrolla progresivamente tus habilidades comunicativas.
