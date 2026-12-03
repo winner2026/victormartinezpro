@@ -34,6 +34,25 @@ export const authOptions = {
               }
             });
           }
+
+          // Vincular de forma segura si existe cookie firmada de onboarding del mismo correo
+          try {
+            const { cookies } = await import("next/headers");
+            const { ONBOARDING_COOKIE_NAME, verifyOnboardingUserId } = await import("@/lib/auth/visitorIdentity");
+            const { linkOnboardingGuestToAuthenticatedUser } = await import("@/lib/auth/resolveCanonicalUser");
+            const cookieStore = await cookies();
+            const onboardingId = verifyOnboardingUserId(cookieStore.get(ONBOARDING_COOKIE_NAME)?.value);
+            if (onboardingId && onboardingId !== dbUser.id) {
+              await linkOnboardingGuestToAuthenticatedUser({
+                onboardingUserId: onboardingId,
+                authenticatedUserId: dbUser.id,
+                authenticatedEmail: user.email,
+              });
+            }
+          } catch (linkErr) {
+            console.warn("[AUTH] Onboarding link skipped:", linkErr);
+          }
+
           token.sub = dbUser.id; // Override Google ID with Prisma ID!
         } catch (e) {
           console.error("JWT Error syncing user:", e);

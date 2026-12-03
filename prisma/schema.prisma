@@ -190,3 +190,19 @@ model OnboardingProfile {
 
   @@map("onboarding_profiles")
 }
+
+// Eventos verificables del embudo comercial y entrenamiento (Fase 2)
+model FunnelEvent {
+  id          String   @id @default(uuid())
+  userId      String?  @map("user_id")
+  anonymousId String?  @map("anonymous_id")
+  sessionId   String?  @map("session_id")
+  eventName   String   @map("event_name")
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([anonymousId, createdAt(sort: Desc)])
+  @@index([eventName, createdAt(sort: Desc)])
+  @@map("funnel_events")
+}

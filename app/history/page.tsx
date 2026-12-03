@@ -1,38 +1,42 @@
 import { prisma } from "@/infrastructure/db/client";
 import HistoryView from "./HistoryView";
-import { getOrCreateVisitorIdServer } from "@/lib/auth/visitorIdentity";
+import { resolveCanonicalUser } from "@/lib/auth/resolveCanonicalUser";
 import { VoiceSessionStore } from "@/infrastructure/db/voiceSessionStore";
 
-export default async function HistoryPage() {
-  // Obtener la identidad del visitante garantizada por cookie firmada HttpOnly
-  const { visitorId } = await getOrCreateVisitorIdServer();
+export const dynamic = "force-dynamic";
 
-  console.log(`[HISTORY] Fetching sessions for visitorId: ${visitorId}`);
+export default async function HistoryPage() {
+  const identity = await resolveCanonicalUser();
 
   let serializedSessions: any[] = [];
   let videos: any[] = [];
   let books: any[] = [];
 
   try {
-    // Obtener sesiones reales de la base de datos aisladas estrictamente por visitorId
-    serializedSessions = await VoiceSessionStore.getSessionsByVisitor(visitorId);
+    if (identity.userId) {
+      serializedSessions = await VoiceSessionStore.getSessionsByVisitor(
+        identity.userId
+      );
+    }
 
     try {
       videos = await prisma.resource.findMany({
         where: { type: "VIDEO" },
-        take: 6
+        take: 6,
       });
 
       books = await prisma.resource.findMany({
         where: { type: "BOOK" },
-        take: 6
+        take: 6,
       });
-    } catch (resourceErr) {
+    } catch {
       // Ignore if resources table is empty in dev
     }
   } catch (err) {
     console.warn("[HISTORY] Database query error:", err);
   }
 
-  return <HistoryView videos={videos} books={books} sessions={serializedSessions} />;
+  return (
+    <HistoryView videos={videos} books={books} sessions={serializedSessions} />
+  );
 }

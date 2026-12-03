@@ -52,7 +52,7 @@ export default function ArchetypeDashboardPanel({
   const progressRatio = isUnanswered ? 0 : Math.min(1, answeredCount / 12);
 
   // Clasificación dinámica del Arquetipo de Voz según las elecciones actuales del usuario
-  const activeArchetype: VoiceArchetype = useMemo(() => {
+  const activeArchetype: VoiceArchetype | null = useMemo(() => {
     return calculateVoiceArchetype(answers);
   }, [answers]);
 
@@ -63,7 +63,6 @@ export default function ArchetypeDashboardPanel({
   // 5 Dimensiones Acústicas Forenses:
   // Si no se ha respondido nada, TODOS parten desde 0 y en gris absoluto.
   const dimensions: DimensionData[] = useMemo(() => {
-    const arc = activeArchetype;
 
     if (isUnanswered) {
       return [
@@ -550,7 +549,7 @@ export default function ArchetypeDashboardPanel({
                 </span>
                 <span className="text-slate-400 font-normal">
                   {" "}-{" "}
-                  {revealArchetype
+                  {revealArchetype && activeArchetype
                     ? activeArchetype.name
                     : isUnanswered
                     ? "Calibración en Reposo"
@@ -558,7 +557,7 @@ export default function ArchetypeDashboardPanel({
                 </span>
               </h3>
               <p className="text-xs text-slate-400 font-medium mt-0.5 line-clamp-1">
-                {revealArchetype
+                {revealArchetype && activeArchetype
                   ? activeArchetype.tagline
                   : isUnanswered
                   ? "Selecciona tu primera respuesta para iniciar el análisis"
@@ -616,10 +615,10 @@ export default function ArchetypeDashboardPanel({
             </h4>
             <span
               className={`text-[10px] font-mono border px-2.5 py-0.5 rounded font-bold uppercase transition-all duration-300 ${
-                !revealArchetype ? "bg-white/5 border-white/10 text-slate-400" : ""
+                !revealArchetype || !activeArchetype ? "bg-white/5 border-white/10 text-slate-400" : ""
               }`}
               style={
-                !revealArchetype
+                !revealArchetype || !activeArchetype
                   ? {}
                   : {
                       backgroundColor: `${activeArchetype.themeColor}20`,
@@ -629,7 +628,7 @@ export default function ArchetypeDashboardPanel({
                     }
               }
             >
-              {revealArchetype
+              {revealArchetype && activeArchetype
                 ? activeArchetype.name
                 : isUnanswered
                 ? "CALIBRACIÓN EN REPOSO"
@@ -641,7 +640,7 @@ export default function ArchetypeDashboardPanel({
               ? "text-slate-500"
               : "text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.3)]"
           }`}>
-            {revealArchetype ? activeArchetype.code : isUnanswered ? "EN ESPERA" : `${answeredCount}/12`}
+            {revealArchetype && activeArchetype ? activeArchetype.code : isUnanswered ? "EN ESPERA" : `${answeredCount}/12`}
           </span>
         </div>
 

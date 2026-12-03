@@ -2,6 +2,7 @@
 
 import React from "react";
 import { trackBeginCheckout } from "@/lib/analytics/gtag";
+import { trackFunnelEvent } from "@/lib/events/logEvent";
 
 interface CtaButtonProps {
   href: string;
@@ -36,6 +37,13 @@ export default function CtaButton({
       price,
       category,
       currency: "USD",
+      location,
+    });
+    trackFunnelEvent("CHECKOUT_STARTED", {
+      itemId: productId,
+      itemName: productName,
+      price,
+      category,
       location,
     });
   };

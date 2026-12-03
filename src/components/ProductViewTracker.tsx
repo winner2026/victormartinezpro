@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { trackViewItem } from "@/lib/analytics/gtag";
+import { trackFunnelEvent } from "@/lib/events/logEvent";
 
 export default function ProductViewTracker({
   itemId,
@@ -21,6 +22,12 @@ export default function ProductViewTracker({
       price,
       category,
       currency: "USD",
+    });
+    trackFunnelEvent("PRODUCT_VIEWED", {
+      itemId,
+      itemName,
+      price,
+      category,
     });
   }, [itemId, itemName, price, category]);
 

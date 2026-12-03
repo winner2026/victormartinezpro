@@ -1,11 +1,16 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { trackFunnelEvent } from '@/lib/events/logEvent';
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    trackFunnelEvent('VISITA');
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#050505] text-slate-100 font-sans flex flex-col items-center selection:bg-amber-500/30 overflow-x-hidden relative">

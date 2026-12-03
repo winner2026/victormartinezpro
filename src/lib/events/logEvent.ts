@@ -55,34 +55,54 @@ export type EventMetadata = {
  *
  * Sends event to API for server-side persistence
  */
+export async function trackFunnelEvent(
+  eventName: string,
+  metadata: EventMetadata = {},
+  sessionId?: string
+): Promise<void> {
+  try {
+    if (typeof window === "undefined") return;
+    fetch("/api/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        eventName,
+        sessionId: sessionId || null,
+        metadata: {
+          ...metadata,
+          path: window.location.pathname,
+          timestamp: Date.now(),
+        },
+      }),
+    }).catch(() => {});
+  } catch {}
+}
+
 export async function logEvent(
   event: EventName,
   metadata: EventMetadata = {}
 ): Promise<void> {
   try {
-    // Get userId from localStorage
-    const userId = localStorage.getItem("oratoria_user_id");
+    const userId =
+      localStorage.getItem("user_id") ||
+      localStorage.getItem("oratoria_user_id");
     if (!userId) {
-      console.warn("[EVENT] No userId found, skipping event:", event);
+      await trackFunnelEvent(event, metadata);
       return;
     }
 
-    // Log locally for debugging
-    console.log(`[EVENT] ${event}`, metadata);
-
-    // Send to API (fire and forget, non-blocking)
     fetch("/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      keepalive: true,
       body: JSON.stringify({
-        userId,
-        event,
-        metadata,
+        eventName: event,
+        metadata: {
+          ...metadata,
+          timestamp: Date.now(),
+        },
       }),
-    }).catch((error) => {
-      console.error("[EVENT] Failed to log event:", error);
-    });
-  } catch (error) {
-    console.error("[EVENT] Error logging event:", error);
-  }
+    }).catch(() => {});
+  } catch {}
 }

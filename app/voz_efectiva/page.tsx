@@ -5,6 +5,13 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AudioVisualizer from "@/components/AudioVisualizer";
+import {
+  evaluateDeclaredDiagnostic,
+  type DeclaredDiagnosticResult,
+  type FirstPracticeGuide,
+  type RecommendedProgram,
+} from "@/domain/archetype/ArchetypeEngine";
+import { trackFunnelEvent } from "@/lib/events/logEvent";
 
 
 interface MetricExplanation {
@@ -72,6 +79,16 @@ interface AnalysisResultData {
       recommendedTrainingFocus: string;
       actionablePrescription: string;
     };
+    declaredArchetype?: {
+      id: string;
+      name: string;
+      code: string;
+    } | null;
+    aligned?: boolean | null;
+    primaryObstacle?: DeclaredDiagnosticResult["primaryObstacle"] | null;
+    developmentNeeds?: string[];
+    firstPractice?: FirstPracticeGuide;
+    recommendedProduct?: RecommendedProgram;
     distancePercent: number;
     matchScore: number;
     bottleneckDimension: string;
@@ -88,15 +105,23 @@ export default function VozEfectivaPage() {
   const isAuthenticated = status === "authenticated" && (session?.user as any)?.id !== "guest-1";
   const [hasOnboardingProfile, setHasOnboardingProfile] = useState(false);
   const [userName, setUserName] = useState("");
+  const [localDeclaredDiagnostic, setLocalDeclaredDiagnostic] = useState<DeclaredDiagnosticResult | null>(null);
 
   useEffect(() => {
     try {
       const uid = localStorage.getItem("user_id");
       const email = localStorage.getItem("user_email");
       const name = localStorage.getItem("user_name");
+      const rawAnswers = localStorage.getItem("user_onboarding_answers");
       if (name) setUserName(name);
       if (uid && email) {
         setHasOnboardingProfile(true);
+      }
+      if (rawAnswers) {
+        const parsed = JSON.parse(rawAnswers);
+        if (parsed && typeof parsed === "object") {
+          setLocalDeclaredDiagnostic(evaluateDeclaredDiagnostic(parsed));
+        }
       }
     } catch {}
   }, []);
@@ -228,6 +253,14 @@ export default function VozEfectivaPage() {
       const json = await res.json();
       if (res.ok && json.success && json.data) {
         setAnalysisResult(json.data);
+        trackFunnelEvent("DIAGNOSTIC_VIEWED", {
+          observedArchetypeId: json.data.archetypeComparison?.targetArchetype?.id || null,
+          recommendedProductId: json.data.archetypeComparison?.recommendedProduct?.id || null,
+          authorityScore: json.data.authorityScore?.score ?? null,
+        });
+        try {
+          localStorage.setItem("voiceAnalysisResult", JSON.stringify(json.data));
+        } catch {}
       } else {
         setErrorMessage(json.error || "No se pudo procesar el análisis de voz.");
       }
@@ -512,57 +545,163 @@ export default function VozEfectivaPage() {
               </p>
             </div>
 
-            {/* Tipo de Líder Vocal Determinado por el Ejercicio de Voz */}
-            {analysisResult.archetypeComparison && (
-              <div className="p-5 rounded-2xl bg-[#0c1424] border border-cyan-500/30 space-y-3 shadow-lg">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5 gap-3">
-                  <div>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400 block">
-                      {userName ? `${userName}, TU TIPO DE LÍDER VOCAL ES:` : "TU TIPO DE LÍDER VOCAL ES:"}
-                    </span>
-                    <h3 className="text-lg font-black text-emerald-400">
-                      {analysisResult.archetypeComparison.targetArchetype.name} ({analysisResult.archetypeComparison.targetArchetype.code})
-                    </h3>
-                    <p className="text-xs text-amber-300/90 mt-0.5">
-                      "{analysisResult.archetypeComparison.targetArchetype.tagline}"
+            {/* 1. RESULTADO DEL DIAGNÓSTICO + 3. INFORME COMPARATIVO */}
+            {analysisResult.archetypeComparison && (() => {
+              const comp = analysisResult.archetypeComparison;
+              const effectiveDeclared =
+                comp.declaredArchetype ||
+                (localDeclaredDiagnostic?.declaredProfile.archetype
+                  ? {
+                      id: localDeclaredDiagnostic.declaredProfile.archetype.id,
+                      name: localDeclaredDiagnostic.declaredProfile.archetype.name,
+                      code: localDeclaredDiagnostic.declaredProfile.archetype.code,
+                    }
+                  : null);
+              const effectiveAligned =
+                comp.aligned !== null && comp.aligned !== undefined
+                  ? comp.aligned
+                  : effectiveDeclared
+                  ? effectiveDeclared.id === comp.targetArchetype.id
+                  : null;
+              const effectiveObstacle =
+                comp.primaryObstacle || localDeclaredDiagnostic?.primaryObstacle || null;
+              const effectiveNeeds =
+                comp.developmentNeeds && comp.developmentNeeds.length > 0
+                  ? comp.developmentNeeds
+                  : localDeclaredDiagnostic?.developmentNeeds || [];
+
+              return (
+                <div className="space-y-4">
+                  {/* Etapa 1: Tu perfil de comunicación */}
+                  <div className="p-5 rounded-2xl bg-[#0c1424] border border-cyan-500/30 space-y-3 shadow-lg">
+                    <div className="flex items-start justify-between border-b border-white/10 pb-3 gap-3">
+                      <div>
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400 block">
+                          {userName ? `${userName}, TU PERFIL DE COMUNICACIÓN` : "TU PERFIL DE COMUNICACIÓN"}
+                        </span>
+                        <h3 className="text-xl font-black text-emerald-400 mt-0.5">
+                          {comp.targetArchetype.name} ({comp.targetArchetype.code})
+                        </h3>
+                        <p className="text-xs text-amber-300/90 mt-1">
+                          "{comp.targetArchetype.tagline}"
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-xs font-mono font-bold text-amber-300">
+                          {comp.matchScore}% AFINIDAD
+                        </span>
+                        <span className="block text-[9px] font-mono text-slate-400">
+                          BRECHA: {comp.distancePercent}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                      Una de las 8 manifestaciones de la <strong className="text-white">Comunicación de Autoridad</strong>: usar tu voz para proyectar criterio, transmitir ideas y lograr que los demás respondan a lo que dices.
                     </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-xs font-mono font-bold text-amber-300">
-                      {analysisResult.archetypeComparison.matchScore}% AFINIDAD
-                    </span>
-                    <span className="block text-[9px] font-mono text-slate-400">
-                      BRECHA: {analysisResult.archetypeComparison.distancePercent}%
-                    </span>
-                  </div>
-                </div>
 
-                {/* Barra de Afinidad / Distancia */}
-                <div className="space-y-1">
-                  <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-[1px] border border-white/10">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 transition-all duration-1000"
-                      style={{ width: `${analysisResult.archetypeComparison.matchScore}%` }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
-                    <span>Voz Actual</span>
-                    <span>Cuello de Botella: <strong className="text-rose-400">{analysisResult.archetypeComparison.bottleneckDimension}</strong></span>
-                    <span>Arquetipo 100%</span>
-                  </div>
-                </div>
+                    <div className="space-y-1">
+                      <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden p-[1px] border border-white/10">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 transition-all duration-1000"
+                          style={{ width: `${comp.matchScore}%` }}
+                        />
+                      </div>
+                      <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                        <span>Voz Actual</span>
+                        <span>Cuello de Botella: <strong className="text-rose-400">{comp.bottleneckDimension}</strong></span>
+                      </div>
+                    </div>
 
-                <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-xs text-slate-300 space-y-1">
-                  <p>
-                    <strong className="text-amber-300">Prescripción de Calibración:</strong>{" "}
-                    {analysisResult.archetypeComparison.targetArchetype.actionablePrescription}
-                  </p>
-                  <p className="text-[11px] text-cyan-300 font-mono pt-1 border-t border-white/5">
-                    🎯 Foco: {analysisResult.archetypeComparison.targetArchetype.recommendedTrainingFocus}
-                  </p>
+                    {effectiveDeclared && (
+                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-300">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                          Comparación: Perfil Declarado vs. Voz Observada
+                        </span>
+                        <p>
+                          Intención declarada: <strong className="text-white">{effectiveDeclared.name}</strong> &bull;{" "}
+                          {effectiveAligned
+                            ? "Coincide con lo que proyecta tu voz actual."
+                            : `Tu voz actual proyecta ${comp.targetArchetype.name}. El entrenamiento cerrará esta brecha.`}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Etapa 2: Tu principal obstáculo (separado del arquetipo) */}
+                  {effectiveObstacle && (
+                    <div className="p-4 rounded-2xl bg-rose-950/20 border border-rose-500/30 space-y-2">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-400 block">
+                        Tu principal obstáculo actual
+                      </span>
+                      <h4 className="text-sm font-black text-white">{effectiveObstacle.label}</h4>
+                      <p className="text-xs text-slate-300 leading-relaxed">{effectiveObstacle.detail}</p>
+                      {effectiveNeeds.length > 0 && (
+                        <ul className="pt-1 space-y-1 text-[11px] text-slate-200">
+                          {effectiveNeeds.map((need, idx) => (
+                            <li key={idx} className="flex items-start gap-2">
+                              <span className="text-amber-400 font-bold">•</span>
+                              <span>{need}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Etapa 4: Tu primera práctica inmediata */}
+                  {comp.firstPractice && (
+                    <div className="p-5 rounded-2xl bg-white/[0.03] border border-amber-500/30 space-y-3">
+                      <div>
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400 block">
+                          Tu primera práctica · {comp.firstPractice.trainingFocusLabel}
+                        </span>
+                        <h4 className="text-sm font-black text-white mt-0.5">{comp.firstPractice.title}</h4>
+                        <p className="text-xs text-slate-300 mt-1">{comp.firstPractice.context}</p>
+                      </div>
+
+                      <ol className="space-y-1.5 text-xs text-slate-200 list-decimal list-inside">
+                        {comp.firstPractice.steps.map((stepText, idx) => (
+                          <li key={idx}>{stepText}</li>
+                        ))}
+                      </ol>
+
+                      <div className="p-3 rounded-xl bg-black/40 border border-white/10 text-xs text-amber-200 italic">
+                        <strong className="not-italic text-amber-400">Ejemplo de aplicación:</strong>{" "}
+                        {comp.firstPractice.examplePhrase}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Etapa 5: Tu siguiente paso (Programa recomendado real) */}
+                  {comp.recommendedProduct && (
+                    <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 via-amber-500/5 to-transparent border border-amber-400/40 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400">
+                          Tu siguiente paso recomendado
+                        </span>
+                        <span className="text-xs font-black text-white bg-black/50 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+                          {comp.recommendedProduct.priceLabel}
+                        </span>
+                      </div>
+                      <h4 className="text-base font-black text-white">{comp.recommendedProduct.title}</h4>
+                      <p className="text-xs text-slate-200 leading-relaxed">
+                        {comp.recommendedProduct.problemSolved}
+                      </p>
+                      <p className="text-[11px] text-slate-300">
+                        <strong className="text-white">Qué vas a lograr:</strong> {comp.recommendedProduct.outcome}
+                      </p>
+                      <Link
+                        href={comp.recommendedProduct.href}
+                        className="inline-flex items-center justify-center w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition"
+                      >
+                        Conocer mi entrenamiento →
+                      </Link>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Métricas clave */}
             <div className="grid grid-cols-3 gap-3">

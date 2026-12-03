@@ -1,117 +1,109 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/infrastructure/db/client';
-import {
-  generateFingerprint,
-  getClientIP,
-  normalizeUserAgent,
-} from '@/lib/fingerprint/generateFingerprint';
-import { checkUsage } from '@/lib/usage/checkUsage';
+import { NextRequest, NextResponse } from "next/server";
+import { resolveCanonicalUser } from "@/lib/auth/resolveCanonicalUser";
+import { VoiceSessionStore } from "@/infrastructure/db/voiceSessionStore";
+import { checkUsage } from "@/lib/usage/checkUsage";
 
-export const runtime = 'nodejs';
-
-interface VoiceSessionRow {
-  id: string;
-  created_at: Date;
-  transcription: string;
-  authority_level: string;
-  authority_score: number;
-  words_per_minute: number;
-  duration_seconds: number;
-  strengths: string[];
-  weaknesses: string[];
-  feedback_diagnostico: string;
-}
+export const runtime = "nodejs";
 
 /**
  * GET /api/my-sessions
- * 
- * Obtiene el historial de sesiones de voz del usuario actual.
- * Identifica al usuario por fingerprint (mismo método que /api/analysis).
+ *
+ * Obtiene el historial de sesiones de voz del usuario canónico actual (User.id).
+ * Bloquea consultas de otros usuarios (403) y solicitudes sin identidad válida (401).
  */
 export async function GET(req: NextRequest) {
   try {
-    // Obtener userId del query param o generar fingerprint
+    const identity = await resolveCanonicalUser(req);
+
+    if (identity.status === "db_error") {
+      return NextResponse.json(
+        { error: "Error de base de datos al verificar identidad." },
+        { status: 503 }
+      );
+    }
+
+    if (!identity.userId) {
+      return NextResponse.json(
+        { error: "No autorizado. Inicia sesión o completa /onboarding." },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get('userId');
-    
-    const ip = getClientIP(req.headers, (req as { ip?: string }).ip);
-    const userAgent = normalizeUserAgent(req.headers.get('user-agent'));
-    const fingerprint = generateFingerprint(userId, ip, userAgent);
+    const requestedUserId = searchParams.get("userId");
+    if (requestedUserId && requestedUserId !== identity.userId) {
+      return NextResponse.json(
+        { error: "No tienes permiso para consultar sesiones de otro usuario." },
+        { status: 403 }
+      );
+    }
 
-    console.log('[MY-SESSIONS] Fetching sessions for:', fingerprint);
+    const sessions = await VoiceSessionStore.getSessionsByVisitor(identity.userId);
+    const usageResult = await checkUsage(identity.userId).catch(() => ({
+      currentUsage: sessions.length,
+      maxAllowed: 3,
+      resetsAt: null,
+      allowed: true,
+    }));
 
-    // Get Usage Stats
-    const usageResult = await checkUsage(fingerprint);
-
-    // Usar raw query para evitar problemas con el cliente Prisma auto-generado
-    const sessions = await prisma.$queryRaw<VoiceSessionRow[]>`
-      SELECT 
-        id,
-        created_at,
-        transcription,
-        authority_level,
-        authority_score,
-        words_per_minute,
-        duration_seconds,
-        strengths,
-        weaknesses,
-        feedback_diagnostico
-      FROM voice_sessions
-      WHERE user_id = ${fingerprint}
-      ORDER BY created_at DESC
-      LIMIT 50
-    `;
-
-    // Calcular estadísticas
     const stats = {
       totalSessions: sessions.length,
-      avgScore: sessions.length > 0 
-        ? Math.round(sessions.reduce((sum, s) => sum + s.authority_score, 0) / sessions.length)
-        : 0,
-      highCount: sessions.filter(s => s.authority_level === 'HIGH').length,
-      mediumCount: sessions.filter(s => s.authority_level === 'MEDIUM').length,
-      lowCount: sessions.filter(s => s.authority_level === 'LOW').length,
-      // Evolución: últimas 10 sesiones para el gráfico (en orden cronológico)
+      avgScore:
+        sessions.length > 0
+          ? Math.round(
+              sessions.reduce((sum, s) => sum + Number(s.authorityScore || 0), 0) /
+                sessions.length
+            )
+          : 0,
+      highCount: sessions.filter((s) => s.authorityLevel === "HIGH").length,
+      mediumCount: sessions.filter((s) => s.authorityLevel === "MEDIUM").length,
+      lowCount: sessions.filter((s) => s.authorityLevel === "LOW").length,
       evolution: sessions
         .slice(0, 10)
         .reverse()
-        .map(s => ({
-          date: s.created_at instanceof Date ? s.created_at.toISOString() : String(s.created_at),
-          score: s.authority_score,
-          level: s.authority_level,
+        .map((s) => ({
+          date: String(s.createdAt),
+          score: Number(s.authorityScore || 0),
+          level: s.authorityLevel,
         })),
     };
-
-    console.log('[MY-SESSIONS] Found', sessions.length, 'sessions');
 
     return NextResponse.json({
       success: true,
       data: {
-        sessions: sessions.map(s => ({
+        userId: identity.userId,
+        sessions: sessions.map((s) => ({
           id: s.id,
-          createdAt: s.created_at instanceof Date ? s.created_at.toISOString() : String(s.created_at),
-          transcription: s.transcription.substring(0, 100) + (s.transcription.length > 100 ? '...' : ''),
-          authorityLevel: s.authority_level,
-          authorityScore: s.authority_score,
-          wordsPerMinute: s.words_per_minute,
-          durationSeconds: Number(s.duration_seconds),
+          createdAt: String(s.createdAt),
+          transcription:
+            typeof s.transcription === "string"
+              ? s.transcription.substring(0, 100) +
+                (s.transcription.length > 100 ? "..." : "")
+              : "",
+          authorityLevel: s.authorityLevel,
+          authorityScore: Number(s.authorityScore || 0),
+          wordsPerMinute: Number(s.wordsPerMinute || 0),
+          durationSeconds: Number(s.durationSeconds || 0),
           strengths: s.strengths,
           weaknesses: s.weaknesses,
-          diagnosis: s.feedback_diagnostico,
+          diagnosis: s.feedbackDiagnostico,
         })),
         stats,
         usage: {
           current: usageResult.currentUsage,
           limit: usageResult.maxAllowed,
           resetDate: usageResult.resetsAt,
-          isLimitReached: !usageResult.allowed
-        }
+          isLimitReached: !usageResult.allowed,
+        },
       },
     });
   } catch (error) {
-    console.error('[MY-SESSIONS] Error:', error);
+    console.error("[MY-SESSIONS] Error:", error);
     return NextResponse.json(
-      { error: 'Error al obtener historial', details: error instanceof Error ? error.message : String(error) },
+      {
+        error: "Error al obtener historial",
+        details: error instanceof Error ? error.message : String(error),
+      },
       { status: 500 }
     );
   }

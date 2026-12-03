@@ -54,41 +54,138 @@ type AnalysisResult = {
 export default function ResultsPage() {
   const router = useRouter();
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [streakUpdated, setStreakUpdated] = useState(false);
 
   useEffect(() => {
-    const savedResult = localStorage.getItem("voiceAnalysisResult");
-    if (!savedResult) {
-      router.push("/voz_efectiva");
-      return;
-    }
-    
-    try {
-      const analysisResult = JSON.parse(savedResult);
-      setResult(analysisResult);
-      logEvent("analysis_viewed");
-      
-      const currentExerciseId = localStorage.getItem('current_exercise_id'); 
-      
-      if (currentExerciseId && analysisResult.authorityScore.score >= 70) {
-          const completed = JSON.parse(localStorage.getItem('completed_exercises') || '[]');
-          if (!completed.includes(currentExerciseId)) {
-              completed.push(currentExerciseId);
-              localStorage.setItem('completed_exercises', JSON.stringify(completed));
+    let active = true;
+
+    async function loadResults() {
+      let loaded: AnalysisResult | null = null;
+
+      // 1. Priorizar PostgreSQL vía /api/sessions/latest (identidad canónica)
+      try {
+        const res = await fetch("/api/sessions/latest", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json?.session) {
+            const s = json.session;
+            loaded = {
+              transcription: s.transcription || "",
+              transcriptionWithSilences: s.transcriptionWithSilences,
+              authorityScore: {
+                score: Number(s.authorityScore || 0),
+                level: s.authorityLevel,
+              },
+              metrics: {
+                wordsPerMinute: Number(s.wordsPerMinute || 0),
+                avgPauseDuration: Number(s.avgPauseDuration || 0),
+                pauseCount: Number(s.pauseCount || 0),
+                fillerCount: Number(s.fillerCount || 0),
+                pitchVariation: Number(s.pitchVariation || 0),
+                energyStability: Number(s.energyStability || 0),
+                repetitionCount: 0,
+                strategicPauses: 0,
+                awkwardSilences: 0,
+                paceVariability: 0,
+                avgSentenceLength: 0,
+                longSentences: 0,
+                rhythmConsistency: 1,
+              },
+              durationSeconds: Number(s.durationSeconds || 15),
+              diagnosis: s.feedbackDiagnostico || "",
+              strengths: Array.isArray(s.strengths) ? s.strengths : [],
+              weaknesses: Array.isArray(s.weaknesses) ? s.weaknesses : [],
+              decision: s.feedbackDecision || "",
+              payoff: s.feedbackPayoff || "",
+            };
+            try {
+              localStorage.setItem("voiceAnalysisResult", JSON.stringify(loaded));
+            } catch {}
           }
-          localStorage.removeItem('current_exercise_id');
+        }
+      } catch {}
+
+      // 2. Respaldo temporal en localStorage solo si no hubo respuesta de PostgreSQL
+      if (!loaded) {
+        try {
+          const savedResult = localStorage.getItem("voiceAnalysisResult");
+          if (savedResult) {
+            loaded = JSON.parse(savedResult);
+          }
+        } catch {}
       }
 
-      if (!streakUpdated) {
-        recordPractice();
-        setStreakUpdated(true);
+      if (!active) return;
+
+      if (loaded) {
+        setResult(loaded);
+        try {
+          logEvent("analysis_viewed");
+          const currentExerciseId = localStorage.getItem("current_exercise_id");
+          if (currentExerciseId && loaded.authorityScore.score >= 70) {
+            const completed = JSON.parse(localStorage.getItem("completed_exercises") || "[]");
+            if (!completed.includes(currentExerciseId)) {
+              completed.push(currentExerciseId);
+              localStorage.setItem("completed_exercises", JSON.stringify(completed));
+            }
+            localStorage.removeItem("current_exercise_id");
+          }
+          if (!streakUpdated) {
+            recordPractice();
+            setStreakUpdated(true);
+          }
+        } catch {}
       }
-    } catch (e) {
-      router.push("/voz_efectiva");
+
+      setIsLoading(false);
     }
-  }, [router, streakUpdated]);
 
-  if (!result) return <div className="min-h-screen bg-[#050505] flex items-center justify-center text-gray-500 font-mono text-xs animate-pulse">ESTABLECIENDO ENLACE TÁCTICO...</div>;
+    loadResults();
+    return () => {
+      active = false;
+    };
+  }, [streakUpdated]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center text-gray-400 font-mono text-xs animate-pulse">
+        CARGANDO RESULTADOS DESDE TU HISTORIAL...
+      </div>
+    );
+  }
+
+  if (!result) {
+    return (
+      <main className="min-h-[100dvh] bg-[#050505] text-white font-display flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-3xl bg-[#0A0F14] border border-white/10 p-8 text-center space-y-5">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400">
+            Sin resultados registrados
+          </span>
+          <h1 className="text-2xl font-black uppercase tracking-tight">
+            Aún no has completado tu diagnóstico vocal
+          </h1>
+          <p className="text-xs text-slate-400 leading-relaxed">
+            Completa tu perfil y graba 15 segundos de voz para generar tu informe personalizado.
+          </p>
+          <div className="flex flex-col gap-3 pt-2">
+            <Link
+              href="/onboarding"
+              className="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-widest transition"
+            >
+              Comenzar Diagnóstico
+            </Link>
+            <Link
+              href="/voz_efectiva"
+              className="w-full py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold text-xs uppercase tracking-widest transition"
+            >
+              Ir al Analizador de 15s
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   // 🧬 MAPEAR MÉTRICAS REALES DE LA SEÑAL
   const claridad = result.score_claridad || result.score_transcripcion || 85; 

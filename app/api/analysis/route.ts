@@ -11,16 +11,24 @@ import { CoachingRepository } from '@/infrastructure/db/repositories/coachingRep
 import { diagnoseAndPrescribeUseCase } from '@/application/coaching/diagnoseAndPrescribeUseCase';
 import { VoiceSessionStore } from '@/infrastructure/db/voiceSessionStore';
 import { analyzeVoiceUseCase } from '@/application/analyzeVoice/analyzeVoiceUseCase';
-import { getOrCreateVisitorIdServer, ONBOARDING_COOKIE_NAME, verifyOnboardingUserId } from '@/lib/auth/visitorIdentity';
+import { resolveCanonicalUser } from '@/lib/auth/resolveCanonicalUser';
+import { recordFunnelEvent } from '@/lib/events/funnelTracker';
 import { checkUsage } from '@/lib/usage/checkUsage';
-import { VOICE_ARCHETYPES, determineArchetypeFromVoice } from '@/domain/archetype/ArchetypeEngine';
+import {
+  VOICE_ARCHETYPES,
+  determineArchetypeFromVoice,
+  evaluateDeclaredDiagnostic,
+  ARCHETYPE_FIRST_PRACTICES,
+  recommendProgramForProfile,
+} from '@/domain/archetype/ArchetypeEngine';
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-    const sessionUserId = session?.user?.id;
-    const onboardingUserId = verifyOnboardingUserId(req.cookies.get(ONBOARDING_COOKIE_NAME)?.value);
-    const userId = (sessionUserId && sessionUserId !== 'guest-1') ? sessionUserId : onboardingUserId;
+    const identity = await resolveCanonicalUser(req);
+    if (identity.status === 'db_error') {
+      return NextResponse.json({ error: 'Error de base de datos al validar tu identidad.' }, { status: 503 });
+    }
+    const userId = identity.userId;
 
     if (!userId) {
       return NextResponse.json({ error: 'Completa primero tu diagnóstico en /onboarding para usar el analizador de voz.' }, { status: 401 });
@@ -100,22 +108,56 @@ export async function POST(req: NextRequest) {
       simulateDbFailure,
     });
 
-    // 7. Determinar el arquetipo de liderazgo vocal a partir de la grabación real de 15s
+    // 7. Diagnóstico 2 (Perfil Vocal Observado): evaluar los 8 arquetipos exclusivamente desde el audio
+    // sin recibir bonificaciones ni sobrescribir el Perfil Declarado previo.
     const onboardingProfile = await prisma.onboardingProfile.findUnique({
       where: { userId },
     }).catch(() => null);
 
-    const { archetype: targetArchetype, comparison: acousticComparison } = determineArchetypeFromVoice(
-      result.metrics,
-      onboardingProfile?.interest
-    );
+    const observedVoiceProfile = determineArchetypeFromVoice(result.metrics);
+    const targetArchetype = observedVoiceProfile.archetype;
+    const acousticComparison = observedVoiceProfile.comparison;
 
-    if (onboardingProfile) {
-      await prisma.onboardingProfile.update({
-        where: { userId },
-        data: { interest: targetArchetype.id },
-      }).catch(() => null);
-    }
+    const declaredArchetype =
+      onboardingProfile?.interest && VOICE_ARCHETYPES[onboardingProfile.interest]
+        ? VOICE_ARCHETYPES[onboardingProfile.interest]
+        : null;
+
+    // Recuperar respuestas previas si existen en CoachingRecord para extraer obstáculo y contexto comercial
+    const latestOnboardingRecord = await prisma.coachingRecord.findFirst({
+      where: {
+        payload: { path: ['userId'], equals: userId },
+      },
+      orderBy: { createdAt: 'desc' },
+    }).catch(() => null);
+
+    const savedAnswers =
+      (latestOnboardingRecord?.payload as Record<string, any> | null)?.answers || {};
+    const declaredDiagnostic =
+      Object.keys(savedAnswers).length > 0 ? evaluateDeclaredDiagnostic(savedAnswers) : null;
+
+    const firstPractice =
+      ARCHETYPE_FIRST_PRACTICES[targetArchetype.id] || ARCHETYPE_FIRST_PRACTICES.LIDER_MAGNETICO;
+
+    const recommendedProduct = recommendProgramForProfile({
+      observedArchetypeId: targetArchetype.id,
+      declaredArchetypeId: declaredArchetype?.id,
+      obstacleCode: declaredDiagnostic?.primaryObstacle.code,
+      painContext: declaredDiagnostic?.commercialPriority.primaryPainContext,
+    });
+
+    await recordFunnelEvent({
+      userId,
+      sessionId: coachingOutput.session.id,
+      eventName: 'VOICE_ANALYSIS_COMPLETED',
+      metadata: {
+        observedArchetypeId: targetArchetype.id,
+        declaredArchetypeId: declaredArchetype?.id || null,
+        matchScore: acousticComparison.matchScore,
+        authorityScore: finalScore,
+        recommendedProductId: recommendedProduct.id,
+      },
+    });
 
     return NextResponse.json({
       success: true,
@@ -136,6 +178,19 @@ export async function POST(req: NextRequest) {
             recommendedTrainingFocus: targetArchetype.recommendedTrainingFocus,
             actionablePrescription: targetArchetype.actionablePrescription,
           },
+          declaredArchetype: declaredArchetype
+            ? {
+                id: declaredArchetype.id,
+                name: declaredArchetype.name,
+                code: declaredArchetype.code,
+              }
+            : null,
+          aligned: declaredArchetype ? declaredArchetype.id === targetArchetype.id : null,
+          primaryObstacle: declaredDiagnostic?.primaryObstacle || null,
+          developmentNeeds: declaredDiagnostic?.developmentNeeds || [],
+          firstPractice,
+          recommendedProduct,
+          allObservedScores: observedVoiceProfile.allScores,
           distancePercent: acousticComparison.distancePercent,
           matchScore: acousticComparison.matchScore,
           bottleneckDimension: acousticComparison.bottleneckDimension,

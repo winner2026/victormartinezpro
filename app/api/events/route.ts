@@ -1,35 +1,67 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/infrastructure/db/client";
+import { resolveCanonicalUser } from "@/lib/auth/resolveCanonicalUser";
+import { VISITOR_COOKIE_NAME, verifyAndExtractVisitorId } from "@/lib/auth/visitorIdentity";
+import { recordFunnelEvent } from "@/lib/events/funnelTracker";
+
+// Eventos protegidos que SOLO pueden emitirse desde endpoints de servidor o webhooks autenticados
+const SERVER_ONLY_EVENTS = new Set([
+  "PURCHASE_COMPLETED",
+  "PURCHASE_REVERSED",
+  "ONBOARDING_COMPLETED",
+  "VOICE_ANALYSIS_COMPLETED",
+]);
 
 /**
- * Events API - MVP
+ * POST /api/events
  *
- * Guarda eventos verificables, no analytics.
- * Simple, rápido, sin procesamiento.
+ * Registra eventos del embudo desde el cliente.
+ * Bloquea con 403 cualquier evento crítico de servidor/compra para impedir falsificación desde el cliente.
  */
 export async function POST(req: NextRequest) {
   try {
-    const { userId, event, metadata } = await req.json();
+    const body = await req.json().catch(() => null);
+    const eventName = body?.eventName || body?.event;
+    const sessionId = typeof body?.sessionId === "string" ? body.sessionId : null;
+    const metadata = body?.metadata && typeof body.metadata === "object" ? body.metadata : {};
 
-    if (!userId || !event) {
+    if (!eventName || typeof eventName !== "string") {
       return NextResponse.json(
-        { error: "userId and event are required" },
+        { error: "eventName es requerido" },
         { status: 400 }
       );
     }
 
-    // Guardar evento en DB
-    await db.query(
-      `INSERT INTO events (user_id, event, metadata, created_at)
-       VALUES ($1, $2, $3, NOW())`,
-      [userId, event, JSON.stringify(metadata || {})]
+    if (SERVER_ONLY_EVENTS.has(eventName.toUpperCase())) {
+      return NextResponse.json(
+        { error: "Evento reservado exclusivamente para servidor o webhook autenticado." },
+        { status: 403 }
+      );
+    }
+
+    const identity = await resolveCanonicalUser(req);
+    const anonymousId = verifyAndExtractVisitorId(
+      req.cookies.get(VISITOR_COOKIE_NAME)?.value
     );
 
-    console.log(`[EVENT] ${event} logged for user ${userId.substring(0, 8)}...`);
+    const result = await recordFunnelEvent({
+      userId: identity.userId,
+      anonymousId,
+      sessionId,
+      eventName,
+      metadata,
+    });
 
-    return NextResponse.json({ success: true }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        recorded: result.recorded,
+        id: result.id || null,
+        userId: identity.userId,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("[EVENTS API] Error:", error);
     return NextResponse.json(

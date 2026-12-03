@@ -29,6 +29,7 @@ const ArchetypeDashboardPanel = dynamic(
 import { calculateVoiceArchetype } from "@/domain/archetype/ArchetypeEngine";
 import { calculateDynamicDimensions } from "@/domain/archetype/ArchetypeScoring";
 import { trackDiagnosticCompleted } from "@/lib/analytics/gtag";
+import { trackFunnelEvent } from "@/lib/events/logEvent";
 
 
 // 12 PREGUNTAS ESTRATÉGICAS DE PERFILAMIENTO FORENSE Y NEURO-VOCAL
@@ -157,12 +158,16 @@ export const STRATEGIC_QUESTIONS_12 = [
   {
     id: "archetypeVector",
     title: "Al consolidar tu voz, ¿cuál es tu arquetipo aspiracional?",
-    subtitle: "El destino final hacia el que se entrenará tu algoritmo de voz",
+    subtitle: "Representación equilibrada de los 8 perfiles de Comunicación de Autoridad",
     options: [
       { id: "lider_magnetico", label: "Líder Magnético: autoridad serena que inspira respeto natural", color: "#10b981" },
-      { id: "persuasor_estrategico", label: "Persuasor Estratégico: maestro de la convicción y el cierre", color: "#10b981" },
-      { id: "comunicador_cristalino", label: "Comunicador Cristalino: articulación impecable y concisa", color: "#10b981" },
-      { id: "orador_apasionado", label: "Orador Apasionado: energía vibrante que conmueve y moviliza", color: "#10b981" },
+      { id: "comandante_estrategico", label: "Comandante Estratégico: firmeza ejecutiva para alta tensión", color: "#0ea5e9" },
+      { id: "persuasor_estrategico", label: "Persuasor de Alto Cierre: convicción comercial y cierre de acuerdos", color: "#f59e0b" },
+      { id: "orador_apasionado", label: "Orador Visionario: energía vibrante que conmueve y moviliza", color: "#8b5cf6" },
+      { id: "comunicador_cristalino", label: "Comunicador Cristalino: articulación impecable y concisa", color: "#06b6d4" },
+      { id: "ancla_neurovocal", label: "Ancla de Calma Neuro-Vocal: aplomo y control frente al nerviosismo", color: "#ec4899" },
+      { id: "autoridad_analitica", label: "Autoridad Analítica: solvencia técnica y rigor argumental", color: "#3b82f6" },
+      { id: "resonador_empatico", label: "Resonador de Conexión Empática: calidez vocal que genera confianza", color: "#f97316" },
     ],
   },
 ];
@@ -212,6 +217,7 @@ export default function OnboardingPage() {
         localStorage.setItem("user_name", cleanName);
       } catch {}
     }
+    trackFunnelEvent("ONBOARDING_STARTED", { hasName: true });
     setHasEnteredProfile(true);
   };
 
@@ -252,7 +258,10 @@ export default function OnboardingPage() {
       const synthesizedArchetype = calculateVoiceArchetype(answers);
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("user_archetype_target", JSON.stringify(synthesizedArchetype));
+          if (synthesizedArchetype) {
+            localStorage.setItem("user_archetype_target", JSON.stringify(synthesizedArchetype));
+          }
+          localStorage.setItem("user_onboarding_answers", JSON.stringify(answers));
           localStorage.setItem("user_name", nameToSave);
           localStorage.setItem("user_email", emailToSave);
         } catch {}
@@ -265,8 +274,8 @@ export default function OnboardingPage() {
           email: emailToSave,
           name: nameToSave,
           answers,
-          archetypeId: synthesizedArchetype.id,
-          archetypeName: synthesizedArchetype.name,
+          archetypeId: synthesizedArchetype?.id || null,
+          archetypeName: synthesizedArchetype?.name || null,
           archetypeData: synthesizedArchetype,
         }),
       });
@@ -288,11 +297,13 @@ export default function OnboardingPage() {
       // Enviar evento de conversión a GA4
       try {
         const dyn = calculateDynamicDimensions(answers);
-        trackDiagnosticCompleted({
-          archetypeName: synthesizedArchetype.name,
-          archetypeId: synthesizedArchetype.id,
-          score: dyn.totalScore,
-        });
+        if (synthesizedArchetype) {
+          trackDiagnosticCompleted({
+            archetypeName: synthesizedArchetype.name,
+            archetypeId: synthesizedArchetype.id,
+            score: dyn.totalScore,
+          });
+        }
       } catch {}
 
       // Redirigir a la experiencia de voz

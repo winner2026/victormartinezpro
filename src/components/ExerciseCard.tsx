@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { VoiceExercise } from '@/domain/training/VoiceExercises';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
+import { trackFunnelEvent } from '@/lib/events/logEvent';
 
 interface ExerciseCardProps {
   exercise: VoiceExercise;
@@ -130,15 +131,15 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, locked = false })
             <div className="pt-2 flex gap-3">
               <Link 
                 href={exercise.customRoute || `/practice?exercise=${exercise.id}`}
-                 onClick={() => {
+                onClick={() => {
                   // Save ID for scroll persistence
                   sessionStorage.setItem('last_exercise_id', exercise.id);
-                  
-                  const { logEvent } = require('@/lib/events/logEvent');
-                  logEvent("exercise_started", { 
-                    exerciseId: exercise.id, 
+
+                  trackFunnelEvent('EXERCISE_STARTED', {
+                    exerciseId: exercise.id,
                     title: exercise.title,
-                    tier: exercise.tier 
+                    category: exercise.category,
+                    tier: exercise.tier,
                   });
                 }}
                 className="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-2xl font-bold text-sm text-center transition-all shadow-lg shadow-blue-900/20 active:scale-95 flex items-center justify-center gap-2"

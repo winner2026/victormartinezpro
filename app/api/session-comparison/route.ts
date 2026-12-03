@@ -1,31 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveCanonicalUser } from "@/lib/auth/resolveCanonicalUser";
 import { getPreviousSession } from "@/application/tracking/getPreviousSession";
 import { generateDynamicCopy } from "@/domain/voice/generateDynamicCopy";
 import { VoiceMetrics } from "@/domain/voice/VoiceMetrics";
 
+export const runtime = "nodejs";
+
 /**
  * POST /api/session-comparison
  *
- * Recibe las métricas de la sesión actual y devuelve:
- * - Copy dinámico comparando con la sesión anterior
- * - Score de la sesión anterior (para mostrar cambio visual)
+ * Compara la sesión actual con la sesión anterior del usuario canónico autenticado/registrado.
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { userId, currentMetrics, currentScore } = body;
+    const identity = await resolveCanonicalUser(request);
 
-    if (!userId || !currentMetrics || currentScore === undefined) {
+    if (identity.status === "db_error") {
       return NextResponse.json(
-        { error: "userId, currentMetrics y currentScore son requeridos" },
+        { error: "Error de base de datos al verificar identidad." },
+        { status: 503 }
+      );
+    }
+
+    if (!identity.userId) {
+      return NextResponse.json(
+        { error: "No autorizado. Inicia sesión o completa /onboarding." },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+    const { userId: requestedUserId, currentMetrics, currentScore } = body;
+
+    if (requestedUserId && requestedUserId !== identity.userId) {
+      return NextResponse.json(
+        { error: "No tienes permiso para comparar sesiones de otro usuario." },
+        { status: 403 }
+      );
+    }
+
+    if (!currentMetrics || currentScore === undefined) {
+      return NextResponse.json(
+        { error: "currentMetrics y currentScore son requeridos" },
         { status: 400 }
       );
     }
 
-    // Obtener sesión anterior
-    const previousSession = await getPreviousSession(userId);
+    const previousSession = await getPreviousSession(identity.userId);
 
-    // Generar copy dinámico
     const dynamicCopy = previousSession
       ? generateDynamicCopy(
           currentMetrics as VoiceMetrics,
@@ -34,6 +56,7 @@ export async function POST(request: NextRequest) {
       : [];
 
     return NextResponse.json({
+      userId: identity.userId,
       hasPreviousSession: !!previousSession,
       previousScore: previousSession?.authorityScore ?? null,
       currentScore,

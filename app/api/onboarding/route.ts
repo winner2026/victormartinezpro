@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { prisma } from "@/infrastructure/db/client";
-import { calculateVoiceArchetype } from "@/domain/archetype/ArchetypeEngine";
+import { evaluateDeclaredDiagnostic } from "@/domain/archetype/ArchetypeEngine";
 import { ONBOARDING_COOKIE_NAME, signOnboardingUserId } from "@/lib/auth/visitorIdentity";
+import { recordFunnelEvent } from "@/lib/events/funnelTracker";
 
 export const runtime = "nodejs";
 
@@ -32,10 +33,11 @@ export async function POST(req: NextRequest) {
     const profession = answersData.profession || null;
     const situation = answersData.situation || answersData.highStakesScenario || null;
 
-    // Calcular arquetipo bioacústico exacto a partir del conjunto de elecciones
-    const synthesizedArchetype = calculateVoiceArchetype(answersData);
-    const archetypeId = body.archetypeId || synthesizedArchetype.id;
-    const archetypeName = body.archetypeName || synthesizedArchetype.name;
+    // Evaluar Diagnóstico 1 (Perfil Declarado, Obstáculo Principal y Capa Comercial)
+    const declaredDiagnostic = evaluateDeclaredDiagnostic(answersData);
+    const synthesizedArchetype = declaredDiagnostic.declaredProfile.archetype;
+    const archetypeId = body.archetypeId || synthesizedArchetype?.id || "INSUFFICIENT_DATA";
+    const archetypeName = body.archetypeName || synthesizedArchetype?.name || "Datos insuficientes";
 
     // Identificar o crear usuario y guardar perfil en la base de datos
     let targetUserId = session?.user?.id;
@@ -94,6 +96,7 @@ export async function POST(req: NextRequest) {
           archetypeId,
           archetypeName,
           archetypeData: synthesizedArchetype,
+          declaredDiagnostic,
           timestamp: new Date().toISOString(),
           type: "onboarding-arquetipo-12",
         };
@@ -141,6 +144,17 @@ export async function POST(req: NextRequest) {
       }).catch((webhookErr) => console.error("Error webhook Google Sheets:", webhookErr));
     }
 
+    await recordFunnelEvent({
+      userId: targetUserId,
+      eventName: "ONBOARDING_COMPLETED",
+      metadata: {
+        archetypeId,
+        primaryObstacle: declaredDiagnostic.primaryObstacle.code,
+        commercialPriority: declaredDiagnostic.commercialPriority.priority,
+        painContext: declaredDiagnostic.commercialPriority.primaryPainContext,
+      },
+    });
+
     const res = NextResponse.json({
       success: true,
       persisted,
@@ -148,6 +162,7 @@ export async function POST(req: NextRequest) {
       name: bodyName || session?.user?.name || null,
       email,
       profile,
+      declaredDiagnostic,
     });
 
     res.cookies.set(ONBOARDING_COOKIE_NAME, signOnboardingUserId(targetUserId), {
