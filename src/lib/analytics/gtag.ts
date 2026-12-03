@@ -1,11 +1,20 @@
 /**
  * Módulo de Integración Oficial con Google Analytics 4 (GA4) y Google Ads
- * ID Medición GA4: G-K54S39NNTD
- * ID Google Ads: AW-18488283276
+ *
+ * Sin fallback silencioso a producción:
+ * - Producción: configurar NEXT_PUBLIC_GA_ID (ej. G-K54S39NNTD) y NEXT_PUBLIC_GOOGLE_ADS_ID
+ * - Staging: configurar propiedad GA4 separada
+ * - Desarrollo local: desactivado por defecto si NEXT_PUBLIC_GA_ID no está definido
  */
 
-export const GA_MEASUREMENT_ID = "G-K54S39NNTD";
-export const GOOGLE_ADS_ID = "AW-18488283276";
+export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID || "";
+export const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "";
+export const GOOGLE_ADS_PURCHASE_LABEL =
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL || "";
+
+export function isGA4Enabled(): boolean {
+  return Boolean(GA_MEASUREMENT_ID);
+}
 
 declare global {
   interface Window {
@@ -23,15 +32,54 @@ export interface EcomItem {
   quantity?: number;
 }
 
-/**
- * Registra una vista de página explícita
- */
-export function trackPageView(url: string) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("config", GA_MEASUREMENT_ID, {
-      page_path: url,
-    });
+function emitGtag(...args: unknown[]) {
+  if (typeof window === "undefined" || !GA_MEASUREMENT_ID) return;
+  if (typeof window.gtag === "function") {
+    window.gtag(...args);
+    return;
   }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(args);
+}
+
+/**
+ * Envía cualquier evento personalizado a GA4
+ */
+export function trackGA4Event(
+  eventName: string,
+  params: Record<string, unknown> = {}
+) {
+  emitGtag("event", eventName, params);
+}
+
+/**
+ * Asigna el ID canónico no-PII del usuario en GA4 para unificar sesiones
+ */
+export function setGA4UserId(userId: string | null) {
+  if (!userId || !GA_MEASUREMENT_ID) return;
+  emitGtag("config", GA_MEASUREMENT_ID, {
+    user_id: userId,
+    send_page_view: false,
+  });
+}
+
+/**
+ * Configura propiedades de usuario persistentes en GA4 (sin PII)
+ */
+export function setGA4UserProperties(properties: Record<string, unknown>) {
+  emitGtag("set", "user_properties", properties);
+}
+
+/**
+ * Registra una vista de página explícita en navegación SPA (App Router)
+ */
+export function trackPageView(sanitizedPath: string, sanitizedLocation?: string) {
+  if (typeof window === "undefined" || !GA_MEASUREMENT_ID) return;
+  emitGtag("event", "page_view", {
+    page_path: sanitizedPath,
+    page_location: sanitizedLocation || `${window.location.origin}${sanitizedPath}`,
+    page_title: document.title,
+  });
 }
 
 /**
@@ -50,21 +98,19 @@ export function trackViewItem({
   category?: string;
   currency?: string;
 }) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("event", "view_item", {
-      currency,
-      value: price,
-      items: [
-        {
-          item_id: itemId,
-          item_name: itemName,
-          price,
-          item_category: category,
-          quantity: 1,
-        },
-      ],
-    });
-  }
+  emitGtag("event", "view_item", {
+    currency,
+    value: price,
+    items: [
+      {
+        item_id: itemId,
+        item_name: itemName,
+        price,
+        item_category: category,
+        quantity: 1,
+      },
+    ],
+  });
 }
 
 /**
@@ -85,31 +131,27 @@ export function trackBeginCheckout({
   currency?: string;
   location?: string;
 }) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    // 1. Evento oficial de E-commerce GA4
-    window.gtag("event", "begin_checkout", {
-      currency,
-      value: price,
-      items: [
-        {
-          item_id: itemId,
-          item_name: itemName,
-          price,
-          item_category: category,
-          quantity: 1,
-        },
-      ],
-      event_label: location,
-    });
+  emitGtag("event", "begin_checkout", {
+    currency,
+    value: price,
+    items: [
+      {
+        item_id: itemId,
+        item_name: itemName,
+        price,
+        item_category: category,
+        quantity: 1,
+      },
+    ],
+    event_label: location,
+  });
 
-    // 2. Evento secundario de clic
-    window.gtag("event", "comprar_ahora_click", {
-      event_category: "conversion",
-      event_label: location,
-      item_id: itemId,
-      price,
-    });
-  }
+  emitGtag("event", "comprar_ahora_click", {
+    event_category: "conversion",
+    event_label: location,
+    item_id: itemId,
+    price,
+  });
 }
 
 /**
@@ -126,21 +168,19 @@ export function trackPurchase({
   currency?: string;
   items: EcomItem[];
 }) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    // 1. GA4 purchase event
-    window.gtag("event", "purchase", {
-      transaction_id: transactionId,
-      value,
-      currency,
-      items: items.map((it) => ({
-        ...it,
-        quantity: it.quantity || 1,
-      })),
-    });
+  emitGtag("event", "purchase", {
+    transaction_id: transactionId,
+    value,
+    currency,
+    items: items.map((it) => ({
+      ...it,
+      quantity: it.quantity || 1,
+    })),
+  });
 
-    // 2. Google Ads conversion
-    window.gtag("event", "conversion", {
-      send_to: `${GOOGLE_ADS_ID}/purchase`,
+  if (GOOGLE_ADS_ID && GOOGLE_ADS_PURCHASE_LABEL) {
+    emitGtag("event", "conversion", {
+      send_to: `${GOOGLE_ADS_ID}/${GOOGLE_ADS_PURCHASE_LABEL}`,
       value,
       currency,
       transaction_id: transactionId,
@@ -158,14 +198,12 @@ export function trackGenerateLead({
   leadType: string;
   location?: string;
 }) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("event", "generate_lead", {
-      currency: "USD",
-      value: 0,
-      lead_type: leadType,
-      event_label: location,
-    });
-  }
+  emitGtag("event", "generate_lead", {
+    currency: "USD",
+    value: 0,
+    lead_type: leadType,
+    event_label: location,
+  });
 }
 
 /**
@@ -180,18 +218,14 @@ export function trackDiagnosticCompleted({
   archetypeId: string;
   score: number;
 }) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    // Evento de micro-conversión
-    window.gtag("event", "diagnostic_completed", {
-      archetype_name: archetypeName,
-      archetype_id: archetypeId,
-      score,
-    });
+  emitGtag("event", "diagnostic_completed", {
+    archetype_name: archetypeName,
+    archetype_id: archetypeId,
+    score,
+  });
 
-    // Configura propiedad de usuario persistente en GA4
-    window.gtag("set", "user_properties", {
-      vocal_archetype: archetypeId,
-      vocal_score: score,
-    });
-  }
+  setGA4UserProperties({
+    vocal_archetype: archetypeId,
+    vocal_score: score,
+  });
 }

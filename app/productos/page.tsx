@@ -24,9 +24,6 @@ export default function ProductosPage() {
         </Link>
         <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-slate-400">
           <Link href="/" className="hover:text-white transition-colors">Inicio</Link>
-          <Link href="/onboarding" className="px-4 py-2 rounded-full border border-amber-500/40 text-amber-400 hover:bg-amber-500 hover:text-slate-950 transition-all">
-            Diagnóstico Gratis
-          </Link>
         </div>
       </header>
 
@@ -104,6 +101,11 @@ export default function ProductosPage() {
                   <span className="material-symbols-outlined text-amber-400 text-base">check_circle</span>
                   <span>Neutraliza preguntas trampa y ataques sutiles.</span>
                 </div>
+              </div>
+
+              <div className="flex items-baseline gap-3 pt-2">
+                <span className="text-3xl font-black text-white">USD 9,99</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Libro Digital</span>
               </div>
 
               <div className="pt-4 flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
@@ -211,34 +213,6 @@ export default function ProductosPage() {
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* PRODUCT 4: Diagnóstico Vocal Gratuito & VocalGym */}
-        <div className="p-5 sm:p-8 md:p-12 rounded-3xl sm:rounded-[2.5rem] bg-slate-900/20 border border-white/5 hover:border-white/15 transition-all shadow-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-            
-            <div className="lg:col-span-8 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
-                Herramienta Inteligente Gratuita
-              </span>
-              <h2 className="text-2xl font-black uppercase text-white">
-                Diagnóstico Vocal con Inteligencia Artificial
-              </h2>
-              <p className="text-slate-400 text-sm leading-relaxed">
-                Mide tu velocidad en palabras por minuto, consistencia de pausas y nivel de autoridad vocal mediante un test interactivo guiado por la metodología de Víctor Martínez.
-              </p>
-            </div>
-
-            <div className="lg:col-span-4 flex lg:justify-end">
-              <Link
-                href="/onboarding"
-                className="w-full sm:w-auto min-h-[48px] flex items-center justify-center px-6 py-4 rounded-xl border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 font-black text-xs uppercase tracking-widest text-center transition-all"
-              >
-                Hacer Diagnóstico Gratis
-              </Link>
-            </div>
-
           </div>
         </div>
 

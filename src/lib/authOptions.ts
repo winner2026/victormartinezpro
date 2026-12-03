@@ -24,15 +24,24 @@ export const authOptions = {
       if (account?.provider === "google" && user?.email) {
         try {
           const { prisma } = await import("@/infrastructure/db/client");
-          let dbUser = await prisma.user.findUnique({ where: { email: user.email } });
+          const normalizedEmail = String(user.email).trim().toLowerCase();
+          let dbUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
           if (!dbUser) {
             dbUser = await prisma.user.create({
               data: {
-                email: user.email,
+                email: normalizedEmail,
                 name: user.name || "",
                 image: user.image || "",
               }
             });
+          }
+
+          // Vincular compras pendientes del mismo correo verificado sin bloquear el login
+          try {
+            const { linkPendingPurchasesToUser } = await import("@/lib/commerce/entitlements");
+            await linkPendingPurchasesToUser(dbUser.id, normalizedEmail);
+          } catch (purchaseLinkErr) {
+            console.warn("[AUTH] Purchase link skipped:", purchaseLinkErr);
           }
 
           // Vincular de forma segura si existe cookie firmada de onboarding del mismo correo

@@ -42,6 +42,8 @@ model User {
 
   usage         Usage?
   onboardingProfile OnboardingProfile?
+  purchases     Purchase[]
+  entitlements  ProductEntitlement[]
 
   @@map("users")
 }
@@ -205,4 +207,48 @@ model FunnelEvent {
   @@index([anonymousId, createdAt(sort: Desc)])
   @@index([eventName, createdAt(sort: Desc)])
   @@map("funnel_events")
+}
+
+// Fuente comercial de verdad (transacciones reales de Hotmart u otros proveedores)
+model Purchase {
+  id             String    @id @default(uuid())
+  transactionId  String    @unique @map("transaction_id")
+  provider       String    @default("hotmart")
+  userId         String?   @map("user_id")
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  buyerEmail     String?   @map("buyer_email")
+  productId      String    @map("product_id")
+  productName    String?   @map("product_name")
+  status         String    @default("COMPLETED") // "COMPLETED" | "PARTIAL_REFUND" | "REFUNDED" | "CANCELED" | "CHARGEBACK"
+  amount         Float?
+  refundedAmount Float?    @default(0) @map("refunded_amount")
+  currency       String    @default("USD")
+  purchasedAt    DateTime  @default(now()) @map("purchased_at")
+  refundedAt     DateTime? @map("refunded_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  entitlements   ProductEntitlement[]
+
+  @@index([userId, status])
+  @@index([buyerEmail])
+  @@map("purchases")
+}
+
+// Derechos de acceso a productos (derivados de Purchase válidas)
+model ProductEntitlement {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId        String    @map("product_id")
+  status           String    @default("ACTIVE") // "ACTIVE" | "REVOKED"
+  sourcePurchaseId String?   @map("source_purchase_id")
+  sourcePurchase   Purchase? @relation(fields: [sourcePurchaseId], references: [id], onDelete: SetNull)
+  grantedAt        DateTime  @default(now()) @map("granted_at")
+  revokedAt        DateTime? @map("revoked_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@unique([userId, productId])
+  @@index([userId, status])
+  @@map("product_entitlements")
 }

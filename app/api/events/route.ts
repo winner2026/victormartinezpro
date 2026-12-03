@@ -8,9 +8,15 @@ import { recordFunnelEvent } from "@/lib/events/funnelTracker";
 // Eventos protegidos que SOLO pueden emitirse desde endpoints de servidor o webhooks autenticados
 const SERVER_ONLY_EVENTS = new Set([
   "PURCHASE_COMPLETED",
+  "PURCHASE_PARTIAL_REFUND",
   "PURCHASE_REVERSED",
   "ONBOARDING_COMPLETED",
   "VOICE_ANALYSIS_COMPLETED",
+  "THIRTY_DAY_PLAN_CREATED",
+  "TRAINING_DAY_COMPLETED",
+  "THIRTY_DAY_PLAN_MIDPOINT",
+  "THIRTY_DAY_PLAN_COMPLETED",
+  "VOICE_REASSESSMENT_COMPLETED",
 ]);
 
 /**

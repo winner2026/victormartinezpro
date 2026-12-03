@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/db/client";
+import { normalizeProductSlug } from "@/lib/commerce/entitlements";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
 const REVERSAL_EVENTS = new Set([
@@ -38,15 +39,26 @@ class MissingPriorPurchaseError extends Error {
   }
 }
 
+function mapReversalStatus(eventType: string, isPartial: boolean): string {
+  if (isPartial) return "PARTIAL_REFUND";
+  if (eventType === "PURCHASE_CHARGEBACK") return "CHARGEBACK";
+  if (eventType === "PURCHASE_CANCELED" || eventType === "PURCHASE_EXPIRED") {
+    return "CANCELED";
+  }
+  return "REFUNDED";
+}
+
 /**
  * POST /api/webhooks/hotmart
  *
  * - Valida x-hotmart-hottok.
- * - Ejecuta en una transacción atómica (prisma.$transaction) el registro del
- *   WebhookEvent y el FunnelEvent para evitar inconsistencias ante fallos o reintentos.
- * - Deduplica por transacción (hotmart:purchase:<tx> / hotmart:reversal:<tx>).
- * - Exige compra previa registrada antes de aceptar una reversión (PURCHASE_REVERSED).
- * - Valida estrictamente el correo del comprador antes de vincular/crear User.
+ * - Transacción atómica (prisma.$transaction) que actualiza:
+ *   1. WebhookEvent (idempotencia)
+ *   2. Purchase (fuente comercial de verdad)
+ *   3. ProductEntitlement (derechos de acceso)
+ *   4. FunnelEvent (analítica)
+ * - Exige compra previa registrada antes de aceptar una reversión.
+ * - Maneja reembolsos parciales preservando importe original, importe reembolsado y política de acceso.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -96,10 +108,17 @@ export async function POST(req: NextRequest) {
 
     const trustedEmail = normalizeTrustedEmail(payload.data?.buyer?.email);
     const buyerName = String(payload.data?.buyer?.name || "").trim();
-    const productId = String(payload.data?.product?.id || "");
+    const rawProductId = String(payload.data?.product?.id || "");
     const productName = String(payload.data?.product?.name || "");
-    const price = payload.data?.purchase?.price?.value ?? null;
-    const currency = payload.data?.purchase?.price?.currency_value || "USD";
+    const canonicalProductId =
+      normalizeProductSlug(rawProductId, productName) || rawProductId || "unknown";
+
+    const rawPrice = payload.data?.purchase?.price?.value;
+    const amount = rawPrice != null && Number.isFinite(Number(rawPrice)) ? Number(rawPrice) : null;
+    const rawRefund = payload.data?.purchase?.refunded_value ?? payload.data?.purchase?.price?.value;
+    const refundedVal =
+      rawRefund != null && Number.isFinite(Number(rawRefund)) ? Number(rawRefund) : null;
+    const currency = String(payload.data?.purchase?.price?.currency_value || "USD");
 
     const txResult = await prisma.$transaction(async (tx) => {
       const existing = await tx.webhookEvent.findUnique({
@@ -111,16 +130,23 @@ export async function POST(req: NextRequest) {
         throw new DuplicateWebhookError();
       }
 
+      const txId = transaction || rawEventId;
+      let existingPurchase = await tx.purchase.findUnique({
+        where: { transactionId: txId },
+      });
+
       if (isReversal) {
         if (!transaction) {
           throw new MissingPriorPurchaseError();
         }
-        const priorPurchase = await tx.webhookEvent.findUnique({
-          where: { eventId: `hotmart:purchase:${transaction}` },
-          select: { id: true },
-        });
-        if (!priorPurchase) {
-          throw new MissingPriorPurchaseError();
+        if (!existingPurchase) {
+          const priorWebhook = await tx.webhookEvent.findUnique({
+            where: { eventId: `hotmart:purchase:${transaction}` },
+            select: { id: true },
+          });
+          if (!priorWebhook) {
+            throw new MissingPriorPurchaseError();
+          }
         }
       }
 
@@ -140,7 +166,7 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      let buyerUserId: string | null = null;
+      let buyerUserId: string | null = existingPurchase?.userId ?? null;
       if (trustedEmail) {
         if (isApproved) {
           const user = await tx.user.upsert({
@@ -156,8 +182,7 @@ export async function POST(req: NextRequest) {
             select: { id: true },
           });
           buyerUserId = user.id;
-        } else {
-          // En reversiones nunca creamos un usuario nuevo; solo vinculamos si existe
+        } else if (!buyerUserId) {
           const existingUser = await tx.user.findUnique({
             where: { email: trustedEmail },
             select: { id: true },
@@ -166,7 +191,119 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const funnelEventName = isApproved ? "PURCHASE_COMPLETED" : "PURCHASE_REVERSED";
+      let isPartialRefundTx = false;
+
+      if (isApproved) {
+        if (!existingPurchase) {
+          existingPurchase = await tx.purchase.create({
+            data: {
+              transactionId: txId,
+              provider: "hotmart",
+              userId: buyerUserId,
+              buyerEmail: trustedEmail,
+              productId: canonicalProductId,
+              productName: productName || null,
+              status: "COMPLETED",
+              amount,
+              refundedAmount: 0,
+              currency,
+            },
+          });
+        }
+
+        if (buyerUserId && existingPurchase) {
+          await tx.productEntitlement.upsert({
+            where: {
+              userId_productId: {
+                userId: buyerUserId,
+                productId: existingPurchase.productId,
+              },
+            },
+            update: {
+              status: "ACTIVE",
+              sourcePurchaseId: existingPurchase.id,
+              revokedAt: null,
+            },
+            create: {
+              userId: buyerUserId,
+              productId: existingPurchase.productId,
+              status: "ACTIVE",
+              sourcePurchaseId: existingPurchase.id,
+            },
+          });
+        }
+      } else if (isReversal && existingPurchase) {
+        const originalAmount = existingPurchase.amount;
+        const isPartialRefund =
+          refundedVal != null &&
+          originalAmount != null &&
+          refundedVal > 0 &&
+          refundedVal < originalAmount;
+        isPartialRefundTx = isPartialRefund;
+
+        await tx.purchase.update({
+          where: { id: existingPurchase.id },
+          data: {
+            status: mapReversalStatus(eventType, isPartialRefund),
+            refundedAmount: refundedVal ?? originalAmount ?? 0,
+            refundedAt: new Date(),
+          },
+        });
+
+        // Solo revocar acceso si es reembolso total y no existe otra compra válida del mismo producto.
+        // Si existe otra compra válida, actualizar sourcePurchaseId dentro de la misma transacción.
+        if (!isPartialRefund && buyerUserId) {
+          const otherValidPurchase = await tx.purchase.findFirst({
+            where: {
+              userId: buyerUserId,
+              productId: existingPurchase.productId,
+              id: { not: existingPurchase.id },
+              status: { in: ["COMPLETED", "PARTIAL_REFUND"] },
+            },
+            orderBy: { purchasedAt: "desc" },
+            select: { id: true },
+          });
+
+          if (otherValidPurchase) {
+            await tx.productEntitlement.upsert({
+              where: {
+                userId_productId: {
+                  userId: buyerUserId,
+                  productId: existingPurchase.productId,
+                },
+              },
+              update: {
+                status: "ACTIVE",
+                sourcePurchaseId: otherValidPurchase.id,
+                revokedAt: null,
+              },
+              create: {
+                userId: buyerUserId,
+                productId: existingPurchase.productId,
+                status: "ACTIVE",
+                sourcePurchaseId: otherValidPurchase.id,
+              },
+            });
+          } else {
+            await tx.productEntitlement.updateMany({
+              where: {
+                userId: buyerUserId,
+                productId: existingPurchase.productId,
+              },
+              data: {
+                status: "REVOKED",
+                revokedAt: new Date(),
+              },
+            });
+          }
+        }
+      }
+
+      const funnelEventName = isApproved
+        ? "PURCHASE_COMPLETED"
+        : isPartialRefundTx
+        ? "PURCHASE_PARTIAL_REFUND"
+        : "PURCHASE_REVERSED";
 
       await tx.funnelEvent.create({
         data: {
@@ -174,10 +311,11 @@ export async function POST(req: NextRequest) {
           eventName: funnelEventName,
           metadata: {
             provider: "hotmart",
-            transaction: transaction || rawEventId,
-            productId,
+            transaction: txId,
+            productId: canonicalProductId,
             productName,
-            price,
+            price: amount,
+            refundedAmount: isReversal ? refundedVal : 0,
             currency,
             buyerEmail: trustedEmail,
             hotmartEvent: eventType,

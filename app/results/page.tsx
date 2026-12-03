@@ -307,6 +307,10 @@ export default function ResultsPage() {
                      Ir al Arsenal de Entrenamiento
                   </span>
               </Link>
+              <Link href="/plan-30-dias" className="inline-flex w-full items-center justify-center py-3.5 bg-amber-400/15 border border-amber-400/40 text-amber-300 font-black rounded-xl uppercase tracking-widest hover:bg-amber-400/25 transition-colors text-[11px] gap-2">
+                  <span className="material-symbols-outlined text-base">calendar_month</span>
+                  Abrir mi Plan de Evolución (30 Días)
+              </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-3 mb-20">

@@ -12,12 +12,22 @@ export default function ConversionTracker() {
     if (hasFired.current) return;
     hasFired.current = true;
 
-    // Detectar ID de transacción de Hotmart o generar uno único
-    const transactionId =
+    // Exigir ID de transacción real (no generar order_Date.now()) para evitar conversiones falsas
+    const transactionId = (
       searchParams.get("transaction") ||
       searchParams.get("transaction_id") ||
       searchParams.get("order") ||
-      `order_${Date.now()}`;
+      ""
+    ).trim();
+
+    if (!transactionId) return;
+
+    // Deduplicación persistente en navegador para evitar duplicar al recargar /gracias
+    const storageKey = `ga4_purchase_sent_${transactionId}`;
+    try {
+      if (localStorage.getItem(storageKey)) return;
+      localStorage.setItem(storageKey, "1");
+    } catch {}
 
     // Detectar producto adquirido a través de parámetros de URL de Hotmart
     const productParam = (
@@ -36,12 +46,21 @@ export default function ConversionTracker() {
 
     if (
       productParam.includes("protocolo") ||
-      productParam.includes("libro") ||
+      productParam.includes("respuestas") ||
       productParam.includes("108091621")
     ) {
       itemId = "protocolo-de-respuestas-inteligentes";
       itemName = "Protocolo de Respuestas Inteligentes";
-      price = 17.0;
+      price = 9.99;
+      category = "Libro Digital";
+    } else if (
+      productParam.includes("disparadores") ||
+      productParam.includes("ventas") ||
+      productParam.includes("persuasion")
+    ) {
+      itemId = "potentes-disparadores-ventas";
+      itemName = "Potentes Disparadores de Ventas";
+      price = 4.99;
       category = "Libro Digital";
     }
 

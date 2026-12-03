@@ -55,6 +55,13 @@ export type EventMetadata = {
  *
  * Sends event to API for server-side persistence
  */
+import { trackGA4Event } from "@/lib/analytics/gtag";
+
+const GA4_EVENT_MAP: Record<string, string> = {
+  CHECKOUT_STARTED: "begin_checkout",
+  PRODUCT_VIEWED: "view_item",
+};
+
 export async function trackFunnelEvent(
   eventName: string,
   metadata: EventMetadata = {},
@@ -62,6 +69,11 @@ export async function trackFunnelEvent(
 ): Promise<void> {
   try {
     if (typeof window === "undefined") return;
+    const ga4Name = GA4_EVENT_MAP[eventName.toUpperCase()] || eventName.toLowerCase();
+    trackGA4Event(ga4Name, {
+      ...metadata,
+      page_path: window.location.pathname,
+    });
     fetch("/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

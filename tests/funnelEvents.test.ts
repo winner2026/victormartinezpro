@@ -135,9 +135,14 @@ async function runTests() {
     assert.ok(hotmartSrc.includes("PURCHASE_REVERSED"));
     assert.ok(hotmartSrc.includes("prisma.$transaction"));
     assert.ok(hotmartSrc.includes("tx.user.upsert"));
+    assert.ok(hotmartSrc.includes("tx.purchase.create"));
+    assert.ok(hotmartSrc.includes("tx.productEntitlement.upsert"));
+    assert.ok(hotmartSrc.includes("PARTIAL_REFUND"));
+    assert.ok(hotmartSrc.includes("PURCHASE_PARTIAL_REFUND"));
+    assert.ok(hotmartSrc.includes("otherValidPurchase"));
     assert.ok(hotmartSrc.includes("NO_PRIOR_PURCHASE"));
     assert.ok(hotmartSrc.includes("normalizeTrustedEmail"));
-    assert.equal(FUNNEL_EVENT_NAMES.length, 10);
+    assert.equal(FUNNEL_EVENT_NAMES.length, 18);
     console.log("PASS: 4. /api/events bloquea falsificación (403) y Hotmart usa transacción + reversión condicionada");
     passed += 1;
   }
@@ -149,6 +154,7 @@ async function runTests() {
         groupBy: async () => [
           { eventName: "CHECKOUT_STARTED", _count: { _all: 4 } },
           { eventName: "PURCHASE_COMPLETED", _count: { _all: 3 } },
+          { eventName: "PURCHASE_PARTIAL_REFUND", _count: { _all: 1 } },
           { eventName: "PURCHASE_REVERSED", _count: { _all: 1 } },
         ],
         findMany: async () => [],

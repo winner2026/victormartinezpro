@@ -1,20 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/db/client";
-import { generateFingerprint, getClientIP, normalizeUserAgent } from "@/lib/fingerprint/generateFingerprint";
+import { linkPendingPurchasesToUser } from "@/lib/commerce/entitlements";
 
 export async function POST(req: NextRequest) {
   try {
     const { email, name, role, goal } = await req.json();
+    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
-    if (!email) {
+    if (!normalizedEmail) {
       return NextResponse.json({ error: "Email es requerido" }, { status: 400 });
     }
 
-    console.log("[REGISTER] Intentando registrar/login:", email);
+    console.log("[REGISTER] Intentando registrar/login:", normalizedEmail);
 
     // 1. Verificar si ya existe
     let user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
     });
 
     if (user) {
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
       // 2. Crear nuevo usuario con 3 créditos GRATIS
       user = await prisma.user.create({
         data: {
-          email,
+          email: normalizedEmail,
           name,
           role,
           goal,
@@ -37,6 +38,13 @@ export async function POST(req: NextRequest) {
         }
       });
       console.log("[REGISTER] Usuario creado:", user.id);
+
+      // Vincular compras previas como invitado sin bloquear el registro ante fallos recuperables
+      try {
+        await linkPendingPurchasesToUser(user.id, normalizedEmail);
+      } catch (linkErr) {
+        console.warn("[REGISTER] Error vinculando compras pendientes:", linkErr);
+      }
     }
 
     // 3. Vincular con Fingerprint (Opcional pero útil para tracking)

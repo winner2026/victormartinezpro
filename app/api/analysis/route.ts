@@ -41,11 +41,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No se recibió audio' }, { status: 400 });
     }
 
+    const MAX_AUDIO_BYTES = 2 * 1024 * 1024; // 2 MB máx (~30s de audio comprimido)
+    if (audioFile.size > MAX_AUDIO_BYTES) {
+      return NextResponse.json(
+        { error: 'El audio excede el límite máximo permitido (30 segundos / 2 MB).' },
+        { status: 413 }
+      );
+    }
+    if (audioFile.size < 1024) {
+      return NextResponse.json(
+        { error: 'No se detectó suficiente audio para analizar.' },
+        { status: 400 }
+      );
+    }
+
     const usageResult = await checkUsage(userId);
     if (!usageResult.allowed) {
       return NextResponse.json({ 
         error: usageResult.reason === 'FREE_LIMIT_REACHED' 
-          ? 'Has alcanzado el límite de 2 análisis gratuitos. Suscríbete para continuar.'
+          ? 'Ya utilizaste tu diagnóstico inicial gratuito. Adquiere cualquiera de nuestros programas para desbloquear reevaluaciones continuas con IA.'
           : 'Has alcanzado el límite mensual de tu plan.',
         code: usageResult.reason
       }, { status: 403 });
@@ -54,6 +68,31 @@ export async function POST(req: NextRequest) {
     const visitorId = "authenticated"; // mock for compatibility with old code that expects it
 
     const audioBuffer = Buffer.from(await audioFile.arrayBuffer());
+
+    // Verificar duración (<= 35s) y presencia de voz antes de consumir Whisper
+    try {
+      const decoded = await decodeAudio(audioBuffer);
+      const durationSec = decoded.sampleRate > 0 ? decoded.audio.length / decoded.sampleRate : 0;
+      if (durationSec > 35) {
+        return NextResponse.json(
+          { error: 'La grabación supera el máximo de 30 segundos.' },
+          { status: 400 }
+        );
+      }
+      let peak = 0;
+      for (let i = 0; i < decoded.audio.length; i++) {
+        const abs = Math.abs(decoded.audio[i]);
+        if (abs > peak) peak = abs;
+      }
+      if (peak < 0.008) {
+        return NextResponse.json(
+          { error: 'No se detectó voz en el audio. Verifica tu micrófono e inténtalo de nuevo.' },
+          { status: 400 }
+        );
+      }
+    } catch {
+      // Si el formato no es decodificable localmente (ej. webm/opus), el límite de 2 MB protege el costo de Whisper
+    }
     
     const result = await analyzeVoiceUseCase({
       audioBuffer,

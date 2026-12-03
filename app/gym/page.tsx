@@ -176,6 +176,23 @@ export default function GymPage() {
               </div>
             )}
 
+            <Link
+              href="/plan-30-dias"
+              className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 hover:bg-amber-500/20 transition-colors"
+            >
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 block">
+                  Plan de Evolución de 30 Días
+                </span>
+                <span className="text-xs text-slate-200">
+                  Sigue tu itinerario diario de 4 etapas y mide tu progreso
+                </span>
+              </div>
+              <span className="material-symbols-outlined text-amber-300 text-lg">
+                arrow_forward
+              </span>
+            </Link>
+
             <div className="space-y-3">
               {personalizedPlan.todaySession.map((step) => (
                 <Link

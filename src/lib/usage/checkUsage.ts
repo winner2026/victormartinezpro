@@ -1,6 +1,7 @@
 // src/lib/usage/checkUsage.ts
 import { prisma } from "@/infrastructure/db/client";
 import { PlanType, PLAN_CONFIGS, migrateLegacyPlan } from "@/types/Plan";
+import { getUserActiveEntitlements } from "@/lib/commerce/entitlements";
 
 export type UsageCheckResult = {
   allowed: boolean;
@@ -19,8 +20,19 @@ export async function checkUsage(userId: string): Promise<UsageCheckResult> {
     });
 
     const rawPlan = user?.plan || "FREE";
-    const planType = migrateLegacyPlan(rawPlan) as PlanType;
+    let planType = migrateLegacyPlan(rawPlan) as PlanType;
+
+    // Si el usuario tiene al menos un ProductEntitlement activo (compra confirmada Hotmart),
+    // desbloquea IA continua bajo las cuotas del plan STARTER.
+    if (planType === "FREE") {
+      const entitlements = await getUserActiveEntitlements(userId);
+      if (entitlements.length > 0) {
+        planType = "STARTER";
+      }
+    }
+
     const config = PLAN_CONFIGS[planType];
+    const freeLimit = 1; // 1 análisis inicial gratuito; a partir del 2.º requiere compra/plan activo
 
     // Check TOTAL limit (for FREE plan)
     if (config.maxAnalysesTotal !== -1) {
@@ -28,19 +40,19 @@ export async function checkUsage(userId: string): Promise<UsageCheckResult> {
         where: { userId }
       });
 
-      if (totalUsage >= config.maxAnalysesTotal) {
+      if (totalUsage >= freeLimit) {
         return {
           allowed: false,
           reason: "FREE_LIMIT_REACHED",
           currentUsage: totalUsage,
-          maxAllowed: config.maxAnalysesTotal
+          maxAllowed: freeLimit
         };
       }
 
       return {
         allowed: true,
         currentUsage: totalUsage,
-        maxAllowed: config.maxAnalysesTotal
+        maxAllowed: freeLimit
       };
     }
 

@@ -139,6 +139,8 @@ export default function VozEfectivaPage() {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const hasVoiceActivityRef = useRef<boolean>(false);
+  const voiceMonitorCleanupRef = useRef<(() => void) | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Iniciar diagnóstico vocal de 15 segundos
@@ -183,7 +185,40 @@ export default function VozEfectivaPage() {
 
   const startActualRecording = (stream: MediaStream) => {
     audioChunksRef.current = [];
+    hasVoiceActivityRef.current = false;
     setRecordingSeconds(0);
+
+    // Detectar si hay señal de voz real durante la grabación para no enviar silencio a la IA
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.fftSize);
+        const monitorId = window.setInterval(() => {
+          analyser.getByteTimeDomainData(data);
+          let maxDev = 0;
+          for (let i = 0; i < data.length; i++) {
+            const dev = Math.abs(data[i] - 128);
+            if (dev > maxDev) maxDev = dev;
+          }
+          if (maxDev > 6) {
+            hasVoiceActivityRef.current = true;
+          }
+        }, 150);
+        voiceMonitorCleanupRef.current = () => {
+          window.clearInterval(monitorId);
+          ctx.close().catch(() => {});
+        };
+      } else {
+        hasVoiceActivityRef.current = true;
+      }
+    } catch {
+      hasVoiceActivityRef.current = true;
+    }
 
     const mediaRecorder = new MediaRecorder(stream, {
       mimeType: MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
@@ -204,9 +239,9 @@ export default function VozEfectivaPage() {
 
     timerRef.current = setInterval(() => {
       setRecordingSeconds((prev) => {
-        if (prev >= 15) {
+        if (prev >= 30) {
           stopRecordingAndAnalyze();
-          return 15;
+          return 30;
         }
         return prev + 1;
       });
@@ -217,6 +252,11 @@ export default function VozEfectivaPage() {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
+    }
+
+    if (voiceMonitorCleanupRef.current) {
+      voiceMonitorCleanupRef.current();
+      voiceMonitorCleanupRef.current = null;
     }
 
     setIsRecording(false);
@@ -230,11 +270,15 @@ export default function VozEfectivaPage() {
       setRecordingStream(null);
     }
 
-    setIsAnalyzing(true);
-
     setTimeout(async () => {
       const recordedType = mediaRecorderRef.current?.mimeType || "audio/webm";
       const audioBlob = new Blob(audioChunksRef.current, { type: recordedType });
+      if (!hasVoiceActivityRef.current || audioBlob.size < 1024) {
+        setIsAnalyzing(false);
+        setErrorMessage("No detectamos voz en tu grabación. Acércate al micrófono e inténtalo nuevamente.");
+        return;
+      }
+      setIsAnalyzing(true);
       await sendAudioToApi(audioBlob);
     }, 400);
   };
