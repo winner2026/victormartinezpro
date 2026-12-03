@@ -172,11 +172,11 @@ export default function SinMiedoLandingClient() {
       <header className="sticky top-0 z-40 w-full bg-[#070709]/90 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 select-none">
-            <span className="font-display font-bold tracking-tight text-lg sm:text-xl text-white">
-              victor<span className="text-amber-400">martinezpro</span>
-            </span>
+            <a href="/" className="font-display font-bold tracking-tight text-lg sm:text-xl text-white hover:text-amber-400 transition-colors">
+              VÍCTOR <span className="text-amber-400">MARTÍNEZ</span>
+            </a>
             <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-neutral-300">
-              Curso Online
+              Comunicación de Autoridad · Formación
             </span>
           </div>
 
@@ -529,16 +529,16 @@ export default function SinMiedoLandingClient() {
 
             <div className="md:col-span-8 space-y-4">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
-                Tu instructor
+                VÍCTOR MARTÍNEZ · Docente y divulgador de comunicación
               </span>
               <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
-                Más de 20 años de experiencia en Lengua y Comunicación.
+                Más de 20 años de experiencia en la enseñanza de Lengua y Comunicación.
               </h3>
               <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                Víctor Martínez es docente uruguayo de Educación Secundaria y Educación Técnico Profesional, con más de dos décadas formando personas en claridad, confianza y expresión oral.
+                A lo largo de su trayectoria docente en Lengua y Comunicación, Víctor Martínez ha trabajado en el desarrollo de la expresión oral, la claridad del discurso y la capacidad de comunicar ideas.
               </p>
               <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                Su enfoque práctico parte de la experiencia real frente a grupos y alumnos: trabajar la respiración, la voz y el orden de las ideas para hablar sin máscaras y con presencia.
+                A través de <strong className="text-white">Víctor Martínez | Comunicación de Autoridad</strong>, ofrece este entrenamiento como medio práctico para que pases del bloqueo al dominio vocal y expreses tus ideas con firmeza.
               </p>
             </div>
           </div>

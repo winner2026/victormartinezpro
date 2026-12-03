@@ -211,11 +211,11 @@ export default function ProtocoloLandingClient() {
       <header className="sticky top-0 z-40 w-full bg-[#070709]/90 backdrop-blur-md border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 select-none">
-            <span className="font-display font-bold tracking-tight text-lg sm:text-xl text-white">
-              victor<span className="text-amber-400">martinezpro</span>
-            </span>
+            <a href="/" className="font-display font-bold tracking-tight text-lg sm:text-xl text-white hover:text-amber-400 transition-colors">
+              VÍCTOR <span className="text-amber-400">MARTÍNEZ</span>
+            </a>
             <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-neutral-300">
-              Comunicación de Autoridad
+              Comunicación de Autoridad · Biblioteca
             </span>
           </div>
 
@@ -635,16 +635,16 @@ export default function ProtocoloLandingClient() {
 
             <div className="md:col-span-8 space-y-4">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
-                Sobre el autor
+                VÍCTOR MARTÍNEZ · Docente y divulgador de comunicación
               </span>
               <h3 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
-                Más de 20 años enseñando Lengua, Comunicación y expresión real.
+                Más de 20 años enseñando Lengua, Comunicación y expresión oral.
               </h3>
               <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                Víctor Martínez es docente uruguayo de Educación Secundaria y Educación Técnico Profesional, con más de dos décadas de trayectoria en Lengua y Comunicación.
+                Con más de dos décadas de experiencia docente en Lengua y Comunicación, Víctor Martínez desarrolla recursos prácticos para comprender y mejorar la manera en que las personas hablan, argumentan y responden bajo presión.
               </p>
               <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
-                Desde su canal <strong className="text-white">@victormartinezpro</strong>, ayuda a profesionales y personas de habla hispana a dejar atrás la improvisación y construir herramientas prácticas para hablar y responder con autoridad.
+                A través de <strong className="text-white">Víctor Martínez | Comunicación de Autoridad</strong>, este manual funciona como una herramienta directa para ayudarte a responder con serenidad, criterio y firmeza cuando más importa.
               </p>
             </div>
           </div>
