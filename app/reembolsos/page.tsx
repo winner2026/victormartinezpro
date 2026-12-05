@@ -58,6 +58,43 @@ export default function ReembolsosPage() {
             método de pago utilizado originalmente.
           </p>
         </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-white">4. Procesamiento de pagos y gestión de devoluciones</h2>
+          <p className="text-slate-300">
+            Las compras y suscripciones procesadas mediante Paddle son gestionadas por{" "}
+            <strong className="text-white">Paddle.com</strong> en calidad de Merchant of Record (comerciante registrado).
+          </p>
+          <p className="text-slate-300">
+            Para estas transacciones, Paddle interviene en el procesamiento de pagos, facturación y gestión de solicitudes
+            de devolución, conforme a sus condiciones y políticas aplicables.
+          </p>
+          <p className="text-slate-300">
+            Los clientes pueden solicitar asistencia relacionada con pagos, comprobantes y devoluciones a través del
+            portal de atención al comprador de Paddle (
+            <a
+              href="https://paddle.net"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-400 underline hover:text-amber-300"
+            >
+              https://paddle.net
+            </a>
+            ) o escribiendo a{" "}
+            <a href="mailto:contacto@victormartinezpro.com" className="text-amber-400 underline hover:text-amber-300">
+              contacto@victormartinezpro.com
+            </a>
+            .
+          </p>
+          <p className="text-slate-300">
+            Cuando se apruebe una devolución, el importe correspondiente se procesará mediante el método de pago
+            original, sujeto a los procedimientos del procesador.
+          </p>
+          <p className="text-slate-300">
+            Las disposiciones de esta política no limitan los derechos de devolución o desistimiento que correspondan
+            obligatoriamente al consumidor conforme a la legislación aplicable.
+          </p>
+        </section>
       </article>
 
       <footer className="border-t border-white/10 py-8 px-6 text-center text-xs text-slate-500 space-y-2">
