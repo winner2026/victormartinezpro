@@ -82,14 +82,19 @@ function generateDetailedInsights(metrics: VoiceMetrics): string[] {
 export function calculateAuthorityLevel(metrics: VoiceMetrics): {
   level: AuthorityLevel;
   points: number;
+  maxPoints: number;
 } {
   let score = 0;
+  const hasWpm = Number.isFinite(metrics.wordsPerMinute) && metrics.wordsPerMinute > 0;
+  const maxPoints = hasWpm ? MAX_AUTHORITY_POINTS : MAX_AUTHORITY_POINTS - 2;
 
-  // Ritmo (base)
-  if (metrics.wordsPerMinute >= 110 && metrics.wordsPerMinute <= 150) {
-    score += 2;
-  } else if (metrics.wordsPerMinute >= 90 && metrics.wordsPerMinute <= 170) {
-    score += 1;
+  // Ritmo (base): solo evaluar si existe medición válida de WPM
+  if (hasWpm) {
+    if (metrics.wordsPerMinute >= 110 && metrics.wordsPerMinute <= 150) {
+      score += 2;
+    } else if (metrics.wordsPerMinute >= 90 && metrics.wordsPerMinute <= 170) {
+      score += 1;
+    }
   }
 
   // 🔥 BONUS: Consistencia del ritmo
@@ -152,10 +157,11 @@ export function calculateAuthorityLevel(metrics: VoiceMetrics): {
   // Asegurar que el score no sea negativo
   score = Math.max(0, score);
 
+  const ratio = maxPoints > 0 ? score / maxPoints : 0;
   const level: AuthorityLevel =
-    score >= 9 ? "HIGH" : score >= 5 ? "MEDIUM" : "LOW";
+    ratio >= 0.75 ? "HIGH" : ratio >= 0.41 ? "MEDIUM" : "LOW";
 
-  return { level, points: score };
+  return { level, points: score, maxPoints };
 }
 
 // Calcula detalles de fortalezas, debilidades y prioridad (MEJORADO)
@@ -167,11 +173,13 @@ export function calculateAuthorityDetails(metrics: VoiceMetrics): {
   const strengths: string[] = [];
   const weaknesses: string[] = [];
 
-  // Claridad por ritmo
-  if (metrics.wordsPerMinute >= 110 && metrics.wordsPerMinute <= 150) {
-    strengths.push("claridad");
-  } else {
-    weaknesses.push("ritmo");
+  // Claridad por ritmo (solo si existe medición válida de WPM)
+  if (Number.isFinite(metrics.wordsPerMinute) && metrics.wordsPerMinute > 0) {
+    if (metrics.wordsPerMinute >= 110 && metrics.wordsPerMinute <= 150) {
+      strengths.push("claridad");
+    } else {
+      weaknesses.push("ritmo");
+    }
   }
 
   // 🔥 NUEVO: Consistencia del ritmo
@@ -253,8 +261,8 @@ export function buildAuthorityScore(
   metrics: VoiceMetrics,
   durationSeconds?: number
 ): AuthorityScore {
-  const { level, points } = calculateAuthorityLevel(metrics);
-  const score = Math.min(100, Math.round((points / MAX_AUTHORITY_POINTS) * 100));
+  const { level, points, maxPoints } = calculateAuthorityLevel(metrics);
+  const score = maxPoints > 0 ? Math.min(100, Math.round((points / maxPoints) * 100)) : 0;
   const { strengths, weaknesses, priorityAdjustment } =
     calculateAuthorityDetails(metrics);
 

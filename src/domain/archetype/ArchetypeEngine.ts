@@ -826,10 +826,11 @@ export function calculateAcousticDistance(
   bottleneckDimension: string;
 } {
   const target = archetype.acousticVector;
+  const hasWpm = Number.isFinite(measuredMetrics.wordsPerMinute) && measuredMetrics.wordsPerMinute > 0;
 
   const midWpm = (target.wpmRange[0] + target.wpmRange[1]) / 2;
-  const wpmDelta = Math.abs(measuredMetrics.wordsPerMinute - midWpm);
-  const wpmScore = Math.max(0, 100 - (wpmDelta / 35) * 100);
+  const wpmDelta = hasWpm ? Math.abs(measuredMetrics.wordsPerMinute - midWpm) : 0;
+  const wpmScore = hasWpm ? Math.max(0, 100 - (wpmDelta / 35) * 100) : 0;
 
   const pauseDelta = Math.abs(measuredMetrics.avgPauseDuration - target.pauseDurationSec);
   const pauseScore = Math.max(0, 100 - (pauseDelta / 0.8) * 100);
@@ -842,14 +843,15 @@ export function calculateAcousticDistance(
   const energyDelta = Math.max(0, target.energyStability - energyStab);
   const energyScore = Math.max(0, 100 - energyDelta * 200);
 
-  const matchScore = Math.round(
-    wpmScore * 0.3 + pauseScore * 0.3 + pitchScore * 0.2 + energyScore * 0.2
-  );
+  // Normalizar pesos al rango 0-100 cuando no hay WPM disponible
+  const matchScore = hasWpm
+    ? Math.round(wpmScore * 0.3 + pauseScore * 0.3 + pitchScore * 0.2 + energyScore * 0.2)
+    : Math.round((pauseScore * 0.3 + pitchScore * 0.2 + energyScore * 0.2) / 0.7);
 
   const distancePercent = Math.max(5, 100 - matchScore);
 
   const scores = [
-    { dim: "Ritmo y Tempo (WPM)", score: wpmScore },
+    ...(hasWpm ? [{ dim: "Ritmo y Tempo (WPM)", score: wpmScore }] : []),
     { dim: "Duración de Pausas", score: pauseScore },
     { dim: "Modulación Tonal (Pitch)", score: pitchScore },
     { dim: "Estabilidad de Energía (RMS)", score: energyScore },
