@@ -417,6 +417,28 @@ async function main() {
   assert.equal(legacyRes.maxAllowed, 3);
   console.log("11) reserveAnalysisSlot() rejects historical STARTER without valid subscription (uses FREE max=3): OK");
 
+  // 12. Identity conflict: customer already linked to user-1 receives subscription for user-2 -> ignored, no plan change
+  const conflictSub = await sendEvent({
+    event_id: "evt_identity_conflict_12",
+    event_type: "subscription.created",
+    occurred_at: "2026-12-05T10:15:00Z",
+    data: {
+      id: "sub_conflict_12",
+      customer_id: "ctm_1", // already linked to user-1
+      status: "active",
+      email: "other@example.com", // matches user-2
+      custom_data: { userId: "user-2" },
+      items: [{ price: { id: "pri_starter_monthly_test", product_id: "pro_1" } }],
+    },
+  });
+  assert.equal(conflictSub.status, 200);
+  assert.equal(conflictSub.json.status, "ignored");
+  const conflictSubRows = await db.query(`SELECT id FROM paddle_subscriptions WHERE id = 'sub_conflict_12'`);
+  assert.equal(conflictSubRows.rows.length, 0);
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-1'`)).rows[0].plan, "FREE");
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-2'`)).rows[0].plan, "FREE");
+  console.log("12) Identity conflict (customer linked to A, subscription for B) ignored without modifying plans: OK");
+
   await db.close();
 }
 

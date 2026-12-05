@@ -221,7 +221,22 @@ export async function POST(req: NextRequest) {
         const customerRows = await tx.$queryRaw<Array<{ user_id: string | null }>>`
           SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
         `;
-        const linkedUserId = customerRows[0]?.user_id || userId || null;
+        const existingCustomerUserId = customerRows[0]?.user_id ?? null;
+        if (existingCustomerUserId && userId && existingCustomerUserId !== userId) {
+          console.error("[PADDLE_WEBHOOK] Identity conflict: customer linked to different user", {
+            eventId,
+            eventType,
+            customerId,
+            subscriptionId,
+          });
+          await tx.$executeRaw`
+            UPDATE paddle_webhook_events
+            SET status = 'ignored', error_message = 'IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH'
+            WHERE event_id = ${eventId}
+          `;
+          return "ignored" as const;
+        }
+        const linkedUserId = existingCustomerUserId || userId || null;
         const existingRows = await tx.$queryRaw<Array<{ last_event_at: Date | null; price_id: string | null }>>`
           SELECT last_event_at, price_id FROM paddle_subscriptions WHERE id = ${subscriptionId} FOR UPDATE
         `;
