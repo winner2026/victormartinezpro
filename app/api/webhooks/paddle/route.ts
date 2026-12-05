@@ -82,6 +82,9 @@ async function upsertCustomerSafely(
 ): Promise<{ conflict: boolean; linkedUserId: string | null }> {
   const { eventId, eventType, customerId, userId, email, customerName, rawStatus, occurredAt } = params;
 
+  // Serialize concurrent webhooks for the same customerId even before the row exists
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`paddle_customer:${customerId}`}))`;
+
   const existingCustomer = await tx.$queryRaw<Array<{ user_id: string | null }>>`
     SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
   `;
@@ -101,7 +104,7 @@ async function upsertCustomerSafely(
     return { conflict: true, linkedUserId: null };
   }
 
-  await tx.$executeRaw`
+  const persisted = await tx.$queryRaw<Array<{ user_id: string | null }>>`
     INSERT INTO paddle_customers (id, user_id, email, name, raw_status, last_event_at, updated_at)
     VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${rawStatus ?? null}, ${occurredAt}, NOW())
     ON CONFLICT (id) DO UPDATE SET
@@ -111,9 +114,25 @@ async function upsertCustomerSafely(
       raw_status = COALESCE(EXCLUDED.raw_status, paddle_customers.raw_status),
       last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
       updated_at = NOW()
+    RETURNING user_id
   `;
 
-  return { conflict: false, linkedUserId: existingCustomerUserId || userId || null };
+  const persistedUserId = persisted[0]?.user_id ?? null;
+  if (persistedUserId && userId && persistedUserId !== userId) {
+    console.error("[PADDLE_WEBHOOK] Post-upsert identity conflict detected", {
+      eventId,
+      eventType,
+      customerId,
+    });
+    await tx.$executeRaw`
+      UPDATE paddle_webhook_events
+      SET status = 'ignored', error_message = 'IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH'
+      WHERE event_id = ${eventId}
+    `;
+    return { conflict: true, linkedUserId: null };
+  }
+
+  return { conflict: false, linkedUserId: persistedUserId };
 }
 
 /**

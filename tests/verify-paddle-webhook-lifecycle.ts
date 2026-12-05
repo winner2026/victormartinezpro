@@ -74,7 +74,10 @@ async function main() {
   const { prisma } = await import("../src/infrastructure/db/client");
 
   // Patch prisma.$transaction in-memory to execute real PostgreSQL SQL via PGlite
+  // Serialize transaction BEGIN/COMMIT on the single PGlite connection so Promise.all tests run cleanly
+  let txQueue: Promise<any> = Promise.resolve();
   (prisma as any).$transaction = async (fn: (tx: any) => Promise<any>) => {
+    const runTx = async () => {
     const tx = {
       $queryRaw: async (strings: TemplateStringsArray, ...values: any[]) => {
         const { sql, params } = buildSqlFromPrismaTemplate(strings, values);
@@ -185,6 +188,10 @@ async function main() {
       await db.exec("ROLLBACK");
       throw err;
     }
+    };
+    const next = txQueue.then(runTx, runTx);
+    txQueue = next.catch(() => {});
+    return next;
   };
 
   const { POST } = await import("../app/api/webhooks/paddle/route");
@@ -503,6 +510,52 @@ async function main() {
   assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-1'`)).rows[0].plan, "FREE");
   assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-2'`)).rows[0].plan, "FREE");
   console.log("14) Identity conflict on transaction.completed ignored, sub_1 preserved: OK");
+
+  // 15. Concurrent creation race: two simultaneous subscription.created events for new customer ctm_concurrent_15 (user-1 vs user-2)
+  const [raceResA, raceResB] = await Promise.all([
+    sendEvent({
+      event_id: "evt_race_a_15",
+      event_type: "subscription.created",
+      occurred_at: "2026-12-05T10:20:00Z",
+      data: {
+        id: "sub_race_a_15",
+        customer_id: "ctm_concurrent_15",
+        status: "active",
+        email: "victor@example.com",
+        custom_data: { userId: "user-1" },
+        items: [{ price: { id: "pri_starter_monthly_test", product_id: "pro_1" } }],
+      },
+    }),
+    sendEvent({
+      event_id: "evt_race_b_15",
+      event_type: "subscription.created",
+      occurred_at: "2026-12-05T10:20:01Z",
+      data: {
+        id: "sub_race_b_15",
+        customer_id: "ctm_concurrent_15",
+        status: "active",
+        email: "other@example.com",
+        custom_data: { userId: "user-2" },
+        items: [{ price: { id: "pri_starter_monthly_test", product_id: "pro_1" } }],
+      },
+    }),
+  ]);
+  assert.equal(raceResA.status, 200);
+  assert.equal(raceResB.status, 200);
+  assert.equal(raceResA.json.status, "processed");
+  assert.equal(raceResB.json.status, "ignored");
+  const raceCust = await db.query<{ user_id: string | null }>(
+    `SELECT user_id FROM paddle_customers WHERE id = 'ctm_concurrent_15'`
+  );
+  assert.equal(raceCust.rows[0].user_id, "user-1");
+  const raceEvtB = await db.query<{ status: string; error_message: string | null }>(
+    `SELECT status, error_message FROM paddle_webhook_events WHERE event_id = 'evt_race_b_15'`
+  );
+  assert.equal(raceEvtB.rows[0].status, "ignored");
+  assert.equal(raceEvtB.rows[0].error_message, "IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH");
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-1'`)).rows[0].plan, "STARTER");
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-2'`)).rows[0].plan, "FREE");
+  console.log("15) Concurrent creation race: only user-1 bound & STARTER, user-2 ignored & FREE: OK");
 
   await db.close();
 }
