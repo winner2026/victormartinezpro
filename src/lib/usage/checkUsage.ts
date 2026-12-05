@@ -59,9 +59,9 @@ export async function reserveAnalysisSlot(
       }
 
       let planType = migrateLegacyPlan(lockedUser.plan || "FREE") as PlanType;
-      // Comprobar existencia de starter_subscriptions sin provocar error SQL que aborte la TX (42P01 -> 25P02)
+      // Comprobar existencia de paddle_subscriptions sin provocar error SQL que aborte la TX (42P01 -> 25P02)
       const subTableCheck = await tx.$queryRaw<Array<{ tbl: string | null }>>`
-        SELECT to_regclass('public.starter_subscriptions')::text AS tbl
+        SELECT to_regclass('public.paddle_subscriptions')::text AS tbl
       `;
       if (subTableCheck?.[0]?.tbl) {
         const starterSubStatus = await resolveStarterSubscriptionStatus(userId, tx as any, {

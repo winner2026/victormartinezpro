@@ -164,7 +164,12 @@ export async function POST(req: NextRequest) {
         return "processed" as const;
       }
 
-      if (eventType === "transaction.completed") {
+      if (
+        eventType === "transaction.completed" ||
+        eventType === "transaction.payment_failed" ||
+        eventType === "transaction.past_due" ||
+        eventType === "transaction.canceled"
+      ) {
         if (!customerId) throw new Error("PADDLE_CUSTOMER_ID_MISSING");
         await tx.$executeRaw`
           INSERT INTO paddle_customers (id, user_id, email, name, last_event_at, updated_at)
@@ -180,15 +185,29 @@ export async function POST(req: NextRequest) {
         const subscriptionId = String(data.subscription_id || "").trim();
         const item = firstItem(data.items);
         const priceId = item?.price?.id ? String(item.price.id) : null;
-        if (subscriptionId && transactionId && userId && priceId && STARTER_PRICE_IDS.has(priceId)) {
+
+        // Transaction events record billing telemetry only; STARTER access is governed
+        // strictly by subscription.* lifecycle events (never granted by transaction events alone).
+        if (subscriptionId && transactionId && priceId && STARTER_PRICE_IDS.has(priceId)) {
           await tx.$executeRaw`
             UPDATE paddle_subscriptions SET
               last_transaction_id = ${transactionId},
               user_id = COALESCE(user_id, ${userId}),
               updated_at = NOW()
-            WHERE id = ${subscriptionId} AND (user_id IS NULL OR user_id = ${userId})
+            WHERE id = ${subscriptionId} AND (user_id IS NULL OR ${userId} IS NULL OR user_id = ${userId})
           `;
         }
+
+        if (eventType !== "transaction.completed") {
+          console.warn("[PADDLE_WEBHOOK] Non-completed transaction event recorded", {
+            eventId,
+            eventType,
+            customerId,
+            subscriptionId: subscriptionId || null,
+            transactionId: transactionId || null,
+          });
+        }
+
         return "processed" as const;
       }
 
@@ -282,7 +301,7 @@ export async function POST(req: NextRequest) {
         UPDATE paddle_webhook_events SET status = 'ignored' WHERE event_id = ${eventId}
       `;
       return "ignored" as const;
-    }, { maxWait: 3000, timeout: 4500 });
+    }, { maxWait: 10000, timeout: 15000 });
 
     return NextResponse.json({ received: true, status: outcome });
   } catch (error) {

@@ -2,7 +2,28 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import Script from "next/script";
+import { signIn, useSession } from "next-auth/react";
+
+declare global {
+  interface Window {
+    Paddle?: {
+      Environment?: { set: (env: "sandbox" | "production") => void };
+      Initialize?: (opts: {
+        token: string;
+        eventCallback?: (event: { name?: string }) => void;
+      }) => void;
+      Checkout?: {
+        open: (opts: {
+          items: Array<{ priceId: string; quantity: number }>;
+          customer?: { email?: string };
+          customData?: Record<string, string>;
+          settings?: { displayMode?: "overlay" | "inline"; theme?: "dark" | "light" };
+        }) => void;
+      };
+    };
+  }
+}
 import type {
   StarterDashboardData,
   StarterGoalKey,
@@ -32,12 +53,73 @@ const GOAL_OPTIONS: Array<{
 ];
 
 export default function StarterDashboardPage() {
+  const { data: session } = useSession();
   const [loading, setLoading] = useState(true);
   const [statusCode, setStatusCode] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [data, setData] = useState<StarterDashboardData | null>(null);
   const [profileData, setProfileData] = useState<StarterProfileData | null>(null);
   const [savingGoal, setSavingGoal] = useState(false);
+  const [paddleReady, setPaddleReady] = useState(false);
+  const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
+
+  const paddleClientToken = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "";
+  const starterPriceId = process.env.NEXT_PUBLIC_PADDLE_STARTER_PRICE_ID || "";
+  const paddleEnvironment =
+    process.env.NEXT_PUBLIC_PADDLE_ENVIRONMENT === "sandbox" ? "sandbox" : "production";
+  const isPaddleCheckoutConfigured = Boolean(paddleClientToken && starterPriceId);
+
+  const initPaddle = () => {
+    if (!isPaddleCheckoutConfigured || typeof window === "undefined" || !window.Paddle) return;
+    try {
+      if (paddleEnvironment === "sandbox") {
+        window.Paddle.Environment?.set("sandbox");
+      }
+      window.Paddle.Initialize?.({
+        token: paddleClientToken,
+        eventCallback: (event) => {
+          if (event?.name === "checkout.completed") {
+            setCheckoutMessage(
+              "Pago recibido. Estamos activando tu plan STARTER en unos segundos..."
+            );
+            setTimeout(() => {
+              void loadDashboard();
+            }, 2000);
+          }
+        },
+      });
+      setPaddleReady(true);
+    } catch {
+      setPaddleReady(false);
+    }
+  };
+
+  useEffect(() => {
+    initPaddle();
+  }, [isPaddleCheckoutConfigured]);
+
+  const handleOpenPaddleCheckout = () => {
+    if (!isPaddleCheckoutConfigured) return;
+    const sessionUserId = (session?.user as { id?: string } | undefined)?.id;
+    const sessionEmail = session?.user?.email || undefined;
+
+    if (!sessionUserId) {
+      void signIn("google", { callbackUrl: "/starter" });
+      return;
+    }
+
+    if (!window.Paddle?.Checkout?.open) {
+      setErrorMsg("El módulo de pago aún está cargando. Intenta nuevamente en un segundo.");
+      return;
+    }
+
+    window.Paddle.Checkout.open({
+      items: [{ priceId: starterPriceId, quantity: 1 }],
+      ...(sessionEmail ? { customer: { email: sessionEmail } } : {}),
+      customData: { userId: sessionUserId },
+      settings: { displayMode: "overlay", theme: "dark" },
+    });
+  };
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -189,13 +271,38 @@ export default function StarterDashboardPage() {
               </div>
 
               <div className="space-y-3">
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-3.5 px-4 rounded-xl bg-amber-400/25 border border-amber-400/50 text-amber-200 font-black text-xs uppercase tracking-wider text-center cursor-not-allowed"
-                >
-                  Suscripción Paddle (USD 12/mes) · En habilitación
-                </button>
+                {isPaddleCheckoutConfigured && (
+                  <Script
+                    src="https://cdn.paddle.com/paddle/v2/paddle.js"
+                    strategy="afterInteractive"
+                    onLoad={initPaddle}
+                  />
+                )}
+                {checkoutMessage && (
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+                    {checkoutMessage}
+                  </div>
+                )}
+                {isPaddleCheckoutConfigured ? (
+                  <button
+                    type="button"
+                    disabled={!paddleReady && Boolean(session?.user)}
+                    onClick={handleOpenPaddleCheckout}
+                    className="w-full py-3.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider text-center transition cursor-pointer disabled:opacity-60"
+                  >
+                    {session?.user
+                      ? "Activar STARTER (USD 12/mes)"
+                      : "Conectar con Google y activar STARTER (USD 12/mes)"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-3.5 px-4 rounded-xl bg-amber-400/25 border border-amber-400/50 text-amber-200 font-black text-xs uppercase tracking-wider text-center cursor-not-allowed"
+                  >
+                    Suscripción Paddle (USD 12/mes) · En habilitación
+                  </button>
+                )}
                 {statusCode === 401 && (
                   <button
                     type="button"
