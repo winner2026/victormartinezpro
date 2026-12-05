@@ -217,6 +217,12 @@ export async function linkOnboardingGuestToAuthenticatedUser(
       data: { userId: authenticatedUserId },
     });
 
+    // Unificar también los eventos del embudo para evitar doble conteo entre invitado y autenticado
+    await tx.funnelEvent.updateMany({
+      where: { userId: onboardingUserId },
+      data: { userId: authenticatedUserId },
+    });
+
     const [guestOnboarding, authOnboarding] = await Promise.all([
       tx.onboardingProfile.findUnique({ where: { userId: onboardingUserId } }),
       tx.onboardingProfile.findUnique({ where: { userId: authenticatedUserId } }),

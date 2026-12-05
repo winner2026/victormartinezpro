@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveCanonicalUser } from "@/lib/auth/resolveCanonicalUser";
 import { VoiceSessionStore } from "@/infrastructure/db/voiceSessionStore";
-import { checkUsage } from "@/lib/usage/checkUsage";
+import { checkUsage, resolveEffectiveUserPlan } from "@/lib/usage/checkUsage";
+import { PLAN_CONFIGS } from "@/types/Plan";
 
 export const runtime = "nodejs";
 
@@ -34,6 +35,19 @@ export async function GET(req: NextRequest) {
     if (requestedUserId && requestedUserId !== identity.userId) {
       return NextResponse.json(
         { error: "No tienes permiso para consultar sesiones de otro usuario." },
+        { status: 403 }
+      );
+    }
+
+    const effectivePlan = await resolveEffectiveUserPlan(identity.userId);
+    if (!PLAN_CONFIGS[effectivePlan].hasHistory) {
+      return NextResponse.json(
+        {
+          error: "El historial permanente está disponible en el plan STARTER (USD 12/mes).",
+          code: "STARTER_REQUIRED",
+          requiredPlan: "STARTER",
+          currentPlan: effectivePlan,
+        },
         { status: 403 }
       );
     }

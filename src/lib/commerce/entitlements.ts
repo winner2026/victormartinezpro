@@ -1,6 +1,11 @@
 import { prisma } from "@/infrastructure/db/client";
 import type { HotmartProductSlug } from "@/domain/training/ThirtyDayPlanEngine";
 
+export const STARTER_SUBSCRIPTION_PRODUCT_ID = "voz-efectiva-starter" as const;
+export const STARTER_SUBSCRIPTION_PROVIDER = "paddle" as const;
+
+export type StarterSubscriptionEntitlementState = "ACTIVE" | "EXPIRED_OR_REVOKED" | "NONE";
+
 const VALID_PRODUCT_SLUGS = new Set<HotmartProductSlug>([
   "sin-miedo-a-hablar",
   "protocolo-respuestas-inteligentes",
@@ -62,6 +67,58 @@ export async function getUserActiveEntitlements(
       .filter((slug) => VALID_PRODUCT_SLUGS.has(slug));
   } catch {
     return [];
+  }
+}
+
+/**
+ * Evalúa exclusivamente el derecho de suscripción VOZ EFECTIVA STARTER (Paddle).
+ * Nunca concede STARTER por compras individuales de cursos (ej. sin-miedo-a-hablar en Hotmart).
+ * No oculta errores SQL cuando throwOnError=true (ej. dentro de transacciones FOR UPDATE).
+ */
+export async function resolveStarterSubscriptionStatus(
+  userId: string,
+  dbOrTx: typeof prisma = prisma,
+  options?: { now?: Date; throwOnError?: boolean }
+): Promise<StarterSubscriptionEntitlementState> {
+  if (!userId) return "NONE";
+  const now = options?.now ?? new Date();
+
+  try {
+    const rows = await dbOrTx.$queryRaw<
+      Array<{
+        provider: string;
+        product_id: string;
+        status: string;
+        current_period_end: Date | null;
+      }>
+    >`
+      SELECT provider, product_id, status, current_period_end
+      FROM "starter_subscriptions"
+      WHERE user_id = ${userId}
+        AND product_id = ${STARTER_SUBSCRIPTION_PRODUCT_ID}
+        AND provider = ${STARTER_SUBSCRIPTION_PROVIDER}
+      LIMIT 1
+    `;
+
+    const sub = rows?.[0];
+    if (!sub) return "NONE";
+
+    const activeStatuses = new Set(["ACTIVE", "TRIALING", "CANCELED_AT_PERIOD_END"]);
+    const isStatusActive = activeStatuses.has(sub.status);
+    const isWithinPeriod =
+      !sub.current_period_end || new Date(sub.current_period_end).getTime() > now.getTime();
+
+    return isStatusActive && isWithinPeriod ? "ACTIVE" : "EXPIRED_OR_REVOKED";
+  } catch (err: any) {
+    // Si la tabla starter_subscriptions aún no fue creada en un entorno, no conceder STARTER
+    const msg = String(err?.message || "");
+    if (msg.includes("starter_subscriptions") && msg.includes("does not exist")) {
+      return "NONE";
+    }
+    if (options?.throwOnError) {
+      throw err;
+    }
+    return "NONE";
   }
 }
 

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AudioVisualizer from "@/components/AudioVisualizer";
+import CourseOfferCard from "@/components/CourseOfferCard";
 import {
   evaluateDeclaredDiagnostic,
   type DeclaredDiagnosticResult,
@@ -133,6 +134,61 @@ export default function VozEfectivaPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [recordingStream, setRecordingStream] = useState<MediaStream | null>(null);
 
+  const hasTrackedSaveOfferRef = useRef(false);
+
+  // Restaurar resultado si el usuario vuelve de autenticarse con Google post-análisis
+  useEffect(() => {
+    if (status === "loading") return;
+    try {
+      const pendingSource = sessionStorage.getItem("pending_google_auth_source");
+      const oauthError =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("error")
+          : null;
+
+      if (pendingSource === "post_analysis") {
+        const savedResult = localStorage.getItem("voiceAnalysisResult");
+        if (savedResult) {
+          const parsed = JSON.parse(savedResult);
+          if (parsed && typeof parsed === "object") {
+            setAnalysisResult(parsed);
+          }
+        }
+      }
+
+      if (oauthError && pendingSource) {
+        sessionStorage.removeItem("pending_google_auth_source");
+        const oauthCategory =
+          oauthError === "AccessDenied"
+            ? "user_denied"
+            : ["OAuthSignin", "OAuthCallback", "Configuration", "OAuthAccountNotLinked"].includes(oauthError)
+            ? "config_or_technical"
+            : "other";
+        trackFunnelEvent("GOOGLE_SIGNIN_FAILED", {
+          source: pendingSource,
+          error: oauthError,
+          oauthCategory,
+        });
+      } else if (isAuthenticated && pendingSource) {
+        sessionStorage.removeItem("pending_google_auth_source");
+        trackFunnelEvent("GOOGLE_SIGNIN_COMPLETED", { source: pendingSource });
+        if (pendingSource === "post_analysis") {
+          trackFunnelEvent("HISTORY_SAVE_ACCEPTED", { source: "post_analysis" });
+        }
+      }
+    } catch {}
+  }, [status, isAuthenticated]);
+
+  // Registrar visualización de la invitación para guardar historial
+  useEffect(() => {
+    if (analysisResult && !isAuthenticated && !hasTrackedSaveOfferRef.current) {
+      hasTrackedSaveOfferRef.current = true;
+      trackFunnelEvent("HISTORY_SAVE_OFFER_VIEWED", {
+        authorityScore: analysisResult.authorityScore?.score ?? null,
+      });
+    }
+  }, [analysisResult, isAuthenticated]);
+
   // Countdown State
   const [isCountingDown, setIsCountingDown] = useState(false);
   const [countdownVal, setCountdownVal] = useState(3);
@@ -239,9 +295,9 @@ export default function VozEfectivaPage() {
 
     timerRef.current = setInterval(() => {
       setRecordingSeconds((prev) => {
-        if (prev >= 30) {
-          stopRecordingAndAnalyze();
-          return 30;
+        if (prev >= 60) {
+          setTimeout(() => stopRecordingAndAnalyze(), 0);
+          return 60;
         }
         return prev + 1;
       });
@@ -287,7 +343,7 @@ export default function VozEfectivaPage() {
     try {
       const formData = new FormData();
       const audioExtension = audioBlob.type.includes("wav") ? "wav" : "webm";
-      formData.append("audio", audioBlob, `diagnostico-15s.${audioExtension}`);
+      formData.append("audio", audioBlob, `diagnostico-60s.${audioExtension}`);
 
       const res = await fetch("/api/analysis", {
         method: "POST",
@@ -322,10 +378,15 @@ export default function VozEfectivaPage() {
     setRecordingSeconds(0);
     setIsRecording(false);
     setIsAnalyzing(false);
+    hasTrackedSaveOfferRef.current = false;
+    try {
+      localStorage.removeItem("voiceAnalysisResult");
+      sessionStorage.removeItem("pending_google_auth_source");
+    } catch {}
   };
 
   return (
-    <main className="bg-space text-white min-h-screen flex flex-col justify-between p-4 font-sans selection:bg-amber-500/30 overflow-x-hidden" suppressHydrationWarning>
+    <main className="bg-black text-white min-h-screen flex flex-col justify-between p-4 font-sans selection:bg-yellow-400/30 overflow-x-hidden" suppressHydrationWarning>
       {/* COUNTDOWN OVERLAY */}
       {isCountingDown && (
         <div className="fixed inset-0 bg-black/90 backdrop-blur-xl z-[1000] flex items-center justify-center animate-bounce-in pointer-events-none">
@@ -344,11 +405,21 @@ export default function VozEfectivaPage() {
           <span>Inicio</span>
         </Link>
 
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
-          <div className={`size-2 rounded-full ${isRecording ? "bg-red-500 animate-pulse" : "bg-emerald-400"}`} />
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 font-mono">
-            {isRecording ? `0:${recordingSeconds.toString().padStart(2, "0")} / 0:15` : "DIAGNÓSTICO 15S"}
-          </span>
+        <div className="flex items-center gap-2">
+          {isAuthenticated && (
+            <Link
+              href="/starter"
+              className="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-black uppercase tracking-wider text-amber-300 hover:bg-amber-500/25 transition"
+            >
+              Mi Evolución
+            </Link>
+          )}
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+            <div className={`size-2 rounded-full ${isRecording ? "bg-red-500 animate-pulse" : "bg-yellow-400"}`} />
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 font-mono">
+              {isRecording ? `0:${recordingSeconds.toString().padStart(2, "0")} / 1:00` : "DIAGNÓSTICO 30–60S"}
+            </span>
+          </div>
         </div>
       </header>
 
@@ -367,7 +438,7 @@ export default function VozEfectivaPage() {
               <button
                 onClick={handleStartDiagnostic}
                 aria-label="Iniciar grabación de diagnóstico de voz"
-                className="relative z-10 w-44 h-44 rounded-full bg-gradient-to-b from-[#131b2e] to-[#1a131c] border border-amber-300/30 shadow-[inset_0_0_25px_rgba(0,0,0,0.85)] flex items-center justify-center group focus:outline-none transition-transform duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer"
+                className="relative z-10 w-44 h-44 rounded-full bg-black border border-yellow-400/35 shadow-[inset_0_0_25px_rgba(0,0,0,1)] flex items-center justify-center group focus:outline-none transition-transform duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer"
               >
                 <div className="absolute inset-2.5 rounded-full border border-amber-400/20 pointer-events-none"></div>
 
@@ -392,13 +463,16 @@ export default function VozEfectivaPage() {
             {/* Título y Descripción */}
             <div className="space-y-2">
               <h1 className="text-3xl md:text-4xl font-extrabold tracking-wide uppercase">
-                <span className="text-white">HABLA </span>
+                <span className="text-white">HABLA ENTRE </span>
                 <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">
-                  15 SEGUNDOS
+                  30 Y 60 SEGUNDOS
                 </span>
               </h1>
               <p className="text-sm md:text-base text-slate-300/90 font-light max-w-sm px-2">
-                Nuestra Inteligencia Artificial medirá tus pausas, ritmo y consistencia en tiempo real.
+                Graba una muestra de tu voz para analizar sus características acústicas.
+              </p>
+              <p className="text-xs font-mono font-bold uppercase tracking-wider text-amber-400">
+                Mínimo 20 segundos de habla efectiva
               </p>
             </div>
 
@@ -416,19 +490,19 @@ export default function VozEfectivaPage() {
 
             {/* Indicadores / Métricas */}
             <div className="grid grid-cols-3 gap-4 w-full max-w-xs pt-1">
-              {/* Ritmo WPM */}
+              {/* Ritmo */}
               <button
                 type="button"
                 className="group flex flex-col items-center space-y-2 transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer focus:outline-none"
-                aria-label="Indicador Ritmo WPM"
+                aria-label="Indicador Ritmo"
               >
-                <div className="w-12 h-12 rounded-2xl bg-slate-900/90 border border-cyan-500/40 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.25)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(6,182,212,0.6)] group-hover:border-cyan-400">
-                  <svg className="w-6 h-6 text-cyan-400 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" suppressHydrationWarning>
+                <div className="w-12 h-12 rounded-2xl bg-neutral-950 border border-red-500/50 flex items-center justify-center shadow-[0_0_20px_rgba(239,68,68,0.25)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(239,68,68,0.6)] group-hover:border-red-400">
+                  <svg className="w-6 h-6 text-red-500 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" suppressHydrationWarning>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
                   </svg>
                 </div>
-                <span className="text-[10px] font-bold tracking-wider text-slate-300 group-hover:text-cyan-300 uppercase transition-colors duration-300">
-                  Ritmo WPM
+                <span className="text-[10px] font-bold tracking-wider text-white/80 group-hover:text-red-400 uppercase transition-colors duration-300">
+                  Ritmo
                 </span>
               </button>
 
@@ -438,12 +512,12 @@ export default function VozEfectivaPage() {
                 className="group flex flex-col items-center space-y-2 transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer focus:outline-none"
                 aria-label="Indicador Pausas"
               >
-                <div className="w-12 h-12 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(245,158,11,0.6)] group-hover:border-amber-400">
-                  <svg className="w-6 h-6 text-amber-400 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" suppressHydrationWarning>
+                <div className="w-12 h-12 rounded-2xl bg-neutral-950 border border-yellow-400/50 flex items-center justify-center shadow-[0_0_20px_rgba(250,204,21,0.25)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(250,204,21,0.6)] group-hover:border-yellow-300">
+                  <svg className="w-6 h-6 text-yellow-400 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" suppressHydrationWarning>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <span className="text-[10px] font-bold tracking-wider text-slate-300 group-hover:text-amber-300 uppercase transition-colors duration-300">
+                <span className="text-[10px] font-bold tracking-wider text-white/80 group-hover:text-yellow-400 uppercase transition-colors duration-300">
                   Pausas
                 </span>
               </button>
@@ -454,12 +528,12 @@ export default function VozEfectivaPage() {
                 className="group flex flex-col items-center space-y-2 transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer focus:outline-none"
                 aria-label="Indicador Autoridad"
               >
-                <div className="w-12 h-12 rounded-2xl bg-slate-900/90 border border-emerald-500/40 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.25)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(16,185,129,0.6)] group-hover:border-emerald-400">
-                  <svg className="w-6 h-6 text-emerald-400 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" suppressHydrationWarning>
+                <div className="w-12 h-12 rounded-2xl bg-neutral-950 border border-white/40 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.18)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(255,255,255,0.45)] group-hover:border-white">
+                  <svg className="w-6 h-6 text-white transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" suppressHydrationWarning>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                 </div>
-                <span className="text-[10px] font-bold tracking-wider text-slate-300 group-hover:text-emerald-300 uppercase transition-colors duration-300">
+                <span className="text-[10px] font-bold tracking-wider text-white/80 group-hover:text-white uppercase transition-colors duration-300">
                   Autoridad
                 </span>
               </button>
@@ -471,7 +545,7 @@ export default function VozEfectivaPage() {
                 onClick={handleStartDiagnostic}
                 className="w-full py-4 rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 text-slate-950 font-black text-xs uppercase tracking-wider glow-button hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
               >
-                {isAuthenticated ? "Tocar para Iniciar (15s)" : "Conectar y Probar Gratis"}
+                {isAuthenticated ? "Tocar para Iniciar (30–60s)" : "Conectar y Probar Gratis"}
               </button>
             </div>
           </>
@@ -494,16 +568,20 @@ export default function VozEfectivaPage() {
 
             <div className="space-y-3">
               <span className="text-xl md:text-2xl font-mono font-black text-amber-400 tracking-wider block">
-                🔴 GRABANDO: {recordingSeconds}s / 15s
+                🔴 GRABANDO: {recordingSeconds}s / 60s
               </span>
               <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden border border-white/10">
                 <div
                   className="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 transition-all duration-1000 ease-linear"
-                  style={{ width: `${(recordingSeconds / 15) * 100}%` }}
+                  style={{ width: `${Math.min(100, (recordingSeconds / 60) * 100)}%` }}
                 />
               </div>
               <p className="text-xs text-slate-300">
-                Responde con naturalidad. Se detendrá automáticamente a los 15s.
+                {recordingSeconds < 20
+                  ? `Graba entre 30 y 60 segundos (mínimo 20s de voz efectiva · faltan ${20 - recordingSeconds}s).`
+                  : recordingSeconds >= 60
+                  ? "Límite de 60 segundos alcanzado. Procesando grabación..."
+                  : "Mínimo alcanzado. Puedes detener cuando termines o esperar al límite de 60s."}
               </p>
             </div>
 
@@ -537,7 +615,7 @@ export default function VozEfectivaPage() {
               Decodificando Señal Bioacústica...
             </h3>
             <p className="text-slate-400 text-xs leading-relaxed font-mono">
-              Calculando ritmo, pausas y nivel de autoridad con IA...
+              Calculando ritmo, pausas y nivel de autoridad acústica...
             </p>
           </div>
         )}
@@ -563,7 +641,7 @@ export default function VozEfectivaPage() {
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
                 <h2 className="text-xl font-black uppercase tracking-tight text-white">Tu Diagnóstico Vocal</h2>
-                <p className="text-xs text-slate-400">Auditoría real de tu grabación de 15 segundos</p>
+                <p className="text-xs text-slate-400">Auditoría acústica de tu grabación</p>
               </div>
               <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full uppercase tracking-wider">
                 ✓ Completado
@@ -617,43 +695,43 @@ export default function VozEfectivaPage() {
               return (
                 <div className="space-y-4">
                   {/* Etapa 1: Tu perfil de comunicación */}
-                  <div className="p-5 rounded-2xl bg-[#0c1424] border border-cyan-500/30 space-y-3 shadow-lg">
+                  <div className="p-5 rounded-2xl bg-neutral-950 border border-red-500/40 space-y-3 shadow-lg">
                     <div className="flex items-start justify-between border-b border-white/10 pb-3 gap-3">
                       <div>
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400 block">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-red-400 block">
                           {userName ? `${userName}, TU PERFIL DE COMUNICACIÓN` : "TU PERFIL DE COMUNICACIÓN"}
                         </span>
-                        <h3 className="text-xl font-black text-emerald-400 mt-0.5">
+                        <h3 className="text-xl font-black text-yellow-400 mt-0.5">
                           {comp.targetArchetype.name} ({comp.targetArchetype.code})
                         </h3>
-                        <p className="text-xs text-amber-300/90 mt-1">
+                        <p className="text-xs text-white/90 mt-1">
                           "{comp.targetArchetype.tagline}"
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-xs font-mono font-bold text-amber-300">
+                        <span className="text-xs font-mono font-bold text-yellow-400">
                           {comp.matchScore}% AFINIDAD
                         </span>
-                        <span className="block text-[9px] font-mono text-slate-400">
+                        <span className="block text-[9px] font-mono text-white/60">
                           BRECHA: {comp.distancePercent}%
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-[11px] text-white/80 leading-relaxed">
                       Una de las 8 manifestaciones de la <strong className="text-white">Comunicación de Autoridad</strong>: usar tu voz para proyectar criterio, transmitir ideas y lograr que los demás respondan a lo que dices.
                     </p>
 
                     <div className="space-y-1">
-                      <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden p-[1px] border border-white/10">
+                      <div className="w-full h-2.5 bg-black rounded-full overflow-hidden p-[1px] border border-white/15">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 transition-all duration-1000"
+                          className="h-full rounded-full bg-gradient-to-r from-red-500 via-yellow-400 to-white transition-all duration-1000"
                           style={{ width: `${comp.matchScore}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                      <div className="flex justify-between text-[10px] font-mono text-white/60">
                         <span>Voz Actual</span>
-                        <span>Cuello de Botella: <strong className="text-rose-400">{comp.bottleneckDimension}</strong></span>
+                        <span>Cuello de Botella: <strong className="text-red-400">{comp.bottleneckDimension}</strong></span>
                       </div>
                     </div>
 
@@ -716,33 +794,6 @@ export default function VozEfectivaPage() {
                       </div>
                     </div>
                   )}
-
-                  {/* Etapa 5: Tu siguiente paso (Programa recomendado real) */}
-                  {comp.recommendedProduct && (
-                    <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 via-amber-500/5 to-transparent border border-amber-400/40 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400">
-                          Tu siguiente paso recomendado
-                        </span>
-                        <span className="text-xs font-black text-white bg-black/50 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
-                          {comp.recommendedProduct.priceLabel}
-                        </span>
-                      </div>
-                      <h4 className="text-base font-black text-white">{comp.recommendedProduct.title}</h4>
-                      <p className="text-xs text-slate-200 leading-relaxed">
-                        {comp.recommendedProduct.problemSolved}
-                      </p>
-                      <p className="text-[11px] text-slate-300">
-                        <strong className="text-white">Qué vas a lograr:</strong> {comp.recommendedProduct.outcome}
-                      </p>
-                      <Link
-                        href={comp.recommendedProduct.href}
-                        className="inline-flex items-center justify-center w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition"
-                      >
-                        Conocer mi entrenamiento →
-                      </Link>
-                    </div>
-                  )}
                 </div>
               );
             })()}
@@ -751,7 +802,7 @@ export default function VozEfectivaPage() {
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 bg-white/[0.02] border border-white/10 rounded-xl text-center">
                 <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                  Ritmo WPM
+                  Ritmo
                 </span>
                 <span className="text-base font-black text-white">
                   {analysisResult.metrics.wordsPerMinute}
@@ -769,7 +820,7 @@ export default function VozEfectivaPage() {
                 <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                   Duración
                 </span>
-                <span className="text-base font-black text-cyan-400">
+                <span className="text-base font-black text-red-400">
                   {analysisResult.metrics.avgPauseDuration.toFixed(1)}s
                 </span>
               </div>
@@ -802,6 +853,41 @@ export default function VozEfectivaPage() {
               </div>
             )}
 
+            {/* Oferta permanente del curso independiente (FREE y STARTER) */}
+            <CourseOfferCard source="voz_efectiva_results" />
+
+            {/* Guardar historial con Google para usuarios recurrentes sin sesión */}
+            {!isAuthenticated && (
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="text-center sm:text-left">
+                  <p className="text-xs font-bold text-white">
+                    ¿Quieres guardar tu historial entre dispositivos?
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Conecta tu cuenta de Google para volver sin repetir el cuestionario.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      sessionStorage.setItem("pending_google_auth_source", "post_analysis");
+                    } catch {}
+                    trackFunnelEvent("GOOGLE_SIGNIN_CLICKED", { source: "post_analysis" });
+                    signIn("google", { callbackUrl: "/voz_efectiva" });
+                  }}
+                  className="shrink-0 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center gap-2 transition cursor-pointer"
+                >
+                  <img
+                    src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                    alt="Google"
+                    className="w-4 h-4"
+                  />
+                  Guardar con Google
+                </button>
+              </div>
+            )}
+
             {/* Botones finales */}
             <div className="flex gap-3 pt-2">
               <button
@@ -811,10 +897,10 @@ export default function VozEfectivaPage() {
                 Probar otra vez
               </button>
               <Link
-                href="/gym"
+                href="/starter"
                 className="flex-1 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition text-center shadow-lg shadow-amber-400/20"
               >
-                Gimnasio Vocal →
+                Mi Evolución →
               </Link>
             </div>
           </div>
@@ -822,8 +908,19 @@ export default function VozEfectivaPage() {
       </div>
 
       {/* Footer */}
-      <footer className="relative z-10 py-4 text-center text-[11px] text-slate-500 border-t border-white/5">
-        © {new Date().getFullYear()} victormartinezpro · Diagnóstico Vocal de 15 Segundos
+      <footer className="relative z-10 py-6 px-4 text-center text-[11px] text-slate-500 border-t border-white/5 space-y-2">
+        <div className="flex flex-wrap justify-center gap-4">
+          <Link href="/terminos" className="hover:text-white transition-colors">
+            Términos de Servicio
+          </Link>
+          <Link href="/privacidad" className="hover:text-white transition-colors">
+            Aviso de Privacidad
+          </Link>
+          <Link href="/reembolsos" className="hover:text-white transition-colors">
+            Política de Reembolsos
+          </Link>
+        </div>
+        <p>© {new Date().getFullYear()} victormartinezpro · Diagnóstico Vocal (30–60s)</p>
       </footer>
     </main>
   );

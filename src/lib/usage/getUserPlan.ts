@@ -1,13 +1,15 @@
-import { db } from "@/infrastructure/db/client";
 import { PlanType } from "@/types/Plan";
+import { resolveEffectiveUserPlan } from "@/lib/usage/checkUsage";
 
 /**
- * Get the plan type for a user
- *
- * Checks the database to determine if user is FREE or PREMIUM.
- * Defaults to FREE for new users.
+ * Obtiene el plan efectivo del usuario desde base de datos / entitlements.
+ * Por defecto devuelve FREE si no hay plan activo.
  */
-// Force everyone to PREMIUM (Free App)
 export async function getUserPlan(userId: string): Promise<PlanType> {
-  return "PREMIUM";
+  if (!userId) return "FREE";
+  try {
+    return await resolveEffectiveUserPlan(userId);
+  } catch {
+    return "FREE";
+  }
 }

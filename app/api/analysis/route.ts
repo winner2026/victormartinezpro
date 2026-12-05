@@ -13,7 +13,7 @@ import { VoiceSessionStore } from '@/infrastructure/db/voiceSessionStore';
 import { analyzeVoiceUseCase } from '@/application/analyzeVoice/analyzeVoiceUseCase';
 import { resolveCanonicalUser } from '@/lib/auth/resolveCanonicalUser';
 import { recordFunnelEvent } from '@/lib/events/funnelTracker';
-import { checkUsage } from '@/lib/usage/checkUsage';
+import { reserveAnalysisSlot, completeAnalysisSlot, releaseAnalysisSlot } from '@/lib/usage/checkUsage';
 import {
   VOICE_ARCHETYPES,
   determineArchetypeFromVoice,
@@ -21,6 +21,28 @@ import {
   ARCHETYPE_FIRST_PRACTICES,
   recommendProgramForProfile,
 } from '@/domain/archetype/ArchetypeEngine';
+
+// Mutex en memoria por userId para evitar condiciones de carrera (peticiones paralelas)
+const userAnalysisLocks = new Map<string, Promise<unknown>>();
+
+async function withUserLock<T>(userId: string, fn: () => Promise<T>): Promise<T> {
+  const prev = userAnalysisLocks.get(userId) || Promise.resolve();
+  let release!: () => void;
+  const next = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  userAnalysisLocks.set(userId, prev.then(() => next));
+
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (userAnalysisLocks.get(userId) === next) {
+      userAnalysisLocks.delete(userId);
+    }
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -55,15 +77,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const usageResult = await checkUsage(userId);
+    return await withUserLock(userId, async () => {
+    let reservationId: string | undefined;
+    try {
+    const usageResult = await reserveAnalysisSlot(userId);
     if (!usageResult.allowed) {
+      if (usageResult.reason === 'DB_ERROR') {
+        return NextResponse.json(
+          { error: 'Error temporal verificando tu cuota de análisis. Inténtalo nuevamente.', code: 'DB_ERROR' },
+          { status: 503 }
+        );
+      }
       return NextResponse.json({ 
         error: usageResult.reason === 'FREE_LIMIT_REACHED' 
-          ? 'Ya utilizaste tu diagnóstico inicial gratuito. Adquiere cualquiera de nuestros programas para desbloquear reevaluaciones continuas con IA.'
+          ? 'Ya utilizaste tus 3 análisis iniciales gratuitos. Activa el plan STARTER para continuar.'
           : 'Has alcanzado el límite mensual de tu plan.',
         code: usageResult.reason
       }, { status: 403 });
     }
+    reservationId = usageResult.reservationId;
 
     const visitorId = "authenticated"; // mock for compatibility with old code that expects it
 
@@ -73,9 +105,10 @@ export async function POST(req: NextRequest) {
     try {
       const decoded = await decodeAudio(audioBuffer);
       const durationSec = decoded.sampleRate > 0 ? decoded.audio.length / decoded.sampleRate : 0;
-      if (durationSec > 35) {
+      if (durationSec > 60) {
+        if (reservationId) await releaseAnalysisSlot(reservationId, userId);
         return NextResponse.json(
-          { error: 'La grabación supera el máximo de 30 segundos.' },
+          { error: 'La grabación supera el máximo permitido de 60 segundos.' },
           { status: 400 }
         );
       }
@@ -85,6 +118,7 @@ export async function POST(req: NextRequest) {
         if (abs > peak) peak = abs;
       }
       if (peak < 0.008) {
+        if (reservationId) await releaseAnalysisSlot(reservationId, userId);
         return NextResponse.json(
           { error: 'No se detectó voz en el audio. Verifica tu micrófono e inténtalo de nuevo.' },
           { status: 400 }
@@ -104,6 +138,9 @@ export async function POST(req: NextRequest) {
         metrics: ['energyStability', 'wordsPerMinute']
       }
     });
+
+    // El análisis vocal terminó correctamente: marcar reserva COMPLETED para que fallos posteriores de DB/HTTP no liberen el cupo
+    await completeAnalysisSlot(reservationId, userId);
 
     const userState = await CoachingRepository.getUserCoachingState(userId);
     const sessionHistory = await CoachingRepository.getUserSessionHistory(userId);
@@ -287,17 +324,33 @@ export async function POST(req: NextRequest) {
         },
       },
     });
+    } catch (innerErr) {
+      if (reservationId) {
+        await releaseAnalysisSlot(reservationId, userId);
+      }
+      throw innerErr;
+    }
+    }); // end withUserLock
 
   } catch (error: unknown) {
     console.error('[ANALYSIS] Error:', error);
     
     const message = error instanceof Error ? error.message : '';
     const noSpeechDetected = message.includes('No se detectó habla en la grabación')
+      || message.includes('No se detectó voz en el audio')
       || message.includes('Whisper no detectó ningún contenido de audio');
+    const insufficientSpeech = message.includes('habla útil') || message.includes('demasiado largo');
 
     if (noSpeechDetected) {
       return NextResponse.json(
         { error: 'No se detectó habla en la grabación. Asegúrate de hablar claramente y revisa tu micrófono.', code: 'NO_SPEECH_DETECTED' },
+        { status: 422 }
+      );
+    }
+
+    if (insufficientSpeech) {
+      return NextResponse.json(
+        { error: message, code: 'INVALID_SPEECH_DURATION' },
         { status: 422 }
       );
     }

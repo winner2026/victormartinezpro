@@ -63,8 +63,13 @@ export default function RegalosPage() {
         <LeadCaptureForm />
       </section>
 
-      <footer className="relative z-10 border-t border-white/10 px-6 py-6 text-center text-xs text-slate-400">
-        © {new Date().getFullYear()} victormartinezpro
+      <footer className="relative z-10 border-t border-white/10 px-6 py-6 text-center text-xs text-slate-400 space-y-2">
+        <div className="flex flex-wrap justify-center gap-4">
+          <Link href="/terminos" className="hover:text-white transition-colors">Términos de Servicio</Link>
+          <Link href="/privacidad" className="hover:text-white transition-colors">Aviso de Privacidad</Link>
+          <Link href="/reembolsos" className="hover:text-white transition-colors">Política de Reembolsos</Link>
+        </div>
+        <p>© {new Date().getFullYear()} victormartinezpro</p>
       </footer>
     </main>
   );

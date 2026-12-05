@@ -317,6 +317,76 @@ export default function AdminStatsPage() {
           </section>
         )}
 
+        {/* Embudo de Activación y Registro (Usuarios Únicos) */}
+        {stats?.activationCohort && (
+          <section className="space-y-4 mt-10">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-cyan-400">funnel</span>
+                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500">
+                  Embudo de Activación y Registro (Usuarios Únicos)
+                </h2>
+              </div>
+              <span className="text-xs font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 rounded-full">
+                Registro post-análisis: {stats.activationCohort.rates.postAnalysisRegistrationRate}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">1. Análisis completados</p>
+                <p className="text-3xl font-black text-white mt-2">{stats.activationCohort.uniqueUsers.analysisCompleted}</p>
+                <p className="text-[11px] text-slate-400 mt-1">Usuarios que probaron el producto</p>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">2. Oferta de registro vista</p>
+                <p className="text-3xl font-black text-white mt-2">{stats.activationCohort.uniqueUsers.offerViewed}</p>
+                <p className="text-[11px] text-cyan-400 mt-1">{stats.activationCohort.rates.offerExposureRate} de análisis</p>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">3. Clic en Google</p>
+                <p className="text-3xl font-black text-white mt-2">{stats.activationCohort.uniqueUsers.googleClicked}</p>
+                <p className="text-[11px] text-cyan-400 mt-1">{stats.activationCohort.rates.googleClickRate} de expuestos</p>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">4. Auth completada</p>
+                <p className="text-3xl font-black text-emerald-400 mt-2">{stats.activationCohort.uniqueUsers.googleCompleted}</p>
+                <p className="text-[11px] text-emerald-400 mt-1">{stats.activationCohort.rates.oauthSuccessRate} éxito OAuth</p>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">5. Registro post-análisis</p>
+                <p className="text-3xl font-black text-amber-400 mt-2">{stats.activationCohort.uniqueUsers.historyAccepted}</p>
+                <p className="text-[11px] text-amber-400 mt-1">{stats.activationCohort.rates.postAnalysisRegistrationRate} conversión</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-slate-900/70 border border-rose-500/20 p-4 rounded-2xl flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold text-rose-300">Errores OAuth (desglosados)</p>
+                  <p className="text-[11px] text-slate-400">
+                    Denegados: {stats.activationCohort.oauthBreakdown?.userDenied ?? 0} · Técnicos/config: {stats.activationCohort.oauthBreakdown?.configOrTechnical ?? 0} · Otros: {stats.activationCohort.oauthBreakdown?.other ?? 0}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-black text-rose-400">{stats.activationCohort.uniqueUsers.oauthErrors}</p>
+                  <p className="text-[11px] text-rose-300">{stats.activationCohort.rates.oauthErrorRate}</p>
+                </div>
+              </div>
+              <div className="bg-slate-900/70 border border-amber-500/20 p-4 rounded-2xl flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold text-amber-300">Abandonos voluntarios</p>
+                  <p className="text-[11px] text-slate-400">Clic en Google sin completar ni error OAuth</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-black text-amber-400">{stats.activationCohort.uniqueUsers.voluntaryDropOffs}</p>
+                  <p className="text-[11px] text-amber-300">{stats.activationCohort.rates.voluntaryDropOffRate}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
       </div>
     </main>
   );

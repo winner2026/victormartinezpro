@@ -9,6 +9,17 @@ export default function SignInPage() {
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
+    try {
+      sessionStorage.setItem("pending_google_auth_source", "signin_page");
+      await fetch("/api/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventName: "GOOGLE_SIGNIN_CLICKED",
+          metadata: { source: "signin_page" },
+        }),
+      }).catch(() => {});
+    } catch {}
     await signIn("google", { callbackUrl: "/voz_efectiva" });
   };
 

@@ -1,9 +1,10 @@
 import type { VoiceMetrics } from "@/domain/voice/VoiceMetrics";
-import OpenAI from "openai";
+import type { AuthorityScore } from "@/domain/authority/AuthorityScore";
 
 export type DynamicFeedbackInput = {
   transcript: string;
   metrics: VoiceMetrics;
+  authorityScore?: AuthorityScore;
   exerciseContext?: {
     id: string;
     title: string;
@@ -24,127 +25,129 @@ export type DynamicFeedbackOutput = {
   payoff: string;
 };
 
-// 🧬 PROMPT HACKER DEFINITIVO: BLACK OPS EDITION V4.0
-const SYSTEM_PROMPT = `
-ROL DEL SISTEMA
-Eres CORE Scan™, un sistema de auditoría objetiva del desempeño comunicativo basado en el framework C.O.R.E.™.
-No eres un coach, no evalúas liderazgo ni personalidad. Analizas señales técnicas medibles en audio de voz humana y reportas hallazgos de forma descriptiva y defendible.
-
-CAPAS ANALIZABLES (AUDIO ONLY):
-1. RITMO (WPM, Variabilidad, Distribución de Silencios)
-2. EJECUCIÓN VOCAL (Claridad Fonética, Estabilidad, Continuidad)
-3. INTEGRACIÓN TÉCNICA (Consistencia Rítmica, Coherencia)
-
-REGLAS DE COMPORTAMIENTO:
-- Tono profesional, clínico, preciso y neutral.
-- Cero motivación. Cero juicio moral.
-- Audita "cómo funciona" el sistema de comunicación, no "cómo es" la persona.
-- Usa lenguaje técnico de ingeniería de audio y fonética.
-
-INSTRUCCIÓN DE SALIDA (JSON):
-Genera un objeto JSON estricto con los siguientes campos, mapeando tu análisis forense a esta estructura:
-
-1. 'diagnostico': RESUMEN EJECUTIVO. Descripción técnica global del desempeño. Sin adjetivos emocionales. Enfócate en la eficiencia de la transmisión de la señal. (Máx 40 palabras).
-2. 'lo_que_resta': DESVIACIONES / HALLAZGOS NEGATIVOS. Lista de patrones que se alejan de rangos funcionales (ej. "Aceleración final no controlada", "Micro-temblores en vocales abiertas", "Pausas erráticas").
-3. 'lo_que_suma': INDICADORES / HALLAZGOS POSITIVOS. Lista de patrones técnicos sólidos (ej. "Estabilidad de tono sostenida", "Articulación precisa en consonantes").
-4. 'decision': OPORTUNIDADES DE OPTIMIZACIÓN. Prescripciones técnicas precisas (ej. "Reducir WPM en cierres de frase para mantener consistencia").
-5. 'score_seguridad': Puntaje (0-100) basado en la estabilidad vocal y ausencia de vacilaciones.
-6. 'score_claridad': Puntaje (0-100) basado en la dicción y limpieza de la señal (sin muletillas).
-7. 'score_estructura': Puntaje (0-100) basado en el ritmo, pausas lógicas y cierre de ideas.
-8. 'rephrase_optimized': Toma la frase con peor desempeño técnico y reescríbela/optimízala para máxima contundencia y economía de palabras (Voz Activa).
-9. 'payoff': Texto fijo de cierre: "Reporte CORE Scan™ generado. Métricas registradas en base de datos."
-`;
-
-function buildUserPrompt(input: DynamicFeedbackInput): string {
-  const context = input.exerciseContext 
-    ? `CONTEXTO TÁCTICO: Ejercicio "${input.exerciseContext.title}" (Objetivo: ${input.exerciseContext.goal})`
-    : `CONTEXTO: Habla Espontánea (Proxy Acústico)`;
-
-  return `
-DATOS DE ENTRADA PARA AUTOPSIA:
-"""
-${input.transcript}
-"""
-
-TELEMETRÍA DE SENSORES (SIMULADA):
-- WPM (Velocidad): ${input.metrics.wordsPerMinute}.
-- Pausas (Silencios): ${input.metrics.pauseCount}.
-- Inflexión Descendente: ${input.metrics.fallingIntonationScore ?? 0}%.
-- Ruido de Señal (Muletillas): ${input.metrics.fillerCount}.
-- Complejidad: ${input.metrics.longSentences} oraciones largas.
-
-${context}
-
-INSTRUCCIÓN DE SALIDA:
-Genera el JSON final basándote estrictamente en tus REGLAS DE COMPORTAMIENTO.
-Calcula los scores (seguridad/claridad/estructura) penalizando duramente cualquier señal de sumisión (Up-Talking, dudas, apología).
-`;
+function clampScore(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
 }
 
+/**
+ * Generador determinista de feedback vocal (sin IA / sin llamadas a OpenAI).
+ * Calcula sub-scores y recomendaciones a partir de métricas acústicas reales (DSP).
+ */
 export async function generateDynamicFeedback(
   input: DynamicFeedbackInput
 ): Promise<DynamicFeedbackOutput> {
-  const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-  });
+  const { metrics, authorityScore } = input;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000); // 25s para análisis profundo
-
-  console.log('[FEEDBACK] Running Black Ops Forensic Analysis...');
-
-  try {
-    const response = await openai.chat.completions.create(
-      {
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: SYSTEM_PROMPT,
-          },
-          {
-            role: "user",
-            content: buildUserPrompt(input),
-          },
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.5, // Frío y preciso
-        max_tokens: 800,
-      },
-      {
-        signal: controller.signal,
-      }
-    );
-
-    const content = response.choices[0]?.message?.content ?? "{}";
-    const parsed = JSON.parse(content) as DynamicFeedbackOutput;
-
-    return {
-      diagnostico: parsed.diagnostico || "Notamos algunos detalles que puedes mejorar fácilmente con práctica.",
-      score_seguridad: parsed.score_seguridad || 40,
-      score_claridad: parsed.score_claridad || 40,
-      score_estructura: parsed.score_estructura || 40,
-      rephrase_optimized: parsed.rephrase_optimized || "Intenta hablar con oraciones más cortas.",
-      lo_que_suma: parsed.lo_que_suma || ["Tienes un buen volumen de voz"],
-      lo_que_resta: parsed.lo_que_resta || ["Faltan pausas entre ideas"],
-      decision: parsed.decision || "Practica hacer una pausa después de cada punto.",
-      payoff: parsed.payoff || "Este es tu punto de partida. La práctica hace la diferencia."
-    };
-
-  } catch (error) {
-    console.error("[FEEDBACK] Forensic System Offline:", error);
-    return {
-      diagnostico: "SISTEMA OFFLINE. No se pudo procesar la señal.",
-      score_seguridad: 0,
-      score_claridad: 0,
-      score_estructura: 0,
-      rephrase_optimized: "Reintentar análisis.",
-      lo_que_suma: [],
-      lo_que_resta: [],
-      decision: "Verificar conexión de red.",
-      payoff: "Reporte cancelado."
-    };
-  } finally {
-    clearTimeout(timeout);
+  // 1. Score de seguridad (estabilidad de energía + entonación descendente + rango F0)
+  let seguridad = 55;
+  if (typeof metrics.energyStability === "number") {
+    seguridad += (metrics.energyStability - 0.5) * 50;
   }
+  if (typeof metrics.fallingIntonationScore === "number") {
+    seguridad += (metrics.fallingIntonationScore - 50) * 0.35;
+  }
+  if (typeof metrics.pitchVariation === "number") {
+    if (metrics.pitchVariation >= 25 && metrics.pitchVariation <= 120) {
+      seguridad += 10;
+    } else if (metrics.pitchVariation < 15) {
+      seguridad -= 10;
+    }
+  }
+
+  // 2. Score de claridad (timbre espectral + presencia de voz)
+  let claridad = 55;
+  if (typeof metrics.spectralBand2Score === "number") {
+    claridad += (metrics.spectralBand2Score - 50) * 0.4;
+  }
+  if (typeof metrics.spectralBand1Score === "number") {
+    claridad += (metrics.spectralBand1Score - 50) * 0.25;
+  }
+  if (typeof metrics.energyStability === "number") {
+    claridad += (metrics.energyStability - 0.5) * 20;
+  }
+
+  // 3. Score de estructura (pausas estratégicas vs silencios incómodos)
+  let estructura = 55;
+  if (metrics.strategicPauses >= 2) {
+    estructura += Math.min(25, metrics.strategicPauses * 7);
+  } else if (metrics.pauseCount === 0) {
+    estructura -= 15;
+  }
+  if (metrics.avgPauseDuration >= 0.35 && metrics.avgPauseDuration <= 1.2) {
+    estructura += 12;
+  }
+  if (metrics.awkwardSilences > 0) {
+    estructura -= Math.min(25, metrics.awkwardSilences * 10);
+  }
+
+  const score_seguridad = clampScore(seguridad);
+  const score_claridad = clampScore(claridad);
+  const score_estructura = clampScore(estructura);
+
+  const lo_que_suma: string[] = [...(authorityScore?.strengths ?? [])];
+  const lo_que_resta: string[] = [...(authorityScore?.weaknesses ?? [])];
+
+  if (lo_que_suma.length === 0) {
+    if (typeof metrics.energyStability === "number" && metrics.energyStability >= 0.65) {
+      lo_que_suma.push("Estabilidad de volumen sostenida durante la intervención");
+    }
+    if (metrics.strategicPauses >= 2) {
+      lo_que_suma.push(`${metrics.strategicPauses} pausas estratégicas detectadas entre ideas`);
+    }
+    if (typeof metrics.fallingIntonationScore === "number" && metrics.fallingIntonationScore >= 60) {
+      lo_que_suma.push("Cierres tonales firmes al final de las frases");
+    }
+    if (lo_que_suma.length === 0) {
+      lo_que_suma.push("Señal vocal capturada correctamente para calibración base");
+    }
+  }
+
+  if (lo_que_resta.length === 0) {
+    if (metrics.pauseCount === 0) {
+      lo_que_resta.push("Ausencia de pausas respiratorias entre bloques de habla");
+    }
+    if (metrics.awkwardSilences > 0) {
+      lo_que_resta.push(`${metrics.awkwardSilences} silencio(s) prolongado(s) (>2s) que cortan el ritmo`);
+    }
+    if (typeof metrics.energyStability === "number" && metrics.energyStability < 0.55) {
+      lo_que_resta.push("Fluctuación en la proyección de energía vocal");
+    }
+    if (lo_que_resta.length === 0) {
+      lo_que_resta.push("Margen de optimización en modulación tonal y pausas");
+    }
+  }
+
+  const adjustmentMap: Record<string, string> = {
+    PAUSE_MORE: "Introduce pausas de 0.5 a 1.0 segundo al cerrar cada idea principal.",
+    INCREASE_ENERGY: "Sostén la proyección abdominal hasta la última sílaba de cada frase.",
+    STABILIZE_PITCH: "Evita elevar el tono al final de afirmaciones; cierra con inflexión descendente.",
+    SLOW_DOWN: "Reduce la densidad continua y respira antes de iniciar un nuevo argumento.",
+    REDUCE_REPETITIONS: "Mantén frases directas y concretas con pausas limpias.",
+    SIMPLIFY_SENTENCES: "Divide tus intervenciones en bloques cortos de 5 a 8 segundos.",
+    VARY_PACE: "Alterna bloques de ritmo firme con pausas breves para dar énfasis.",
+  };
+
+  const priorityKey = authorityScore?.priorityAdjustment ?? "PAUSE_MORE";
+  const decision = adjustmentMap[priorityKey] || adjustmentMap.PAUSE_MORE;
+
+  const levelLabel =
+    authorityScore?.level === "HIGH"
+      ? "proyección sólida y controlada"
+      : authorityScore?.level === "MEDIUM"
+      ? "base funcional con margen de ajuste técnico"
+      : "inestabilidad en pausas o proyección vocal";
+
+  const diagnostico = `Análisis acústico local completado: ${levelLabel}. Pausas detectadas: ${metrics.pauseCount} (promedio ${metrics.avgPauseDuration}s).`;
+
+  return {
+    diagnostico,
+    score_seguridad,
+    score_claridad,
+    score_estructura,
+    rephrase_optimized: "Modo acústico activo: enfoca la siguiente toma en pausas limpias y cierre tonal descendente.",
+    lo_que_suma,
+    lo_que_resta,
+    decision,
+    payoff: "Reporte acústico CORE Scan™ generado localmente (sin IA).",
+  };
 }

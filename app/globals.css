@@ -187,21 +187,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: #000000;
+  border-radius: 9999px;
 }
 
-/* Capa 1: Fuego principal (Naranja, Dorado y toques de Plasma Azul) */
+/* Capa 1: Halo principal (Rojo, Amarillo, Blanco y Negro) */
 .fire-ring-1 {
   position: absolute;
   inset: 4px;
   background: conic-gradient(
     from 0deg,
-    #ff4500,
-    #ffa500,
-    #38bdf8,
-    #ff6b00,
-    #ffd700,
-    #0284c7,
-    #ff4500
+    #ef4444,
+    #facc15,
+    #ffffff,
+    #dc2626,
+    #fde047,
+    #0a0a0a,
+    #ef4444
   );
   border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
   filter: blur(10px);
@@ -210,19 +212,19 @@
   mix-blend-mode: screen;
 }
 
-/* Capa 2: Contrarrotación para crear el efecto de "lenguas de fuego" */
+/* Capa 2: Contrarrotación (Rojo, Amarillo y Blanco) */
 .fire-ring-2 {
   position: absolute;
   inset: 8px;
   background: conic-gradient(
     from 180deg,
-    #ffae00,
+    #facc15,
     transparent,
-    #ff3300,
+    #ef4444,
     #fde047,
     transparent,
-    #38bdf8,
-    #ffae00
+    #ffffff,
+    #dc2626
   );
   border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
   filter: blur(6px);
@@ -237,23 +239,24 @@
   inset: 15px;
   background: conic-gradient(
     from 90deg,
-    #fbbf24,
-    #38bdf8,
-    #f97316,
-    #fef08a,
-    #fbbf24
+    #facc15,
+    #ffffff,
+    #ef4444,
+    #fde047,
+    #facc15
   );
   border-radius: 53% 47% 52% 48% / 48% 52% 47% 53%;
   filter: blur(2px);
   animation: flame-spin 6s linear infinite, core-wobble 2s ease-in-out infinite alternate;
 }
 
-/* Resplandor ambiental de fondo */
+/* Resplandor ambiental de fondo sobre negro puro */
 .fire-ambient {
   position: absolute;
   inset: -15px;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.35) 0%, rgba(56, 189, 248, 0.15) 50%, transparent 70%);
-  filter: blur(20px);
+  background: radial-gradient(circle, #000000 45%, rgba(239, 68, 68, 0.28) 65%, #000000 85%);
+  border-radius: 9999px;
+  filter: blur(18px);
   animation: pulse-ambient 3s ease-in-out infinite;
 }
 

@@ -1,46 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { processVisitorIdentityMiddleware } from '@/lib/auth/visitorIdentity';
 
-// Bloqueo total de acceso público a entrenamiento vocal, diagnóstico, prácticas y APIs asociadas
-const BLOCKED_VOICE_AND_TRAINING_ROUTES = [
+// Lista blanca estricta para aislar VOZ EFECTIVA en app.victormartinezpro.com
+const EXACT_ALLOWED_PAGES = new Set([
+  '/',
   '/voz_efectiva',
   '/onboarding',
-  '/results',
-  '/plan-30-dias',
-  '/gym',
-  '/vocalgym',
-  '/calibration',
-  '/listen',
-  '/practice',
-  '/warmup',
-  '/history',
   '/my-sessions',
-  '/sos',
-  '/profile',
-  '/courses',
-  '/referrals',
-  '/regalos',
+  '/history',
+  '/terminos',
+  '/privacidad',
+  '/reembolsos',
+  '/sin_miedo_a_hablar',
+  '/admin-login',
+]);
+
+const PREFIX_ALLOWED_PAGES = ['/starter', '/auth', '/admin'];
+
+const EXACT_ALLOWED_APIS = new Set([
   '/api/analysis',
   '/api/onboarding',
-  '/api/training',
-  '/api/voice',
-  '/api/coaching',
-  '/api/sessions',
   '/api/my-sessions',
   '/api/session-comparison',
-  '/api/usage',
-  '/api/regalos',
-  '/api/debug',
+  '/api/users/me',
+  '/api/events',
+  '/api/newsletter',
+]);
+
+const PREFIX_ALLOWED_APIS = [
+  '/api/auth',
+  '/api/starter',
+  '/api/sessions',
+  '/api/stats',
+  '/api/admin',
+  '/api/webhooks',
 ];
+
+function matchesDelimitedPrefix(pathname: string, prefixes: string[]): boolean {
+  return prefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+function isAllowedRoute(pathname: string): boolean {
+  if (pathname.startsWith('/api/')) {
+    return (
+      EXACT_ALLOWED_APIS.has(pathname) ||
+      matchesDelimitedPrefix(pathname, PREFIX_ALLOWED_APIS)
+    );
+  }
+
+  return (
+    EXACT_ALLOWED_PAGES.has(pathname) ||
+    matchesDelimitedPrefix(pathname, PREFIX_ALLOWED_PAGES)
+  );
+}
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  if (
-    BLOCKED_VOICE_AND_TRAINING_ROUTES.some(
-      (route) => pathname === route || pathname.startsWith(`${route}/`)
-    )
-  ) {
+  if (!isAllowedRoute(pathname)) {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
@@ -54,8 +73,8 @@ export default function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Intercepta todas las rutas excepto recursos estáticos e imágenes
+     * Intercepta todas las rutas excepto recursos estáticos, fuentes, imágenes, manifest y Next.js internos
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|apple-icon.png|icon.png|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf)$).*)',
   ],
 };

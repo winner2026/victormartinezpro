@@ -3,6 +3,8 @@ import { resolveCanonicalUser } from "@/lib/auth/resolveCanonicalUser";
 import { getPreviousSession } from "@/application/tracking/getPreviousSession";
 import { generateDynamicCopy } from "@/domain/voice/generateDynamicCopy";
 import { VoiceMetrics } from "@/domain/voice/VoiceMetrics";
+import { resolveEffectiveUserPlan } from "@/lib/usage/checkUsage";
+import { PLAN_CONFIGS } from "@/types/Plan";
 
 export const runtime = "nodejs";
 
@@ -35,6 +37,19 @@ export async function POST(request: NextRequest) {
     if (requestedUserId && requestedUserId !== identity.userId) {
       return NextResponse.json(
         { error: "No tienes permiso para comparar sesiones de otro usuario." },
+        { status: 403 }
+      );
+    }
+
+    const effectivePlan = await resolveEffectiveUserPlan(identity.userId);
+    if (!PLAN_CONFIGS[effectivePlan].hasReRecord) {
+      return NextResponse.json(
+        {
+          error: "La comparación de evolución entre análisis está disponible en el plan STARTER (USD 12/mes).",
+          code: "STARTER_REQUIRED",
+          requiredPlan: "STARTER",
+          currentPlan: effectivePlan,
+        },
         { status: 403 }
       );
     }

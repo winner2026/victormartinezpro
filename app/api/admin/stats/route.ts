@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 
 import { NextResponse, NextRequest } from 'next/server';
 import { prisma } from '@/infrastructure/db/client';
+import { computeFunnelMetrics } from '@/lib/events/funnelTracker';
 
 export async function GET(req: NextRequest) {
   try {
@@ -56,6 +57,8 @@ export async function GET(req: NextRequest) {
       ? (((starterUsers + premiumUsers) / activeUsersCount) * 100).toFixed(1) + "%"
       : "0%";
 
+    const funnel = await computeFunnelMetrics().catch(() => null);
+
     return NextResponse.json({
       totalUsers,
       freeUsers,
@@ -65,10 +68,11 @@ export async function GET(req: NextRequest) {
       conversionRate,
       activationRate,
       // Mocks for data we don't track yet but UI needs
-      technicalErrors: 0, 
+      technicalErrors: funnel?.activationCohort?.uniqueUsers?.oauthErrors ?? 0, 
       exerciseStarts: 0, 
       resultsShared: 0, 
-      avgUsageByPlan
+      avgUsageByPlan,
+      activationCohort: funnel?.activationCohort ?? null,
     });
 
   } catch (error) {

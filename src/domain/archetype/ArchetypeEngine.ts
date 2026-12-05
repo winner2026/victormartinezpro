@@ -1067,64 +1067,25 @@ export const ARCHETYPE_FIRST_PRACTICES: Record<string, FirstPracticeGuide> = {
 };
 
 export function recommendProgramForProfile({
-  observedArchetypeId,
-  declaredArchetypeId,
-  obstacleCode,
-  painContext,
+  observedArchetypeId: _observedArchetypeId,
+  declaredArchetypeId: _declaredArchetypeId,
+  obstacleCode: _obstacleCode,
+  painContext: _painContext,
 }: {
   observedArchetypeId: string;
   declaredArchetypeId?: string | null;
   obstacleCode?: PrimaryObstacleCode;
   painContext?: PainContextCode;
 }): RecommendedProgram {
-  const effectiveId = declaredArchetypeId || observedArchetypeId;
-
-  if (
-    effectiveId === "PERSUASOR_ALTO_CIERRE" ||
-    observedArchetypeId === "PERSUASOR_ALTO_CIERRE" ||
-    painContext === "COMERCIAL"
-  ) {
-    return {
-      id: "negociacion-persuasion",
-      title: "Negociación y Persuasión",
-      priceLabel: "$4,99 USD",
-      href: "/negociacion-y-persuasion",
-      problemSolved:
-        "Te ayuda a influir en las decisiones de compra, superar objeciones sin competir por precio y comunicar valor con autoridad.",
-      outcome:
-        "Aplicar disparadores de ventas, psicología inversa, prueba social y autoridad en tus conversaciones comerciales.",
-    };
-  }
-
-  if (
-    obstacleCode === "TENSION_FISIOLOGICA" ||
-    obstacleCode === "BLOQUEO_MENTAL" ||
-    obstacleCode === "MONOTONIA_O_BAJO_PESO" ||
-    effectiveId === "ANCLA_NEUROVOCAL" ||
-    effectiveId === "ORADOR_VISIONARIO" ||
-    effectiveId === "RESONADOR_EMPATICO"
-  ) {
-    return {
-      id: "sin-miedo-a-hablar",
-      title: "Sin Miedo a Hablar",
-      priceLabel: "29 USD",
-      href: "/sin_miedo_a_hablar",
-      problemSolved:
-        "Trabaja la raíz del miedo escénico, el control de los nervios mediante la respiración y la proyección de una voz firme sin máscaras.",
-      outcome:
-        "Dejar de bloquearte o callarte lo que sabes y expresarte con seguridad, claridad y presencia.",
-    };
-  }
-
   return {
-    id: "protocolo-de-respuestas-inteligentes",
-    title: "Protocolo de Respuestas Inteligentes",
-    priceLabel: "$9,99 USD",
-    href: "/protocolo-de-respuestas-inteligentes",
+    id: "sin-miedo-a-hablar",
+    title: "Sin Miedo a Hablar",
+    priceLabel: "29 USD",
+    href: "/sin_miedo_a_hablar",
     problemSolved:
-      "Resuelve la improvisación bajo presión, las respuestas precipitadas y el bloqueo ante preguntas incómodas o críticas.",
+      "Trabaja la raíz del miedo escénico, el control de los nervios mediante la respiración y la proyección de una voz firme sin máscaras.",
     outcome:
-      "Aplicar el Protocolo de los 3 Segundos y 3 estructuras mentales para responder con serenidad, criterio y autoridad.",
+      "Dejar de bloquearte o callarte lo que sabes y expresarte con seguridad, claridad y presencia.",
   };
 }
 

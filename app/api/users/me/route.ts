@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/authOptions';
 import { prisma } from '@/infrastructure/db/client';
+import { resolveEffectiveUserPlan } from '@/lib/usage/checkUsage';
 
 export const runtime = 'nodejs';
 
@@ -9,15 +10,14 @@ export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
-    // 🔓 GUEST ACCESS: Si no hay sesión, devolvemos un usuario invitado mock
     if (!session || !session.user?.email) {
       return NextResponse.json({
         id: 'guest',
         email: 'invitado@oratoriaefectiva.in',
         name: 'Invitado',
-        plan: 'PREMIUM',
+        plan: 'FREE',
         role: 'student',
-        credits: 999
+        credits: 0
       });
     }
 
@@ -33,16 +33,16 @@ export async function GET(req: NextRequest) {
       }
     });
 
-    // 🔓 DESHABILITAR NIVELES: Forzar plan ELITE para todos
-    if (user) {
-        user.plan = 'PREMIUM' as any;
-    }
-
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    return NextResponse.json(user);
+    const effectivePlan = await resolveEffectiveUserPlan(user.id).catch(() => user.plan);
+
+    return NextResponse.json({
+      ...user,
+      plan: effectivePlan,
+    });
     
   } catch (error) {
     console.error('API Error:', error);
