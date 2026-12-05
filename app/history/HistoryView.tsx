@@ -54,7 +54,7 @@ export default function HistoryView({ videos, books, sessions }: HistoryViewProp
             <header className="sticky top-0 z-50 flex items-center justify-between p-4 bg-[#05070A]/95 backdrop-blur-md border-b border-white/10">
                 <div className="flex items-center gap-3">
                     <button 
-                        onClick={() => router.push("/voz_efectiva")}
+                        onClick={() => router.push("/")}
                         className="flex size-10 items-center justify-center rounded-full hover:bg-white/10 transition-colors text-white"
                     >
                          <span className="material-symbols-outlined">arrow_back</span>
@@ -123,7 +123,7 @@ export default function HistoryView({ videos, books, sessions }: HistoryViewProp
                             <span className="material-symbols-outlined text-4xl text-slate-600 mb-2">history</span>
                             <p className="text-sm text-slate-400">Aún no tienes sesiones grabadas.</p>
                             <button 
-                                onClick={() => router.push("/voz_efectiva")}
+                                onClick={() => router.push("/")}
                                 className="mt-4 text-xs font-bold text-amber-400 hover:underline uppercase tracking-wider"
                             >
                                 ¡Empieza tu primera práctica!

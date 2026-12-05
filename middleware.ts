@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { processVisitorIdentityMiddleware } from '@/lib/auth/visitorIdentity';
 
-// Lista blanca estricta para aislar VOZ EFECTIVA en app.victormartinezpro.com
-const EXACT_ALLOWED_PAGES = new Set([
+// --- 1. Lista blanca estricta para app.victormartinezpro.com (VOZ EFECTIVA SaaS) ---
+const APP_EXACT_PAGES = new Set([
   '/',
   '/voz_efectiva',
   '/onboarding',
@@ -15,9 +15,9 @@ const EXACT_ALLOWED_PAGES = new Set([
   '/admin-login',
 ]);
 
-const PREFIX_ALLOWED_PAGES = ['/starter', '/auth', '/admin'];
+const APP_PREFIX_PAGES = ['/starter', '/auth', '/admin'];
 
-const EXACT_ALLOWED_APIS = new Set([
+const APP_EXACT_APIS = new Set([
   '/api/analysis',
   '/api/onboarding',
   '/api/my-sessions',
@@ -27,7 +27,7 @@ const EXACT_ALLOWED_APIS = new Set([
   '/api/newsletter',
 ]);
 
-const PREFIX_ALLOWED_APIS = [
+const APP_PREFIX_APIS = [
   '/api/auth',
   '/api/starter',
   '/api/sessions',
@@ -36,30 +36,94 @@ const PREFIX_ALLOWED_APIS = [
   '/api/webhooks',
 ];
 
+// --- 2. Lista blanca para victormartinezpro.com / www.victormartinezpro.com (Marca y Cursos) ---
+const BRAND_EXACT_PAGES = new Set([
+  '/',
+  '/libros',
+  '/productos',
+  '/sin_miedo_a_hablar',
+  '/negociacion-y-persuasion',
+  '/protocolo-de-respuestas-inteligentes',
+  '/protocolo-preguntas-inteligentes',
+  '/gracias',
+  '/regalos',
+  '/waitlist',
+  '/terminos',
+  '/privacidad',
+  '/reembolsos',
+  '/admin-login',
+]);
+
+const BRAND_PREFIX_PAGES = ['/courses', '/go', '/admin'];
+
+const BRAND_EXACT_APIS = new Set([
+  '/api/events',
+  '/api/newsletter',
+  '/api/regalos',
+  '/api/waitlist',
+]);
+
+const BRAND_PREFIX_APIS = ['/api/admin', '/api/webhooks', '/api/stats'];
+
 function matchesDelimitedPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 }
 
-function isAllowedRoute(pathname: string): boolean {
+function isAllowedForAppHost(pathname: string): boolean {
   if (pathname.startsWith('/api/')) {
     return (
-      EXACT_ALLOWED_APIS.has(pathname) ||
-      matchesDelimitedPrefix(pathname, PREFIX_ALLOWED_APIS)
+      APP_EXACT_APIS.has(pathname) ||
+      matchesDelimitedPrefix(pathname, APP_PREFIX_APIS)
     );
   }
-
   return (
-    EXACT_ALLOWED_PAGES.has(pathname) ||
-    matchesDelimitedPrefix(pathname, PREFIX_ALLOWED_PAGES)
+    APP_EXACT_PAGES.has(pathname) ||
+    matchesDelimitedPrefix(pathname, APP_PREFIX_PAGES)
   );
+}
+
+function isAllowedForBrandHost(pathname: string): boolean {
+  if (pathname.startsWith('/api/')) {
+    return (
+      BRAND_EXACT_APIS.has(pathname) ||
+      matchesDelimitedPrefix(pathname, BRAND_PREFIX_APIS)
+    );
+  }
+  return (
+    BRAND_EXACT_PAGES.has(pathname) ||
+    matchesDelimitedPrefix(pathname, BRAND_PREFIX_PAGES)
+  );
+}
+
+function isBrandDomain(hostHeader: string | null): boolean {
+  if (!hostHeader) return false;
+  const hostname = hostHeader.split(':')[0].toLowerCase();
+  return hostname === 'victormartinezpro.com' || hostname === 'www.victormartinezpro.com';
 }
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const hostHeader = req.headers.get('x-forwarded-host') || req.headers.get('host');
 
-  if (!isAllowedRoute(pathname)) {
+  if (isBrandDomain(hostHeader)) {
+    if (!isAllowedForBrandHost(pathname)) {
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: 'Not found' }, { status: 404 });
+      }
+      return NextResponse.rewrite(new URL('/_not-found', req.url));
+    }
+
+    if (pathname === '/') {
+      return NextResponse.rewrite(new URL('/home', req.url));
+    }
+
+    return NextResponse.next();
+  }
+
+  // Dominio de aplicación (app.victormartinezpro.com, previews y localhost)
+  if (!isAllowedForAppHost(pathname)) {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }

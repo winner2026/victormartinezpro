@@ -90,7 +90,7 @@ export default function OnboardingPage() {
         persisted: !!data.persisted,
       });
 
-      router.push("/voz_efectiva");
+      router.push("/");
     } catch {
       setErrorMsg("Error de conexión al guardar tu acceso.");
       setIsSaving(false);
@@ -186,7 +186,7 @@ export default function OnboardingPage() {
                 sessionStorage.setItem("pending_google_auth_source", "onboarding");
               } catch {}
               trackFunnelEvent("GOOGLE_SIGNIN_CLICKED", { source: "onboarding" });
-              signIn("google", { callbackUrl: "/voz_efectiva" });
+              signIn("google", { callbackUrl: "/" });
             }}
             className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 transition cursor-pointer"
           >

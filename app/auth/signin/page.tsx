@@ -20,7 +20,7 @@ export default function SignInPage() {
         }),
       }).catch(() => {});
     } catch {}
-    await signIn("google", { callbackUrl: "/voz_efectiva" });
+    await signIn("google", { callbackUrl: "/" });
   };
 
   return (
