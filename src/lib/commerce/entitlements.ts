@@ -97,7 +97,13 @@ export async function resolveStarterSubscriptionStatus(
       FROM paddle_subscriptions
       WHERE user_id = ${userId}
         AND price_id = ANY(${(process.env.PADDLE_STARTER_PRICE_IDS || process.env.PADDLE_PRICE_ID_STARTER || "").split(",").map((value) => value.trim()).filter(Boolean)}::text[])
-      ORDER BY current_period_end DESC NULLS LAST
+      ORDER BY
+        CASE
+          WHEN status IN ('ACTIVE','TRIALING','PAST_DUE')
+            AND (current_period_end IS NULL OR current_period_end > ${now})
+          THEN 0 ELSE 1
+        END,
+        current_period_end DESC NULLS LAST
       LIMIT 1
     `;
 
@@ -122,7 +128,7 @@ export async function resolveStarterSubscriptionStatus(
     }
 
     const msg = String(err?.message || "");
-    if (msg.includes("starter_subscriptions") && msg.includes("does not exist")) {
+    if (msg.includes("paddle_subscriptions") && msg.includes("does not exist")) {
       return "NONE";
     }
     return "NONE";
