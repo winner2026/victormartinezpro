@@ -48,7 +48,7 @@ export async function extractVoiceSegmentsLocal(
     if (abs > peak) peak = abs;
   }
 
-  if (peak < 0.008) {
+  if (peak < 0.003) {
     throw new Error('No se detectó voz en el audio. Verifica tu micrófono e inténtalo de nuevo.');
   }
 
@@ -64,8 +64,36 @@ export async function extractVoiceSegmentsLocal(
     frameRms.push(Math.sqrt(sumSq / (end - start)));
   }
 
-  // Umbral adaptativo: evita falsos positivos con ruido de fondo pero captura habla normal
-  const rmsThreshold = Math.max(0.015, peak * 0.12);
+  // Umbral adaptativo basado en la distribución de energía por frames (inmune a picos aislados y ganancia del mic)
+  const sortedRms = [...frameRms].sort((a, b) => a - b);
+  const percentile = (arr: number[], p: number): number => {
+    if (arr.length === 0) return 0;
+    const idx = Math.min(arr.length - 1, Math.max(0, Math.floor(p * (arr.length - 1))));
+    return arr[idx];
+  };
+
+  const lowRef = percentile(sortedRms, 0.15);
+  const highRef = percentile(sortedRms, 0.85);
+  const meanRms = frameRms.reduce((acc, v) => acc + v, 0) / Math.max(1, frameRms.length);
+  const varianceRms =
+    frameRms.reduce((acc, v) => acc + (v - meanRms) * (v - meanRms), 0) / Math.max(1, frameRms.length);
+  const cvRms = meanRms > 0 ? Math.sqrt(varianceRms) / meanRms : 0;
+
+  if (highRef < 0.002) {
+    throw new Error('No se detectó voz en el audio. Verifica tu micrófono e inténtalo de nuevo.');
+  }
+
+  // Ruido estacionario continuo sin modulación de habla (ej. ventilador o aire acondicionado sin voz)
+  if (cvRms < 0.16 && highRef / Math.max(lowRef, 1e-6) < 1.65) {
+    throw new Error('No se detectó habla en la grabación. Asegúrate de hablar claramente y revisa tu micrófono.');
+  }
+
+  const noiseFloor = Math.max(0.0015, lowRef);
+  const dynamicThreshold = noiseFloor + (highRef - noiseFloor) * 0.22;
+  const rmsThreshold = Math.max(
+    0.0035,
+    Math.min(highRef * 0.45, Math.max(noiseFloor * 1.8, dynamicThreshold))
+  );
 
   const rawIntervals: Array<{ start: number; end: number }> = [];
   let activeStart: number | null = null;

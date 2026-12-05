@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
         const abs = Math.abs(decoded.audio[i]);
         if (abs > peak) peak = abs;
       }
-      if (peak < 0.008) {
+      if (peak < 0.003) {
         if (reservationId) await releaseAnalysisSlot(reservationId, userId);
         return NextResponse.json(
           { error: 'No se detectó voz en el audio. Verifica tu micrófono e inténtalo de nuevo.' },
