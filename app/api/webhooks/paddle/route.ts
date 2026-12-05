@@ -64,6 +64,59 @@ function mapSubscriptionStatus(raw: unknown): string {
 }
 
 /**
+ * Locks and upserts a Paddle customer only when no identity conflict exists.
+ * If the customer is already bound to a different userId, marks the event ignored.
+ */
+async function upsertCustomerSafely(
+  tx: any,
+  params: {
+    eventId: string;
+    eventType: string;
+    customerId: string;
+    userId: string | null;
+    email: string | null;
+    customerName: string | null;
+    rawStatus?: string | null;
+    occurredAt: Date | null;
+  }
+): Promise<{ conflict: boolean; linkedUserId: string | null }> {
+  const { eventId, eventType, customerId, userId, email, customerName, rawStatus, occurredAt } = params;
+
+  const existingCustomer = await tx.$queryRaw<Array<{ user_id: string | null }>>`
+    SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
+  `;
+  const existingCustomerUserId = existingCustomer[0]?.user_id ?? null;
+
+  if (existingCustomerUserId && userId && existingCustomerUserId !== userId) {
+    console.error("[PADDLE_WEBHOOK] Identity conflict: customer linked to different user", {
+      eventId,
+      eventType,
+      customerId,
+    });
+    await tx.$executeRaw`
+      UPDATE paddle_webhook_events
+      SET status = 'ignored', error_message = 'IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH'
+      WHERE event_id = ${eventId}
+    `;
+    return { conflict: true, linkedUserId: null };
+  }
+
+  await tx.$executeRaw`
+    INSERT INTO paddle_customers (id, user_id, email, name, raw_status, last_event_at, updated_at)
+    VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${rawStatus ?? null}, ${occurredAt}, NOW())
+    ON CONFLICT (id) DO UPDATE SET
+      user_id = COALESCE(paddle_customers.user_id, EXCLUDED.user_id),
+      email = COALESCE(EXCLUDED.email, paddle_customers.email),
+      name = COALESCE(EXCLUDED.name, paddle_customers.name),
+      raw_status = COALESCE(EXCLUDED.raw_status, paddle_customers.raw_status),
+      last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
+      updated_at = NOW()
+  `;
+
+  return { conflict: false, linkedUserId: existingCustomerUserId || userId || null };
+}
+
+/**
  * POST /api/webhooks/paddle
  * Verifies the exact raw request body before parsing. Event persistence and state
  * changes are atomic; duplicate deliveries return 2xx, failures return 5xx for retry.
@@ -123,23 +176,20 @@ export async function POST(req: NextRequest) {
 
       if (eventType === "customer.created" || eventType === "customer.updated") {
         if (!customerId) throw new Error("PADDLE_CUSTOMER_ID_MISSING");
-        await tx.$executeRaw`
-          INSERT INTO paddle_customers (id, user_id, email, name, raw_status, last_event_at, updated_at)
-          VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${String(data.status || "")}, ${occurredAt}, NOW())
-          ON CONFLICT (id) DO UPDATE SET
-            user_id = COALESCE(paddle_customers.user_id, EXCLUDED.user_id),
-            email = COALESCE(EXCLUDED.email, paddle_customers.email),
-            name = COALESCE(EXCLUDED.name, paddle_customers.name),
-            raw_status = COALESCE(EXCLUDED.raw_status, paddle_customers.raw_status),
-            last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
-            updated_at = NOW()
-        `;
+        const { conflict, linkedUserId: effectiveUserId } = await upsertCustomerSafely(tx, {
+          eventId,
+          eventType,
+          customerId,
+          userId,
+          email,
+          customerName,
+          rawStatus: String(data.status || ""),
+          occurredAt,
+        });
+        if (conflict) return "ignored" as const;
+
         // Customer and subscription events may arrive in either order. Link any
-        // previously stored subscriptions once a signed customer event identifies the account.
-        const customerBinding = await tx.$queryRaw<Array<{ user_id: string | null }>>`
-          SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
-        `;
-        const effectiveUserId = customerBinding[0]?.user_id ?? null;
+        // previously stored subscriptions once a conflict-free customer event identifies the account.
         if (effectiveUserId) {
           await tx.$executeRaw`
             UPDATE paddle_subscriptions SET user_id = ${effectiveUserId}, updated_at = NOW()
@@ -156,16 +206,17 @@ export async function POST(req: NextRequest) {
         eventType === "transaction.canceled"
       ) {
         if (!customerId) throw new Error("PADDLE_CUSTOMER_ID_MISSING");
-        await tx.$executeRaw`
-          INSERT INTO paddle_customers (id, user_id, email, name, last_event_at, updated_at)
-          VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${occurredAt}, NOW())
-          ON CONFLICT (id) DO UPDATE SET
-            user_id = COALESCE(paddle_customers.user_id, EXCLUDED.user_id),
-            email = COALESCE(EXCLUDED.email, paddle_customers.email),
-            name = COALESCE(EXCLUDED.name, paddle_customers.name),
-            last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
-            updated_at = NOW()
-        `;
+        const { conflict, linkedUserId } = await upsertCustomerSafely(tx, {
+          eventId,
+          eventType,
+          customerId,
+          userId,
+          email,
+          customerName,
+          occurredAt,
+        });
+        if (conflict) return "ignored" as const;
+
         const transactionId = String(data.id || "").trim();
         const subscriptionId = String(data.subscription_id || "").trim();
         const item = firstItem(data.items);
@@ -177,9 +228,9 @@ export async function POST(req: NextRequest) {
           await tx.$executeRaw`
             UPDATE paddle_subscriptions SET
               last_transaction_id = ${transactionId},
-              user_id = COALESCE(user_id, ${userId}),
+              user_id = COALESCE(user_id, ${linkedUserId}),
               updated_at = NOW()
-            WHERE id = ${subscriptionId} AND (user_id IS NULL OR ${userId} IS NULL OR user_id = ${userId})
+            WHERE id = ${subscriptionId} AND (user_id IS NULL OR ${linkedUserId} IS NULL OR user_id = ${linkedUserId})
           `;
         }
 
@@ -207,36 +258,16 @@ export async function POST(req: NextRequest) {
         const scheduledAction = typeof data.scheduled_change?.action === "string"
           ? data.scheduled_change.action : null;
 
-        await tx.$executeRaw`
-          INSERT INTO paddle_customers (id, user_id, email, name, last_event_at, updated_at)
-          VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${occurredAt}, NOW())
-          ON CONFLICT (id) DO UPDATE SET
-            user_id = COALESCE(paddle_customers.user_id, EXCLUDED.user_id),
-            email = COALESCE(EXCLUDED.email, paddle_customers.email),
-            name = COALESCE(EXCLUDED.name, paddle_customers.name),
-            last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
-            updated_at = NOW()
-        `;
-
-        const customerRows = await tx.$queryRaw<Array<{ user_id: string | null }>>`
-          SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
-        `;
-        const existingCustomerUserId = customerRows[0]?.user_id ?? null;
-        if (existingCustomerUserId && userId && existingCustomerUserId !== userId) {
-          console.error("[PADDLE_WEBHOOK] Identity conflict: customer linked to different user", {
-            eventId,
-            eventType,
-            customerId,
-            subscriptionId,
-          });
-          await tx.$executeRaw`
-            UPDATE paddle_webhook_events
-            SET status = 'ignored', error_message = 'IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH'
-            WHERE event_id = ${eventId}
-          `;
-          return "ignored" as const;
-        }
-        const linkedUserId = existingCustomerUserId || userId || null;
+        const { conflict, linkedUserId } = await upsertCustomerSafely(tx, {
+          eventId,
+          eventType,
+          customerId,
+          userId,
+          email,
+          customerName,
+          occurredAt,
+        });
+        if (conflict) return "ignored" as const;
         const existingRows = await tx.$queryRaw<Array<{ last_event_at: Date | null; price_id: string | null }>>`
           SELECT last_event_at, price_id FROM paddle_subscriptions WHERE id = ${subscriptionId} FOR UPDATE
         `;

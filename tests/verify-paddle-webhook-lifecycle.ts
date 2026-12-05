@@ -435,9 +435,74 @@ async function main() {
   assert.equal(conflictSub.json.status, "ignored");
   const conflictSubRows = await db.query(`SELECT id FROM paddle_subscriptions WHERE id = 'sub_conflict_12'`);
   assert.equal(conflictSubRows.rows.length, 0);
+  const conflictEvt12 = await db.query<{ status: string; error_message: string | null }>(
+    `SELECT status, error_message FROM paddle_webhook_events WHERE event_id = 'evt_identity_conflict_12'`
+  );
+  assert.equal(conflictEvt12.rows[0].status, "ignored");
+  assert.equal(conflictEvt12.rows[0].error_message, "IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH");
   assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-1'`)).rows[0].plan, "FREE");
   assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-2'`)).rows[0].plan, "FREE");
-  console.log("12) Identity conflict (customer linked to A, subscription for B) ignored without modifying plans: OK");
+  console.log("12) Identity conflict on subscription.created ignored + audited without modifying plans: OK");
+
+  // 13. Identity conflict on customer.updated: customer linked to user-1, event for user-2 -> does NOT link pending subscriptions
+  await db.query(
+    `INSERT INTO paddle_subscriptions (id, user_id, customer_id, status, price_id)
+     VALUES ('sub_pending_13', NULL, 'ctm_1', 'ACTIVE', 'pri_starter_monthly_test')`
+  );
+  const conflictCust = await sendEvent({
+    event_id: "evt_identity_conflict_customer_13",
+    event_type: "customer.updated",
+    occurred_at: "2026-12-05T10:16:00Z",
+    data: {
+      id: "ctm_1",
+      email: "other@example.com",
+      custom_data: { userId: "user-2" },
+    },
+  });
+  assert.equal(conflictCust.status, 200);
+  assert.equal(conflictCust.json.status, "ignored");
+  const pending13 = await db.query<{ user_id: string | null }>(
+    `SELECT user_id FROM paddle_subscriptions WHERE id = 'sub_pending_13'`
+  );
+  assert.equal(pending13.rows[0].user_id, null);
+  const conflictEvt13 = await db.query<{ status: string; error_message: string | null }>(
+    `SELECT status, error_message FROM paddle_webhook_events WHERE event_id = 'evt_identity_conflict_customer_13'`
+  );
+  assert.equal(conflictEvt13.rows[0].status, "ignored");
+  assert.equal(conflictEvt13.rows[0].error_message, "IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH");
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-1'`)).rows[0].plan, "FREE");
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-2'`)).rows[0].plan, "FREE");
+  console.log("13) Identity conflict on customer.updated ignored, pending subscriptions stay unlinked: OK");
+
+  // 14. Identity conflict on transaction.completed: customer linked to user-1, event for user-2 -> ignored, sub_1 unchanged
+  const conflictTx = await sendEvent({
+    event_id: "evt_identity_conflict_tx_14",
+    event_type: "transaction.completed",
+    occurred_at: "2026-12-05T10:17:00Z",
+    data: {
+      id: "txn_conflict_14",
+      customer_id: "ctm_1",
+      subscription_id: "sub_1",
+      email: "other@example.com",
+      custom_data: { userId: "user-2" },
+      items: [{ price: { id: "pri_starter_monthly_test" } }],
+    },
+  });
+  assert.equal(conflictTx.status, 200);
+  assert.equal(conflictTx.json.status, "ignored");
+  const sub1AfterTxConflict = await db.query<{ user_id: string | null; last_transaction_id: string | null }>(
+    `SELECT user_id, last_transaction_id FROM paddle_subscriptions WHERE id = 'sub_1'`
+  );
+  assert.equal(sub1AfterTxConflict.rows[0].user_id, "user-1");
+  assert.notEqual(sub1AfterTxConflict.rows[0].last_transaction_id, "txn_conflict_14");
+  const conflictEvt14 = await db.query<{ status: string; error_message: string | null }>(
+    `SELECT status, error_message FROM paddle_webhook_events WHERE event_id = 'evt_identity_conflict_tx_14'`
+  );
+  assert.equal(conflictEvt14.rows[0].status, "ignored");
+  assert.equal(conflictEvt14.rows[0].error_message, "IDENTITY_CONFLICT_CUSTOMER_USER_MISMATCH");
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-1'`)).rows[0].plan, "FREE");
+  assert.equal((await db.query<{ plan: string }>(`SELECT plan FROM users WHERE id = 'user-2'`)).rows[0].plan, "FREE");
+  console.log("14) Identity conflict on transaction.completed ignored, sub_1 preserved: OK");
 
   await db.close();
 }
