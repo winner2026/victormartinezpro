@@ -92,18 +92,19 @@ export async function resolveStarterSubscriptionStatus(
         current_period_end: Date | null;
       }>
     >`
-      SELECT provider, product_id, status, current_period_end
-      FROM "starter_subscriptions"
+      SELECT 'paddle'::text AS provider, 'voz-efectiva-starter'::text AS product_id,
+             status, current_period_end
+      FROM paddle_subscriptions
       WHERE user_id = ${userId}
-        AND product_id = ${STARTER_SUBSCRIPTION_PRODUCT_ID}
-        AND provider = ${STARTER_SUBSCRIPTION_PROVIDER}
+        AND price_id = ANY(${(process.env.PADDLE_STARTER_PRICE_IDS || process.env.PADDLE_PRICE_ID_STARTER || "").split(",").map((value) => value.trim()).filter(Boolean)}::text[])
+      ORDER BY current_period_end DESC NULLS LAST
       LIMIT 1
     `;
 
     const sub = rows?.[0];
     if (!sub) return "NONE";
 
-    const activeStatuses = new Set(["ACTIVE", "TRIALING", "CANCELED_AT_PERIOD_END"]);
+    const activeStatuses = new Set(["ACTIVE", "TRIALING", "PAST_DUE"]);
     const isStatusActive = activeStatuses.has(sub.status);
     const isWithinPeriod =
       !sub.current_period_end || new Date(sub.current_period_end).getTime() > now.getTime();
