@@ -804,23 +804,7 @@ export default function VozEfectivaPage() {
             })()}
 
             {/* Métricas clave */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="p-3 bg-white/[0.02] border border-white/10 rounded-xl text-center">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                  Ritmo
-                </span>
-                <span
-                  className={
-                    analysisResult.metrics.wordsPerMinute > 0
-                      ? "text-base font-black text-white"
-                      : "text-xs font-bold text-slate-400"
-                  }
-                >
-                  {analysisResult.metrics.wordsPerMinute > 0
-                    ? analysisResult.metrics.wordsPerMinute
-                    : "No disponible"}
-                </span>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
               <div className="p-3 bg-white/[0.02] border border-white/10 rounded-xl text-center">
                 <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                   Pausas
@@ -831,7 +815,7 @@ export default function VozEfectivaPage() {
               </div>
               <div className="p-3 bg-white/[0.02] border border-white/10 rounded-xl text-center">
                 <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                  Duración
+                  Duración de pausa
                 </span>
                 <span className="text-base font-black text-red-400">
                   {analysisResult.metrics.avgPauseDuration.toFixed(1)}s

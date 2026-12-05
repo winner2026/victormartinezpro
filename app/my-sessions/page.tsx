@@ -270,9 +270,6 @@ export default function MySessionsPage() {
                   </p>
                   <div className="flex gap-4 mt-3 text-xs text-slate-500">
                     <span>⏱️ {Math.round(session.durationSeconds)}s</span>
-                    <span>
-                      🗣️ {session.wordsPerMinute > 0 ? `${session.wordsPerMinute} ppm` : "No disponible"}
-                    </span>
                   </div>
                 </button>
               ))}
@@ -361,16 +358,10 @@ export default function MySessionsPage() {
               )}
 
               {/* Metrics */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div className="bg-slate-800 rounded-xl p-4 text-center">
                   <p className="text-slate-400 text-xs">Duración</p>
                   <p className="text-2xl font-bold text-white">{Math.round(selectedSession.durationSeconds)}s</p>
-                </div>
-                <div className="bg-slate-800 rounded-xl p-4 text-center">
-                  <p className="text-slate-400 text-xs">Palabras/minuto</p>
-                  <p className="text-2xl font-bold text-white">
-                    {selectedSession.wordsPerMinute > 0 ? selectedSession.wordsPerMinute : "No disponible"}
-                  </p>
                 </div>
               </div>
             </div>
