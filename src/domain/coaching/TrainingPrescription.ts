@@ -103,8 +103,32 @@ const WEAKNESS_TO_EXERCISE_MAP: Record<WeaknessType, { exerciseId: string; title
   },
 };
 
-export function prescribeTraining(profile: DiagnosticProfile): TrainingPrescription {
+const BOTTLENECK_TO_WEAKNESS: Record<string, WeaknessType> = {
+  'Estabilidad de Energía (RMS)': 'ENERGY_STABILITY',
+  'Duración de Pausas': 'PAUSE_CONTROL',
+  'Modulación Tonal (Pitch)': 'PITCH_VARIATION',
+};
+
+export function prescribeTraining(
+  profile: DiagnosticProfile,
+  bottleneckDimension?: string | null
+): TrainingPrescription {
   if (!profile.primaryWeakness) {
+    const mappedWeakness = bottleneckDimension ? BOTTLENECK_TO_WEAKNESS[bottleneckDimension] : undefined;
+    if (mappedWeakness && WEAKNESS_TO_EXERCISE_MAP[mappedWeakness]) {
+      const mapping = WEAKNESS_TO_EXERCISE_MAP[mappedWeakness];
+      return {
+        targetExerciseId: mapping.exerciseId,
+        exerciseTitle: mapping.title,
+        rationale: mapping.rationale,
+        instruction: mapping.instructions[0],
+        expectedBenefit: 'Corrección directa del cuello de botella acústico detectado.',
+        recommendedDurationMinutes: 3,
+        priorityLevel: 'HIGH',
+        customRoute: mapping.route,
+      };
+    }
+
     return {
       targetExerciseId: 'structured-minute',
       exerciseTitle: 'Misión: Estructura (Minuto Estructurado)',

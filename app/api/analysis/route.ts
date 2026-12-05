@@ -18,9 +18,10 @@ import {
   VOICE_ARCHETYPES,
   determineArchetypeFromVoice,
   evaluateDeclaredDiagnostic,
-  ARCHETYPE_FIRST_PRACTICES,
+  resolveFirstPractice,
   recommendProgramForProfile,
 } from '@/domain/archetype/ArchetypeEngine';
+import { prescribeTraining } from '@/domain/coaching/TrainingPrescription';
 
 // Mutex en memoria por userId para evitar condiciones de carrera (peticiones paralelas)
 const userAnalysisLocks = new Map<string, Promise<unknown>>();
@@ -213,8 +214,36 @@ export async function POST(req: NextRequest) {
     const declaredDiagnostic =
       Object.keys(savedAnswers).length > 0 ? evaluateDeclaredDiagnostic(savedAnswers) : null;
 
-    const firstPractice =
-      ARCHETYPE_FIRST_PRACTICES[targetArchetype.id] || ARCHETYPE_FIRST_PRACTICES.LIDER_MAGNETICO;
+    const firstPractice = resolveFirstPractice({
+      bottleneckDimension: acousticComparison.bottleneckDimension,
+      observedArchetypeId: targetArchetype.id,
+    });
+
+    const alignedPrescription = coachingOutput.diagnosticProfile.primaryWeakness
+      ? coachingOutput.prescription
+      : prescribeTraining(
+          coachingOutput.diagnosticProfile,
+          acousticComparison.bottleneckDimension
+        );
+
+    const bottleneckDecisionMap: Record<string, string> = {
+      "Estabilidad de Energía (RMS)":
+        "Sostén la proyección abdominal hasta la última sílaba de cada frase para estabilizar la intensidad.",
+      "Duración de Pausas":
+        "Introduce pausas funcionales de 0.5 a 1.0 segundo al cerrar cada idea principal.",
+      "Modulación Tonal (Pitch)":
+        "Amplía el contraste tonal y cierra las afirmaciones con inflexión descendente firme.",
+    };
+
+    const alignedFeedback =
+      result.metrics.wordsPerMinute <= 0 &&
+      result.authorityScore.priorityAdjustment === "SLOW_DOWN" &&
+      bottleneckDecisionMap[acousticComparison.bottleneckDimension]
+        ? {
+            ...result.feedback,
+            decision: bottleneckDecisionMap[acousticComparison.bottleneckDimension],
+          }
+        : result.feedback;
 
     const recommendedProduct = recommendProgramForProfile({
       observedArchetypeId: targetArchetype.id,
@@ -240,6 +269,7 @@ export async function POST(req: NextRequest) {
       success: true,
       data: {
         ...result,
+        feedback: alignedFeedback,
         authorityScore: {
           ...result.authorityScore,
           score: finalScore,
@@ -302,9 +332,9 @@ export async function POST(req: NextRequest) {
           },
           ritmoHabla: {
             title: "Velocidad al Hablar",
-            valueFormatted: `${result.metrics.wordsPerMinute} WPM`,
+            valueFormatted: result.metrics.wordsPerMinute > 0 ? `${result.metrics.wordsPerMinute} WPM` : "No disponible",
             explanation: "Calcula qué tan rápido hablas. Si vas muy rápido, la gente se pierde; si vas muy lento, se aburren.",
-            limitations: "Depende de lo bien que el sistema de IA entienda todas tus palabras."
+            limitations: "Requiere transcripción de palabras; cuando no está disponible, el diagnóstico prioriza las métricas acústicas reales."
           }
         },
         coaching: {
@@ -312,12 +342,12 @@ export async function POST(req: NextRequest) {
           communicationProfile: coachingOutput.communicationProfile,
           diagnosticProfile: coachingOutput.diagnosticProfile,
           prescription: {
-            ...coachingOutput.prescription,
+            ...alignedPrescription,
             primaryExercise: {
-              title: coachingOutput.prescription.exerciseTitle,
-              explanation: coachingOutput.prescription.rationale,
-              instruction: coachingOutput.prescription.instruction,
-              customRoute: coachingOutput.prescription.customRoute,
+              title: alignedPrescription.exerciseTitle,
+              explanation: alignedPrescription.rationale,
+              instruction: alignedPrescription.instruction,
+              customRoute: alignedPrescription.customRoute,
             }
           },
           progressEvaluation: coachingOutput.progressEvaluation,

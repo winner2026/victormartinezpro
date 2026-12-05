@@ -1068,6 +1068,58 @@ export const ARCHETYPE_FIRST_PRACTICES: Record<string, FirstPracticeGuide> = {
   },
 };
 
+export const BOTTLENECK_FIRST_PRACTICES: Record<string, FirstPracticeGuide> = {
+  "Estabilidad de Energía (RMS)": {
+    trainingFocusLabel: "Control de emisión y estabilidad de intensidad",
+    title: "Sostén de intensidad y flujo de aire continuo",
+    context: "Cuando el volumen oscila o pierde fuerza al cerrar las frases:",
+    steps: [
+      "Toma aire profundamente y exhala con un sonido «SSSS» continuo durante 20 segundos manteniendo la misma intensidad.",
+      "Apoya la emisión desde el abdomen para evitar que la voz caiga en las últimas palabras.",
+      "Lee una frase larga en un solo respiro asegurando igual firmeza al inicio y al cierre.",
+      "Enlaza ideas sin perder continuidad ni apretar la garganta.",
+    ],
+    examplePhrase: "«La decisión está tomada y vamos a ejecutarla hoy con precisión» (sosteniendo firme la palabra «precisión»).",
+  },
+  "Duración de Pausas": {
+    trainingFocusLabel: "Respiración, pausas funcionales y continuidad argumental",
+    title: "Pausas funcionales de 0.5 a 1.0 segundo entre ideas",
+    context: "Al cerrar cada argumento antes de pasar al siguiente bloque:",
+    steps: [
+      "Detente entre 0.5 y 1.0 segundo al terminar una afirmación clave.",
+      "Aprovecha la pausa para tomar aire de forma silenciosa por la nariz.",
+      "Evita silencios prolongados mayores a 2 segundos que corten el hilo del argumento.",
+      "Retoma la siguiente idea con ataque vocal limpio y firme.",
+    ],
+    examplePhrase: "«Este es el problema central. [Pausa 0.7s] Y esta es la solución que vamos a aplicar.»",
+  },
+  "Modulación Tonal (Pitch)": {
+    trainingFocusLabel: "Variación tonal, énfasis y expresividad",
+    title: "Contraste melódico y cierre tonal descendente",
+    context: "Para evitar un tono uniforme y proyectar convicción al cerrar ideas:",
+    steps: [
+      "Marca con ligera elevación tonal las palabras que introducen una pregunta o contraste.",
+      "Desciende el tono en las dos últimas sílabas de cada afirmación importante.",
+      "Evita terminar afirmaciones con inflexión ascendente tipo pregunta.",
+      "Alterna frases breves de impacto con explicaciones de tono medio.",
+    ],
+    examplePhrase: "«¿Cuál es el costo de esperar? [sube] Perder la ventaja que ya construimos [baja firme].»",
+  },
+};
+
+export function resolveFirstPractice({
+  bottleneckDimension,
+  observedArchetypeId,
+}: {
+  bottleneckDimension?: string | null;
+  observedArchetypeId: string;
+}): FirstPracticeGuide {
+  if (bottleneckDimension && BOTTLENECK_FIRST_PRACTICES[bottleneckDimension]) {
+    return BOTTLENECK_FIRST_PRACTICES[bottleneckDimension];
+  }
+  return ARCHETYPE_FIRST_PRACTICES[observedArchetypeId] || ARCHETYPE_FIRST_PRACTICES.LIDER_MAGNETICO;
+}
+
 export function recommendProgramForProfile({
   observedArchetypeId: _observedArchetypeId,
   declaredArchetypeId: _declaredArchetypeId,
