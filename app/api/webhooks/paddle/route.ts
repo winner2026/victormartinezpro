@@ -136,6 +136,27 @@ export async function POST(req: NextRequest) {
             last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
             updated_at = NOW()
         `;
+        // Customer and subscription events may arrive in either order. Link any
+        // previously stored subscriptions once a signed customer event identifies the account.
+        if (userId) {
+          await tx.$executeRaw`
+            UPDATE paddle_subscriptions SET user_id = ${userId}, updated_at = NOW()
+            WHERE customer_id = ${customerId} AND user_id IS NULL
+          `;
+          const starterIds = Array.from(STARTER_PRICE_IDS);
+          if (starterIds.length) {
+            const activeStarter = await tx.$queryRaw<Array<{ id: string }>>`
+              SELECT id FROM paddle_subscriptions
+              WHERE user_id = ${userId}
+                AND price_id = ANY(${starterIds}::text[])
+                AND status IN ('ACTIVE','TRIALING','PAST_DUE')
+              LIMIT 1
+            `;
+            if (activeStarter.length) {
+              await tx.user.update({ where: { id: userId }, data: { plan: "STARTER" } });
+            }
+          }
+        }
         return "processed" as const;
       }
 
@@ -193,10 +214,11 @@ export async function POST(req: NextRequest) {
           SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
         `;
         const linkedUserId = userId || customerRows[0]?.user_id || null;
-        const existingRows = await tx.$queryRaw<Array<{ last_event_at: Date | null }>>`
-          SELECT last_event_at FROM paddle_subscriptions WHERE id = ${subscriptionId} FOR UPDATE
+        const existingRows = await tx.$queryRaw<Array<{ last_event_at: Date | null; price_id: string | null }>>`
+          SELECT last_event_at, price_id FROM paddle_subscriptions WHERE id = ${subscriptionId} FOR UPDATE
         `;
         const existingEventAt = existingRows[0]?.last_event_at ?? null;
+        const previousPriceId = existingRows[0]?.price_id ?? null;
         if (existingRows.length && occurredAt && existingEventAt && occurredAt < existingEventAt) {
           return "ignored" as const;
         }
@@ -227,10 +249,15 @@ export async function POST(req: NextRequest) {
 
         // A scheduled cancellation remains ACTIVE until Paddle sends status=canceled.
         // past_due retains access while Paddle retries; paused and canceled do not.
-        if (linkedUserId && priceId && STARTER_PRICE_IDS.has(priceId)) {
-          if (rawStatus === "ACTIVE" || rawStatus === "TRIALING" || rawStatus === "PAST_DUE") {
+        if (linkedUserId) {
+          const currentIsStarter = Boolean(priceId && STARTER_PRICE_IDS.has(priceId));
+          const previousWasStarter = Boolean(previousPriceId && STARTER_PRICE_IDS.has(previousPriceId));
+          if (currentIsStarter && (rawStatus === "ACTIVE" || rawStatus === "TRIALING" || rawStatus === "PAST_DUE")) {
             await tx.user.update({ where: { id: linkedUserId }, data: { plan: "STARTER" } });
-          } else if (rawStatus === "CANCELED" || rawStatus === "PAUSED") {
+          } else if (
+            (previousWasStarter && !currentIsStarter) ||
+            (currentIsStarter && (rawStatus === "CANCELED" || rawStatus === "PAUSED"))
+          ) {
             const otherActive = await tx.$queryRaw<Array<{ id: string }>>`
               SELECT id FROM paddle_subscriptions
               WHERE user_id = ${linkedUserId}
