@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
           INSERT INTO paddle_customers (id, user_id, email, name, raw_status, last_event_at, updated_at)
           VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${String(data.status || "")}, ${occurredAt}, NOW())
           ON CONFLICT (id) DO UPDATE SET
-            user_id = COALESCE(EXCLUDED.user_id, paddle_customers.user_id),
+            user_id = COALESCE(paddle_customers.user_id, EXCLUDED.user_id),
             email = COALESCE(EXCLUDED.email, paddle_customers.email),
             name = COALESCE(EXCLUDED.name, paddle_customers.name),
             raw_status = COALESCE(EXCLUDED.raw_status, paddle_customers.raw_status),
@@ -138,22 +138,26 @@ export async function POST(req: NextRequest) {
         `;
         // Customer and subscription events may arrive in either order. Link any
         // previously stored subscriptions once a signed customer event identifies the account.
-        if (userId) {
+        const customerBinding = await tx.$queryRaw<Array<{ user_id: string | null }>>`
+          SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
+        `;
+        const effectiveUserId = customerBinding[0]?.user_id ?? null;
+        if (effectiveUserId) {
           await tx.$executeRaw`
-            UPDATE paddle_subscriptions SET user_id = ${userId}, updated_at = NOW()
+            UPDATE paddle_subscriptions SET user_id = ${effectiveUserId}, updated_at = NOW()
             WHERE customer_id = ${customerId} AND user_id IS NULL
           `;
           const starterIds = Array.from(STARTER_PRICE_IDS);
           if (starterIds.length) {
             const activeStarter = await tx.$queryRaw<Array<{ id: string }>>`
               SELECT id FROM paddle_subscriptions
-              WHERE user_id = ${userId}
+              WHERE user_id = ${effectiveUserId}
                 AND price_id = ANY(${starterIds}::text[])
                 AND status IN ('ACTIVE','TRIALING','PAST_DUE')
               LIMIT 1
             `;
             if (activeStarter.length) {
-              await tx.user.update({ where: { id: userId }, data: { plan: "STARTER" } });
+              await tx.user.update({ where: { id: effectiveUserId }, data: { plan: "STARTER" } });
             }
           }
         }
@@ -166,7 +170,7 @@ export async function POST(req: NextRequest) {
           INSERT INTO paddle_customers (id, user_id, email, name, last_event_at, updated_at)
           VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${occurredAt}, NOW())
           ON CONFLICT (id) DO UPDATE SET
-            user_id = COALESCE(EXCLUDED.user_id, paddle_customers.user_id),
+            user_id = COALESCE(paddle_customers.user_id, EXCLUDED.user_id),
             email = COALESCE(EXCLUDED.email, paddle_customers.email),
             name = COALESCE(EXCLUDED.name, paddle_customers.name),
             last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
@@ -203,7 +207,7 @@ export async function POST(req: NextRequest) {
           INSERT INTO paddle_customers (id, user_id, email, name, last_event_at, updated_at)
           VALUES (${customerId}, ${userId}, ${email}, ${customerName}, ${occurredAt}, NOW())
           ON CONFLICT (id) DO UPDATE SET
-            user_id = COALESCE(EXCLUDED.user_id, paddle_customers.user_id),
+            user_id = COALESCE(paddle_customers.user_id, EXCLUDED.user_id),
             email = COALESCE(EXCLUDED.email, paddle_customers.email),
             name = COALESCE(EXCLUDED.name, paddle_customers.name),
             last_event_at = GREATEST(COALESCE(paddle_customers.last_event_at, '-infinity'::timestamptz), COALESCE(EXCLUDED.last_event_at, '-infinity'::timestamptz)),
@@ -213,7 +217,7 @@ export async function POST(req: NextRequest) {
         const customerRows = await tx.$queryRaw<Array<{ user_id: string | null }>>`
           SELECT user_id FROM paddle_customers WHERE id = ${customerId} FOR UPDATE
         `;
-        const linkedUserId = userId || customerRows[0]?.user_id || null;
+        const linkedUserId = customerRows[0]?.user_id || userId || null;
         const existingRows = await tx.$queryRaw<Array<{ last_event_at: Date | null; price_id: string | null }>>`
           SELECT last_event_at, price_id FROM paddle_subscriptions WHERE id = ${subscriptionId} FOR UPDATE
         `;
