@@ -73,7 +73,43 @@ export default function TerminosPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">5. Propiedad intelectual</h2>
+          <h2 className="text-xl font-bold text-white">5. Procesamiento de pagos y Merchant of Record</h2>
+          <p className="text-slate-300">
+            Las compras y suscripciones de VOZ EFECTIVA procesadas a través de Paddle son gestionadas por{" "}
+            <strong className="text-white">Paddle.com</strong> en calidad de Merchant of Record (comerciante registrado) y
+            revendedor autorizado de los productos digitales ofrecidos.
+          </p>
+          <p className="text-slate-300">
+            Paddle gestiona el procesamiento de pagos, la facturación, los impuestos aplicables a las transacciones, las
+            consultas relacionadas con los cobros y las solicitudes de devolución, de acuerdo con sus condiciones y
+            políticas aplicables.
+          </p>
+          <p className="text-slate-300">
+            Para consultas relacionadas con pagos, comprobantes, cancelaciones o solicitudes de reembolso de compras
+            procesadas por Paddle, los usuarios pueden acceder a su portal de atención al comprador en{" "}
+            <a
+              href="https://paddle.net"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-400 underline hover:text-amber-300"
+            >
+              https://paddle.net
+            </a>
+            .
+          </p>
+          <p className="text-slate-300">
+            Víctor Martínez Pro es responsable del funcionamiento, disponibilidad, contenido, soporte técnico y
+            prestación del servicio VOZ EFECTIVA.
+          </p>
+          <p className="text-slate-300">
+            La cancelación de una suscripción impide futuras renovaciones y, salvo que corresponda una terminación
+            anticipada conforme a las condiciones aplicables, el acceso STARTER se mantiene hasta finalizar el período
+            abonado.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-white">6. Propiedad intelectual</h2>
           <p className="text-slate-300">
             Todos los textos, metodologías, cursos, manuales, software y marcas de victormartinezpro son propiedad
             exclusiva de su titular y están protegidos por la legislación de propiedad intelectual.
@@ -81,7 +117,7 @@ export default function TerminosPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">6. Limitación de responsabilidad</h2>
+          <h2 className="text-xl font-bold text-white">7. Limitación de responsabilidad</h2>
           <p className="text-slate-300">
             Las métricas acústicas y recomendaciones tienen fines educativos y de entrenamiento comunicativo. No
             constituyen asesoramiento médico, fonoaudiológico clínico ni garantía de resultados comerciales específicos.
@@ -89,7 +125,7 @@ export default function TerminosPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">7. Contacto</h2>
+          <h2 className="text-xl font-bold text-white">8. Contacto</h2>
           <p className="text-slate-300">
             Para consultas sobre estos términos puedes escribirnos a{" "}
             <a href="mailto:contacto@victormartinezpro.com" className="text-amber-400 underline hover:text-amber-300">
