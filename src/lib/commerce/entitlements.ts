@@ -110,13 +110,19 @@ export async function resolveStarterSubscriptionStatus(
 
     return isStatusActive && isWithinPeriod ? "ACTIVE" : "EXPIRED_OR_REVOKED";
   } catch (err: any) {
-    // Si la tabla starter_subscriptions aún no fue creada en un entorno, no conceder STARTER
+    // Dentro de una transacción (throwOnError=true), NUNCA ocultar errores SQL:
+    // cualquier fallo ya abortó la transacción en PostgreSQL (25P02 si se continúa).
+    if (options?.throwOnError) {
+      console.error("[ENTITLEMENTS_TX_ERROR]", {
+        code: err?.code,
+        message: err?.message,
+      });
+      throw err;
+    }
+
     const msg = String(err?.message || "");
     if (msg.includes("starter_subscriptions") && msg.includes("does not exist")) {
       return "NONE";
-    }
-    if (options?.throwOnError) {
-      throw err;
     }
     return "NONE";
   }

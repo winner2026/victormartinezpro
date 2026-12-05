@@ -59,13 +59,19 @@ export async function reserveAnalysisSlot(
       }
 
       let planType = migrateLegacyPlan(lockedUser.plan || "FREE") as PlanType;
-      const starterSubStatus = await resolveStarterSubscriptionStatus(userId, tx as any, {
-        throwOnError: true,
-      });
-      if (starterSubStatus === "ACTIVE") {
-        planType = "STARTER";
-      } else if (starterSubStatus === "EXPIRED_OR_REVOKED" && planType === "STARTER") {
-        planType = "FREE";
+      // Comprobar existencia de starter_subscriptions sin provocar error SQL que aborte la TX (42P01 -> 25P02)
+      const subTableCheck = await tx.$queryRaw<Array<{ tbl: string | null }>>`
+        SELECT to_regclass('public.starter_subscriptions')::text AS tbl
+      `;
+      if (subTableCheck?.[0]?.tbl) {
+        const starterSubStatus = await resolveStarterSubscriptionStatus(userId, tx as any, {
+          throwOnError: true,
+        });
+        if (starterSubStatus === "ACTIVE") {
+          planType = "STARTER";
+        } else if (starterSubStatus === "EXPIRED_OR_REVOKED" && planType === "STARTER") {
+          planType = "FREE";
+        }
       }
 
       const config = PLAN_CONFIGS[planType];
@@ -148,9 +154,13 @@ export async function reserveAnalysisSlot(
         currentUsage: nextCount,
         maxAllowed,
       };
+    }, { maxWait: 10000, timeout: 15000 });
+  } catch (error: any) {
+    console.error("[RESERVE_SLOT] Error:", {
+      code: error?.code,
+      meta: error?.meta,
+      message: error?.message,
     });
-  } catch (error) {
-    console.error("[RESERVE_SLOT] Error:", error);
     return {
       allowed: false,
       reserved: false,
@@ -221,7 +231,7 @@ export async function releaseAnalysisSlot(
         },
       });
       return true;
-    });
+    }, { maxWait: 10000, timeout: 15000 });
   } catch (error) {
     console.error("[RELEASE_SLOT] Error:", error);
     return false;
