@@ -132,6 +132,7 @@ export default function VozEfectivaPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResultData | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [limitReachedCode, setLimitReachedCode] = useState<"FREE_LIMIT_REACHED" | "STARTER_LIMIT_REACHED" | null>(null);
   const [recordingStream, setRecordingStream] = useState<MediaStream | null>(null);
 
   const hasTrackedSaveOfferRef = useRef(false);
@@ -367,7 +368,14 @@ export default function VozEfectivaPage() {
           localStorage.setItem("voiceAnalysisResult", JSON.stringify(json.data));
         } catch {}
       } else {
-        setErrorMessage(json.error || "No se pudo procesar el análisis de voz.");
+        if (
+          res.status === 403 &&
+          (json.code === "FREE_LIMIT_REACHED" || json.code === "STARTER_LIMIT_REACHED")
+        ) {
+          setLimitReachedCode(json.code);
+        } else {
+          setErrorMessage(json.error || "No se pudo procesar el análisis de voz.");
+        }
       }
     } catch (err) {
       console.error("Error enviando audio a /api/analysis:", err);
@@ -380,6 +388,7 @@ export default function VozEfectivaPage() {
   const handleReset = () => {
     setAnalysisResult(null);
     setErrorMessage(null);
+    setLimitReachedCode(null);
     setRecordingSeconds(0);
     setIsRecording(false);
     setIsAnalyzing(false);
@@ -622,6 +631,66 @@ export default function VozEfectivaPage() {
             <p className="text-slate-400 text-xs leading-relaxed font-mono">
               Calculando ritmo, pausas y nivel de autoridad acústica...
             </p>
+          </div>
+        )}
+
+        {/* FREE / STARTER LIMIT REACHED */}
+        {limitReachedCode === "FREE_LIMIT_REACHED" && (
+          <div className="p-6 bg-[#090C10]/95 border border-amber-500/40 rounded-3xl text-left space-y-4 max-w-md w-full shadow-2xl backdrop-blur-xl">
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-black uppercase tracking-widest text-amber-300">
+              FREE completado
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-black text-white">
+                Has completado tus 3 análisis gratuitos.
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Ya conoces tu perfil vocal y las principales áreas que puedes mejorar.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+              <p className="text-xs font-bold text-white">
+                Continúa tu entrenamiento con STARTER.
+              </p>
+              <p className="text-base font-black text-amber-400">
+                $12 USD / mes
+              </p>
+              <ul className="space-y-1 text-xs text-slate-300">
+                <li>• 30 análisis mensuales.</li>
+                <li>• Historial de tus grabaciones.</li>
+                <li>• Comparación y seguimiento de evolución.</li>
+                <li>• Objetivos y programa personalizado de 4 semanas.</li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-2.5 pt-1">
+              <Link
+                href="/starter"
+                className="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider text-center transition"
+              >
+                Conocer STARTER
+              </Link>
+              <Link
+                href="/my-sessions"
+                className="text-center text-xs text-slate-400 hover:text-white underline underline-offset-4 transition"
+              >
+                Puedes volver a consultar tus resultados anteriores.
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {limitReachedCode === "STARTER_LIMIT_REACHED" && (
+          <div className="p-5 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-200 text-xs max-w-md w-full space-y-3 text-left">
+            <p className="font-bold text-sm text-white">Límite mensual de STARTER alcanzado</p>
+            <p className="text-slate-300 leading-relaxed">
+              Has utilizado tus 30 análisis mensuales de este período. Tu cuota se renovará automáticamente el próximo mes.
+            </p>
+            <Link
+              href="/my-sessions"
+              className="inline-block text-amber-300 hover:text-amber-200 underline underline-offset-4 font-semibold"
+            >
+              Consultar resultados anteriores
+            </Link>
           </div>
         )}
 
