@@ -58,11 +58,14 @@ export default function TerminosPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">4. Facturación, renovación y cancelación</h2>
+          <h2 className="text-xl font-bold text-white">4. Facturación, renovación, cancelación y pagos fallidos</h2>
           <p className="text-slate-300">
-            Las suscripciones mensuales se renuevan automáticamente al finalizar cada período de facturación, salvo que
-            canceles antes de la fecha de renovación desde el enlace de gestión de tu proveedor de pagos o solicitándolo
-            por correo. Puedes consultar los detalles de devolución en nuestra{" "}
+            Las suscripciones mensuales (USD 12/mes) se renuevan automáticamente al finalizar cada período mensual de
+            facturación, salvo que canceles antes de la fecha de renovación desde el enlace de gestión de tu recibo de
+            pago o escribiendo a contacto@victormartinezpro.com. Al cancelar, conservas el acceso STARTER hasta el
+            término del período ya abonado. Si un cobro de renovación falla y no se regulariza tras los reintentos
+            automáticos del procesador de pagos, el acceso STARTER se suspenderá hasta actualizar el método de pago.
+            Puedes consultar las condiciones de devolución en nuestra{" "}
             <Link href="/reembolsos" className="text-amber-400 underline hover:text-amber-300">
               Política de Reembolsos
             </Link>.

@@ -106,64 +106,155 @@ export default function StarterDashboardPage() {
     );
   }
 
-  if (statusCode === 401) {
+  if (statusCode === 401 || statusCode === 403 || !data) {
     return (
-      <main className="min-h-screen bg-[#040608] text-white flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl bg-[#0A0F1A] border border-white/15 p-8 text-center space-y-5">
-          <h1 className="text-2xl font-black uppercase">Inicia sesión para continuar</h1>
-          <p className="text-sm text-slate-400">
-            Accede con tu cuenta de Google para consultar tu panel STARTER y tu evolución vocal.
-          </p>
-          <button
-            type="button"
-            onClick={() => signIn("google", { callbackUrl: "/starter" })}
-            className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs uppercase tracking-wider cursor-pointer"
-          >
-            Continuar con Google
-          </button>
-          <Link href="/" className="block text-xs text-slate-400 hover:text-white">
-            Volver al analizador
+      <main className="min-h-screen bg-[#040608] text-white font-sans pb-16">
+        <header className="border-b border-white/10 px-6 py-4 max-w-5xl mx-auto flex items-center justify-between">
+          <Link href="/" className="font-black text-lg tracking-tight text-white">
+            VOZ <span className="text-amber-400">EFECTIVA</span>
           </Link>
-        </div>
-      </main>
-    );
-  }
-
-  if (statusCode === 403 || !data) {
-    return (
-      <main className="min-h-screen bg-[#040608] text-white flex items-center justify-center p-6">
-        <div className="max-w-lg w-full rounded-3xl bg-[#0A0F1A] border border-amber-500/30 p-8 text-center space-y-5">
-          <span className="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-bold uppercase tracking-widest">
-            Exclusivo STARTER · USD 12/mes
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black uppercase">
-            Evolución vocal continua
-          </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            {errorMsg ||
-              "El panel de evolución mensual, objetivos personales, cuestionario de 12 preguntas e historial permanente están disponibles en la suscripción VOZ EFECTIVA STARTER."}
-          </p>
-          <ul className="text-left text-xs text-slate-300 space-y-1.5 bg-black/30 border border-white/10 rounded-2xl p-4">
-            <li>• 30 análisis acústicos mensuales (30–60s)</li>
-            <li>• Historial permanente y comparación de evolución</li>
-            <li>• Cuestionario estratégico y programa de 4 semanas</li>
-          </ul>
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <button
-              type="button"
-              disabled
-              className="flex-1 py-3.5 px-4 rounded-xl bg-amber-400/30 border border-amber-400/40 text-amber-200 font-black text-xs uppercase tracking-wider text-center cursor-not-allowed"
-            >
-              Suscripción STARTER (USD 12/mes) · Próximamente
-            </button>
-            <Link
-              href="/"
-              className="flex-1 py-3.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs uppercase tracking-wider text-center"
-            >
-              Volver al diagnóstico
+          <div className="flex items-center gap-4 text-xs font-bold">
+            <Link href="/" className="text-slate-300 hover:text-white">
+              Analizador gratuito
             </Link>
+            {statusCode === 401 && (
+              <button
+                type="button"
+                onClick={() => signIn("google", { callbackUrl: "/starter" })}
+                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Iniciar sesión
+              </button>
+            )}
           </div>
+        </header>
+
+        <div className="max-w-4xl mx-auto px-6 pt-12 space-y-10">
+          <section className="text-center space-y-4">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-bold uppercase tracking-widest">
+              Software SaaS de Evolución Vocal
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight">
+              VOZ EFECTIVA <span className="text-amber-400">STARTER</span>
+            </h1>
+            <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              Entrena tu voz, mide tus características acústicas y sigue tu evolución mensual con historial permanente y objetivos personalizados.
+            </p>
+          </section>
+
+          {/* Tarjeta principal de precio público */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <div className="rounded-3xl bg-[#0A0F1A] border border-white/15 p-7 flex flex-col justify-between space-y-6">
+              <div className="space-y-3">
+                <span className="text-xs font-mono uppercase tracking-widest text-slate-400">
+                  Plan Inicial · Descubrimiento
+                </span>
+                <h2 className="text-2xl font-black uppercase">FREE</h2>
+                <p className="text-3xl font-black text-white">
+                  USD 0 <span className="text-xs font-normal text-slate-400">/ sin cargo</span>
+                </p>
+                <ul className="text-xs sm:text-sm text-slate-300 space-y-2 pt-3 border-t border-white/10">
+                  <li>• Hasta 3 análisis acústicos totales (30–60s)</li>
+                  <li>• Diagnóstico vocal y métricas inmediatas</li>
+                  <li>• Sin historial permanente ni comparación</li>
+                </ul>
+              </div>
+              <Link
+                href="/"
+                className="w-full py-3.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs uppercase tracking-wider text-center"
+              >
+                Probar diagnóstico gratuito
+              </Link>
+            </div>
+
+            <div className="rounded-3xl bg-[#0A0F1A] border-2 border-amber-400/60 p-7 flex flex-col justify-between space-y-6 shadow-2xl">
+              <div className="space-y-3">
+                <span className="text-xs font-mono uppercase tracking-widest text-amber-400">
+                  Suscripción Mensual Recurrente
+                </span>
+                <h2 className="text-2xl font-black uppercase">VOZ EFECTIVA STARTER</h2>
+                <p className="text-4xl font-black text-white">
+                  USD 12 <span className="text-sm font-semibold text-slate-300">/ mes</span>
+                </p>
+                <p className="text-xs text-slate-400">
+                  Facturación recurrente mensual. Se renueva automáticamente cada mes salvo cancelación previa.
+                </p>
+                <ul className="text-xs sm:text-sm text-slate-200 space-y-2 pt-3 border-t border-white/10">
+                  <li>• 30 análisis acústicos mensuales (30–60s cada uno)</li>
+                  <li>• Historial permanente de resultados multidispositivo</li>
+                  <li>• Comparación directa entre evaluaciones del período</li>
+                  <li>• Objetivos personales (Ritmo, Pausas, Consistencia)</li>
+                  <li>• Cuestionario de 12 preguntas y programa de 4 semanas</li>
+                </ul>
+              </div>
+
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  disabled
+                  className="w-full py-3.5 px-4 rounded-xl bg-amber-400/25 border border-amber-400/50 text-amber-200 font-black text-xs uppercase tracking-wider text-center cursor-not-allowed"
+                >
+                  Suscripción Paddle (USD 12/mes) · En habilitación
+                </button>
+                {statusCode === 401 && (
+                  <button
+                    type="button"
+                    onClick={() => signIn("google", { callbackUrl: "/starter" })}
+                    className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs uppercase tracking-wider text-center cursor-pointer"
+                  >
+                    ¿Ya tienes cuenta STARTER? Entra con Google
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Condiciones transparentes de facturación, cancelación y reembolso */}
+          <section className="rounded-2xl bg-slate-900/60 border border-white/10 p-6 space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <h3 className="text-base font-black uppercase text-white">
+              Condiciones de suscripción y cancelación
+            </h3>
+            <ul className="space-y-2">
+              <li>
+                <strong className="text-white">Facturación recurrente:</strong> el plan STARTER tiene un costo de{" "}
+                <strong>USD 12 por mes</strong> con renovación automática mensual hasta que decidas cancelar.
+              </li>
+              <li>
+                <strong className="text-white">Cómo cancelar:</strong> puedes cancelar en cualquier momento antes de la
+                siguiente fecha de renovación desde el enlace de gestión incluido en tu recibo de Paddle o escribiendo a{" "}
+                <a href="mailto:contacto@victormartinezpro.com" className="text-amber-400 underline">
+                  contacto@victormartinezpro.com
+                </a>.
+              </li>
+              <li>
+                <strong className="text-white">Acceso tras cancelar:</strong> al cancelar, conservas todas las
+                funciones STARTER hasta el final del período mensual ya pagado; luego la cuenta vuelve al plan FREE
+                conservando tus registros previos sin eliminarlos.
+              </li>
+              <li>
+                <strong className="text-white">Pagos fallidos:</strong> si un cobro mensual falla, el procesador realiza
+                reintentos automáticos. Si el pago no se regulariza tras el período de gracia, el acceso STARTER se
+                suspende hasta actualizar el método de pago.
+              </li>
+              <li>
+                <strong className="text-white">Política de reembolsos:</strong> las primeras suscripciones cuentan con{" "}
+                <strong>garantía de reembolso de 7 días calendario</strong> desde la fecha de compra (ver{" "}
+                <Link href="/reembolsos" className="text-amber-400 underline">
+                  Política de Reembolsos
+                </Link>).
+              </li>
+            </ul>
+          </section>
         </div>
+
+        <footer className="max-w-4xl mx-auto px-6 mt-12 pt-6 border-t border-white/10 text-center text-xs text-slate-500 space-y-2">
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link href="/terminos" className="hover:text-white transition-colors">Términos de Servicio</Link>
+            <Link href="/privacidad" className="hover:text-white transition-colors">Aviso de Privacidad</Link>
+            <Link href="/reembolsos" className="hover:text-white transition-colors">Política de Reembolsos</Link>
+          </div>
+          <p>© {new Date().getFullYear()} Víctor Martínez · VOZ EFECTIVA</p>
+        </footer>
       </main>
     );
   }
