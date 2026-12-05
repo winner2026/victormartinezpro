@@ -111,16 +111,14 @@ export async function POST(req: NextRequest) {
       const email = validEmail(data.email || data.customer?.email);
       const customerName = typeof data.name === "string" ? data.name.trim().slice(0, 250) : null;
 
-      // Resolve only an existing account. Never create an account or grant access
-      // solely because an unverified buyer-supplied email arrived in a webhook.
+      // Resolve only an existing account via verified custom_data.userId.
+      // Never create an account or fall back to another account solely by email.
       let userId: string | null = null;
       if (customUserId) {
         const user = await tx.user.findUnique({ where: { id: customUserId }, select: { id: true, email: true } });
-        if (user && (!email || user.email.trim().toLowerCase() === email)) userId = user.id;
-      }
-      if (!userId && email) {
-        const user = await tx.user.findUnique({ where: { email }, select: { id: true } });
-        userId = user?.id ?? null;
+        if (user && (!email || user.email.trim().toLowerCase() === email)) {
+          userId = user.id;
+        }
       }
 
       if (eventType === "customer.created" || eventType === "customer.updated") {
@@ -147,19 +145,6 @@ export async function POST(req: NextRequest) {
             UPDATE paddle_subscriptions SET user_id = ${effectiveUserId}, updated_at = NOW()
             WHERE customer_id = ${customerId} AND user_id IS NULL
           `;
-          const starterIds = Array.from(STARTER_PRICE_IDS);
-          if (starterIds.length) {
-            const activeStarter = await tx.$queryRaw<Array<{ id: string }>>`
-              SELECT id FROM paddle_subscriptions
-              WHERE user_id = ${effectiveUserId}
-                AND price_id = ANY(${starterIds}::text[])
-                AND status IN ('ACTIVE','TRIALING','PAST_DUE')
-              LIMIT 1
-            `;
-            if (activeStarter.length) {
-              await tx.user.update({ where: { id: effectiveUserId }, data: { plan: "STARTER" } });
-            }
-          }
         }
         return "processed" as const;
       }

@@ -69,7 +69,8 @@ export async function reserveAnalysisSlot(
         });
         if (starterSubStatus === "ACTIVE") {
           planType = "STARTER";
-        } else if (starterSubStatus === "EXPIRED_OR_REVOKED" && planType === "STARTER") {
+        } else if (planType === "STARTER") {
+          // Con paddle_subscriptions como fuente de verdad, un users.plan='STARTER' sin suscripción válida no conserva acceso
           planType = "FREE";
         }
       }
@@ -258,8 +259,15 @@ export async function resolveEffectiveUserPlan(
   // Los cursos individuales de Hotmart (ej. sin-miedo-a-hablar) NO elevan el plan.
   if (starterSubStatus === "ACTIVE") {
     planType = "STARTER";
-  } else if (starterSubStatus === "EXPIRED_OR_REVOKED" && planType === "STARTER") {
-    planType = "FREE";
+  } else if (planType === "STARTER") {
+    const subTableCheck = await customPrisma.$queryRaw<Array<{ tbl: string | null }>>`
+      SELECT to_regclass('public.paddle_subscriptions')::text AS tbl
+    `.catch(() => [{ tbl: null }]);
+    if (subTableCheck?.[0]?.tbl) {
+      planType = "FREE";
+    } else if (starterSubStatus === "EXPIRED_OR_REVOKED") {
+      planType = "FREE";
+    }
   }
 
   return planType;
