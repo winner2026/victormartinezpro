@@ -105,7 +105,8 @@ export async function POST(req: NextRequest) {
     try {
       const decoded = await decodeAudio(audioBuffer);
       const durationSec = decoded.sampleRate > 0 ? decoded.audio.length / decoded.sampleRate : 0;
-      if (durationSec > 60) {
+      // Permitir hasta 2.5s de margen por latencia de MediaRecorder al autodetener en 60s
+      if (durationSec > 62.5) {
         if (reservationId) await releaseAnalysisSlot(reservationId, userId);
         return NextResponse.json(
           { error: 'La grabación supera el máximo permitido de 60 segundos.' },

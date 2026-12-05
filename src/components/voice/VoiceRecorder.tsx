@@ -37,11 +37,12 @@ export default function VoiceRecorder() {
 
       timerIntervalRef.current = setInterval(() => {
         setSeconds((prev) => {
-          if (prev >= 60) {
+          const next = prev + 1;
+          if (next >= 60) {
             stopRecording();
             return 60;
           }
-          return prev + 1;
+          return next;
         });
       }, 1000);
 

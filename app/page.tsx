@@ -295,11 +295,16 @@ export default function VozEfectivaPage() {
 
     timerRef.current = setInterval(() => {
       setRecordingSeconds((prev) => {
-        if (prev >= 60) {
+        const next = prev + 1;
+        if (next >= 60) {
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+          }
           setTimeout(() => stopRecordingAndAnalyze(), 0);
           return 60;
         }
-        return prev + 1;
+        return next;
       });
     }, 1000);
   };

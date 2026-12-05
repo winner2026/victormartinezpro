@@ -11,6 +11,7 @@ export interface LocalAudioSegmentationResult {
 }
 
 export const MAX_AUDIO_DURATION_SECONDS = 60;
+export const MAX_AUDIO_TOLERANCE_SECONDS = 2.5;
 export const MIN_USEFUL_SPEECH_SECONDS = 20;
 const FRAME_DURATION_SEC = 0.05; // 50ms
 const MIN_GAP_TO_SPLIT_SEC = 0.18;
@@ -23,18 +24,23 @@ const MIN_SEGMENT_DURATION_SEC = 0.12;
 export async function extractVoiceSegmentsLocal(
   audioBuffer: Buffer
 ): Promise<LocalAudioSegmentationResult> {
-  const { audio: float32Audio, sampleRate } = await decodeAudio(audioBuffer);
+  const { audio: rawFloat32Audio, sampleRate } = await decodeAudio(audioBuffer);
 
-  if (!sampleRate || sampleRate <= 0 || float32Audio.length === 0) {
+  if (!sampleRate || sampleRate <= 0 || rawFloat32Audio.length === 0) {
     throw new Error('No se detectó habla en la grabación. Asegúrate de hablar claramente y revisa tu micrófono.');
   }
 
-  const duration = float32Audio.length / sampleRate;
-  if (duration > MAX_AUDIO_DURATION_SECONDS) {
+  const rawDuration = rawFloat32Audio.length / sampleRate;
+  if (rawDuration > MAX_AUDIO_DURATION_SECONDS + MAX_AUDIO_TOLERANCE_SECONDS) {
     throw new Error(
-      `El audio es demasiado largo (${Math.round(duration)}s). Máximo permitido: ${MAX_AUDIO_DURATION_SECONDS}s.`
+      `El audio es demasiado largo (${Math.round(rawDuration)}s). Máximo permitido: ${MAX_AUDIO_DURATION_SECONDS}s.`
     );
   }
+
+  // Si el navegador entregó entre 60.0s y 62.5s por latencia de cierre de MediaRecorder, recortar a 60.0s exactos
+  const maxSamples = Math.floor(MAX_AUDIO_DURATION_SECONDS * sampleRate);
+  const float32Audio = rawFloat32Audio.length > maxSamples ? rawFloat32Audio.subarray(0, maxSamples) : rawFloat32Audio;
+  const duration = float32Audio.length / sampleRate;
 
   let peak = 0;
   for (let i = 0; i < float32Audio.length; i++) {
