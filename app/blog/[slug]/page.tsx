@@ -112,6 +112,22 @@ const mdxComponents = {
   code: (props: React.HTMLAttributes<HTMLElement>) => (
     <code className="px-1.5 py-0.5 rounded bg-white/10 text-amber-300 text-sm" {...props} />
   ),
+  img: ({ src = '', alt = '', ...props }: React.ImgHTMLAttributes<HTMLImageElement>) => (
+    <figure className="my-8">
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className="w-full h-auto rounded-2xl border border-white/10 bg-[#0A0C10]"
+        {...props}
+      />
+      {alt ? (
+        <figcaption className="mt-2 text-center text-xs text-slate-400">
+          {alt}
+        </figcaption>
+      ) : null}
+    </figure>
+  ),
   hr: () => <hr className="border-white/10 my-10" />,
 };
 

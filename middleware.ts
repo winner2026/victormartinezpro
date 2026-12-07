@@ -77,7 +77,7 @@ const BRAND_EXACT_APIS = new Set([
   '/api/waitlist',
 ]);
 
-const BRAND_PREFIX_APIS = ['/api/admin', '/api/webhooks', '/api/stats', '/api/waitlist'];
+const BRAND_PREFIX_APIS = ['/api/admin', '/api/webhooks', '/api/stats', '/api/waitlist', '/api/blog'];
 
 function matchesDelimitedPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
@@ -90,7 +90,9 @@ function isAllowedForAppHost(pathname: string): boolean {
     pathname === '/admin/blog' ||
     pathname.startsWith('/admin/blog/') ||
     pathname === '/api/admin/blog' ||
-    pathname.startsWith('/api/admin/blog/')
+    pathname.startsWith('/api/admin/blog/') ||
+    pathname === '/api/blog' ||
+    pathname.startsWith('/api/blog/')
   ) {
     return false;
   }
@@ -136,7 +138,13 @@ function isWaitlistPath(pathname: string): boolean {
 }
 
 function isBlogPath(pathname: string): boolean {
-  return pathname === '/blog' || pathname.startsWith('/blog/') || pathname === '/contacto';
+  return (
+    pathname === '/blog' ||
+    pathname.startsWith('/blog/') ||
+    pathname === '/contacto' ||
+    pathname === '/api/blog' ||
+    pathname.startsWith('/api/blog/')
+  );
 }
 
 function isAppDomain(hostHeader: string | null): boolean {

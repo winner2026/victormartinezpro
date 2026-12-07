@@ -55,9 +55,11 @@ export default function AdminBlogPage() {
   const [content, setContent] = useState("");
 
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("admin_secret_key");
@@ -151,6 +153,89 @@ export default function AdminBlogPage() {
       const cursor = start + snippet.length;
       el.setSelectionRange(cursor, cursor);
     });
+  }
+
+  async function compressImageIfNeeded(file: File): Promise<File> {
+    if (file.type === "image/gif" || file.size <= 350 * 1024) {
+      return file;
+    }
+
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const maxWidth = 1400;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const baseName = file.name.replace(/\.[^.]+$/, "") || "imagen";
+            resolve(new File([blob], `${baseName}.webp`, { type: "image/webp" }));
+          },
+          "image/webp",
+          0.84
+        );
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      };
+
+      img.src = objectUrl;
+    });
+  }
+
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const rawFile = e.target.files?.[0];
+    e.target.value = "";
+    if (!rawFile) return;
+
+    setFeedback(null);
+    setUploadingImage(true);
+    try {
+      const processedFile = await compressImageIfNeeded(rawFile);
+      const formData = new FormData();
+      formData.append("file", processedFile);
+
+      const res = await fetch("/api/admin/blog/images", {
+        method: "POST",
+        headers: { "x-admin-key": adminKey },
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: "error", text: data.error || "No se pudo subir la imagen." });
+        return;
+      }
+
+      const altText = rawFile.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+      insertSnippet(`\n![${altText}](${data.url})\n`);
+      setFeedback({ type: "ok", text: "Imagen subida e insertada en el artículo." });
+    } catch {
+      setFeedback({ type: "error", text: "Error de red al subir la imagen." });
+    } finally {
+      setUploadingImage(false);
+    }
   }
 
   async function handleSave(publishState: boolean) {
@@ -514,6 +599,21 @@ export default function AdminBlogPage() {
               >
                 Enlace
               </button>
+              <button
+                type="button"
+                disabled={uploadingImage}
+                onClick={() => fileInputRef.current?.click()}
+                className="px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 disabled:opacity-50 text-xs font-bold text-amber-300"
+              >
+                {uploadingImage ? "Subiendo imagen..." : "+ Subir imagen"}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                onChange={(e) => void handleImageUpload(e)}
+                className="hidden"
+              />
             </div>
 
             <textarea
