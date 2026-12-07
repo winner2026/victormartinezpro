@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import BrandHeader from "@/components/BrandHeader";
 
 export const metadata: Metadata = {
   title: "Libros y Manuales Prácticos | Víctor Martínez",
@@ -48,35 +49,7 @@ const BOOKS = [
 export default function LibrosPage() {
   return (
     <main className="min-h-screen bg-[#050505] text-white font-sans selection:bg-amber-400 selection:text-black">
-      {/* Header unificado */}
-      <header className="w-full border-b border-white/10 bg-[#050505]/95 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/" className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-            VÍCTOR <span className="text-amber-400">MARTÍNEZ</span>
-          </Link>
-
-          <nav className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs font-bold uppercase tracking-wider text-slate-300">
-            <Link href="/" className="hover:text-white transition-colors">
-              Inicio
-            </Link>
-            <Link href="/sin_miedo_a_hablar" className="hover:text-white transition-colors">
-              Hablar con autoridad
-            </Link>
-            <Link href="/libros" className="text-amber-400">
-              Libros
-            </Link>
-            <Link href="/#sobre-mi" className="hover:text-white transition-colors">
-              Sobre mí
-            </Link>
-            <Link
-              href="/#oferta"
-              className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black transition-colors"
-            >
-              ACCEDER A LA FORMACIÓN
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <BrandHeader activePath="/libros" />
 
       {/* Cabecera de Biblioteca */}
       <section className="max-w-6xl mx-auto px-6 pt-14 pb-10 space-y-4">
@@ -188,8 +161,14 @@ export default function LibrosPage() {
         </article>
       </section>
 
-      <footer className="border-t border-white/10 py-8 px-6 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} Víctor Martínez · Todos los derechos reservados.
+      <footer className="border-t border-white/10 py-8 px-6 text-center text-xs text-slate-500 space-y-2">
+        <div className="flex flex-wrap justify-center gap-4">
+          <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+          <Link href="/contacto" className="hover:text-white transition-colors">Contacto</Link>
+          <Link href="/terminos" className="hover:text-white transition-colors">Términos</Link>
+          <Link href="/privacidad" className="hover:text-white transition-colors">Privacidad</Link>
+        </div>
+        <p>© {new Date().getFullYear()} Víctor Martínez · Todos los derechos reservados.</p>
       </footer>
     </main>
   );

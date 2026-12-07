@@ -23,6 +23,8 @@ import NavigationBar from "@/components/NavigationBar";
 import GA4PageViewTracker from "@/components/GA4PageViewTracker";
 import { GA_MEASUREMENT_ID, GOOGLE_ADS_ID } from "@/lib/analytics/gtag";
 
+const ADSENSE_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+
 export default function RootLayout({
   children,
 }: {
@@ -55,6 +57,14 @@ gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });
 ${GOOGLE_ADS_ID ? `gtag('config', '${GOOGLE_ADS_ID}');` : ""}`}
             </Script>
           </>
+        ) : null}
+        {/* Google AdSense (solo si NEXT_PUBLIC_ADSENSE_CLIENT_ID está configurado) */}
+        {ADSENSE_CLIENT_ID ? (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
+            crossOrigin="anonymous"
+          />
         ) : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

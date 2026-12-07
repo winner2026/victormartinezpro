@@ -8,6 +8,11 @@ const APP_EXACT_PAGES = new Set([
   '/onboarding',
   '/my-sessions',
   '/history',
+  '/pricing',
+  '/welcome',
+  '/vocalgym',
+  '/gym',
+  '/cuenta',
   '/terminos',
   '/privacidad',
   '/reembolsos',
@@ -15,7 +20,7 @@ const APP_EXACT_PAGES = new Set([
   '/admin-login',
 ]);
 
-const APP_PREFIX_PAGES = ['/starter', '/auth', '/admin'];
+const APP_PREFIX_PAGES = ['/starter', '/gym', '/practice', '/auth', '/admin'];
 
 const APP_EXACT_APIS = new Set([
   '/api/analysis',
@@ -25,6 +30,13 @@ const APP_EXACT_APIS = new Set([
   '/api/users/me',
   '/api/events',
   '/api/newsletter',
+  '/api/paddle/portal-session',
+  '/api/paddle/checkout-intent',
+  '/api/paddle/subscription-status',
+  '/api/training/gym',
+  '/api/training/complete',
+  '/api/training/plan',
+  '/api/training/progress',
 ]);
 
 const APP_PREFIX_APIS = [
@@ -48,13 +60,15 @@ const BRAND_EXACT_PAGES = new Set([
   '/gracias',
   '/regalos',
   '/waitlist',
+  '/voz-efectiva',
   '/terminos',
   '/privacidad',
   '/reembolsos',
+  '/contacto',
   '/admin-login',
 ]);
 
-const BRAND_PREFIX_PAGES = ['/courses', '/go', '/admin'];
+const BRAND_PREFIX_PAGES = ['/courses', '/go', '/admin', '/waitlist', '/blog'];
 
 const BRAND_EXACT_APIS = new Set([
   '/api/events',
@@ -63,7 +77,7 @@ const BRAND_EXACT_APIS = new Set([
   '/api/waitlist',
 ]);
 
-const BRAND_PREFIX_APIS = ['/api/admin', '/api/webhooks', '/api/stats'];
+const BRAND_PREFIX_APIS = ['/api/admin', '/api/webhooks', '/api/stats', '/api/waitlist'];
 
 function matchesDelimitedPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
@@ -72,6 +86,14 @@ function matchesDelimitedPrefix(pathname: string, prefixes: string[]): boolean {
 }
 
 function isAllowedForAppHost(pathname: string): boolean {
+  if (
+    pathname === '/admin/blog' ||
+    pathname.startsWith('/admin/blog/') ||
+    pathname === '/api/admin/blog' ||
+    pathname.startsWith('/api/admin/blog/')
+  ) {
+    return false;
+  }
   if (pathname.startsWith('/api/')) {
     return (
       APP_EXACT_APIS.has(pathname) ||
@@ -103,6 +125,26 @@ function isBrandDomain(hostHeader: string | null): boolean {
   return hostname === 'victormartinezpro.com' || hostname === 'www.victormartinezpro.com';
 }
 
+function isWaitlistPath(pathname: string): boolean {
+  return (
+    pathname === '/voz-efectiva' ||
+    pathname === '/waitlist' ||
+    pathname.startsWith('/waitlist/') ||
+    pathname === '/api/waitlist' ||
+    pathname.startsWith('/api/waitlist/')
+  );
+}
+
+function isBlogPath(pathname: string): boolean {
+  return pathname === '/blog' || pathname.startsWith('/blog/') || pathname === '/contacto';
+}
+
+function isAppDomain(hostHeader: string | null): boolean {
+  if (!hostHeader) return false;
+  const hostname = hostHeader.split(':')[0].toLowerCase();
+  return hostname === 'app.victormartinezpro.com';
+}
+
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const hostHeader = req.headers.get('x-forwarded-host') || req.headers.get('host');
@@ -122,6 +164,12 @@ export default function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // En previews (*.vercel.app) y localhost, permitir validar la landing /voz-efectiva, /waitlist* y /blog*
+  // sin exponerlas nunca en app.victormartinezpro.com.
+  if (!isAppDomain(hostHeader) && (isWaitlistPath(pathname) || isBlogPath(pathname))) {
+    return NextResponse.next();
+  }
+
   // Dominio de aplicación (app.victormartinezpro.com, previews y localhost)
   if (!isAllowedForAppHost(pathname)) {
     if (pathname.startsWith('/api/')) {
@@ -131,6 +179,17 @@ export default function middleware(req: NextRequest) {
   }
 
   const { response } = processVisitorIdentityMiddleware(req);
+
+  if (pathname === '/practice' || pathname.startsWith('/practice/')) {
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set('x-practice-path', pathname);
+    const nextRes = NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+    response.cookies.getAll().forEach((cookie) => nextRes.cookies.set(cookie));
+    return nextRes;
+  }
+
   return response;
 }
 

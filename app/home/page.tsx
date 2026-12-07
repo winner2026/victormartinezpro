@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import CtaButton from "@/components/CtaButton";
+import BrandHeader from "@/components/BrandHeader";
 import ProductViewTracker from "@/components/ProductViewTracker";
 import { trackFunnelEvent } from "@/lib/events/logEvent";
 
@@ -258,34 +259,7 @@ export default function Home() {
       />
 
       {/* Header */}
-      <header className="w-full border-b border-white/10 bg-[#050505]/95 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/" className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-            VÍCTOR <span className="text-amber-400">MARTÍNEZ</span>
-          </Link>
-
-          <nav className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs font-bold uppercase tracking-wider text-slate-300">
-            <Link href="/" className="text-white hover:text-amber-400 transition-colors">
-              Inicio
-            </Link>
-            <a href="#sistema" className="hover:text-white transition-colors">
-              Hablar con autoridad
-            </a>
-            <Link href="/libros" className="hover:text-amber-400 transition-colors">
-              Libros
-            </Link>
-            <a href="#sobre-mi" className="hover:text-white transition-colors">
-              Sobre mí
-            </a>
-            <a
-              href="#oferta"
-              className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider transition-colors shrink-0"
-            >
-              ACCEDER A LA FORMACIÓN
-            </a>
-          </nav>
-        </div>
-      </header>
+      <BrandHeader activePath="/" isHome />
 
       {/* 1. HERO: CONVIÉRTETE EN UNA VOZ IMPOSIBLE DE IGNORAR */}
       <section className="max-w-6xl mx-auto px-6 pt-10 pb-16 md:pt-16 md:pb-24">
@@ -835,6 +809,9 @@ export default function Home() {
 
       <footer className="border-t border-white/10 py-8 px-6 text-center text-xs text-slate-500 space-y-2">
         <div className="flex flex-wrap justify-center gap-4">
+          <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+          <Link href="/libros" className="hover:text-white transition-colors">Libros</Link>
+          <Link href="/contacto" className="hover:text-white transition-colors">Contacto</Link>
           <Link href="/terminos" className="hover:text-white transition-colors">Términos de Servicio</Link>
           <Link href="/privacidad" className="hover:text-white transition-colors">Aviso de Privacidad</Link>
           <Link href="/reembolsos" className="hover:text-white transition-colors">Política de Reembolsos</Link>
