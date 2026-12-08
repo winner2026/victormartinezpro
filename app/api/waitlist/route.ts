@@ -1,136 +1,81 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/infrastructure/db/client';
-import { sendLeadToGoogleSheets } from '@/services/googleSheetsLeadService';
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-export const runtime = 'nodejs';
+import { NextRequest, NextResponse } from "next/server";
+import {
+  checkWaitlistRateLimit,
+  createWaitlistSignup,
+  hashPrivacyIdentifier,
+} from "@/lib/waitlist/waitlistService";
 
-/**
- * POST /api/waitlist
- * 
- * Registra un nuevo usuario en la lista de espera.
- * Guarda email, nombre, referido y posición.
- */
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const { email, name, referredBy } = body;
-
-    if (!email || !name) {
-      return NextResponse.json(
-        { error: 'Email y nombre son requeridos' },
-        { status: 400 }
-      );
-    }
-
-    // Validar email básico
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'Email inválido' },
-        { status: 400 }
-      );
-    }
-
-    // Verificar si ya existe
-    const existing = await prisma.$queryRaw<{ email: string }[]>`
-      SELECT email FROM waitlist WHERE email = ${email.toLowerCase()}
-    `;
-
-    if (existing.length > 0) {
-      return NextResponse.json(
-        { error: 'Este email ya está registrado' },
-        { status: 409 }
-      );
-    }
-
-    // Obtener la posición actual (siguiente en la lista)
-    const countResult = await prisma.$queryRaw<{ count: bigint }[]>`
-      SELECT COUNT(*) as count FROM waitlist
-    `;
-    const position = Number(countResult[0]?.count || 0) + 1;
-
-    // Insertar nuevo registro
-    await prisma.$executeRawUnsafe(`
-      INSERT INTO waitlist (email, name, referred_by, position, created_at)
-      VALUES ($1, $2, $3, $4, NOW())
-    `, email.toLowerCase(), name, referredBy || null, position);
-
-    // Si fue referido, actualizar posición del que refirió
-    if (referredBy) {
-      await prisma.$executeRawUnsafe(`
-        UPDATE waitlist 
-        SET referral_count = COALESCE(referral_count, 0) + 1,
-            position = GREATEST(1, position - 5)
-        WHERE email = $1
-      `, referredBy.toLowerCase());
-    }
-
-    console.log('[WAITLIST] New signup:', { email, name, position, referredBy });
-
-    // Sincronizar lead con Google Sheets
-    sendLeadToGoogleSheets({
-      name,
-      email,
-      source: referredBy ? `waitlist (ref: ${referredBy})` : 'waitlist',
-    }).catch(err => {
-      console.error('[WAITLIST] Error syncing lead to Google Sheets:', err);
-    });
-
-    return NextResponse.json({
-      success: true,
-      position,
-      message: '¡Te has registrado exitosamente!',
-    });
-
-  } catch (error) {
-    console.error('[WAITLIST] Error:', error);
-    return NextResponse.json(
-      { error: 'Error al registrar. Intenta de nuevo.' },
-      { status: 500 }
-    );
-  }
+function getClientRateKey(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
+  const ua = req.headers.get("user-agent") || "";
+  return hashPrivacyIdentifier(`${forwarded}:${ua}`);
 }
 
-/**
- * GET /api/waitlist
- * 
- * Obtiene la posición actual de un email en la lista.
- */
-export async function GET(req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const email = searchParams.get('email');
-
-    if (!email) {
+    const rateKey = getClientRateKey(req);
+    if (!checkWaitlistRateLimit(rateKey)) {
       return NextResponse.json(
-        { error: 'Email requerido' },
+        { error: "Demasiados intentos en poco tiempo. Espera unos minutos." },
+        { status: 429 }
+      );
+    }
+
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { error: "Solicitud inválida." },
         { status: 400 }
       );
     }
 
-    const result = await prisma.$queryRaw<{ position: number; referral_count: number }[]>`
-      SELECT position, COALESCE(referral_count, 0) as referral_count 
-      FROM waitlist 
-      WHERE email = ${email.toLowerCase()}
-    `;
-
-    if (result.length === 0) {
-      return NextResponse.json(
-        { error: 'Email no encontrado' },
-        { status: 404 }
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      position: result[0].position,
-      referralCount: result[0].referral_count,
+    const result = await createWaitlistSignup({
+      name: body.name,
+      email: body.email,
+      willingToPay: body.willingToPay,
+      problemSummary: body.problemSummary,
+      source: body.source,
+      utmSource: body.utmSource,
+      utmMedium: body.utmMedium,
+      utmCampaign: body.utmCampaign,
+      marketingConsent: body.marketingConsent,
     });
 
-  } catch (error) {
-    console.error('[WAITLIST] Error:', error);
+    if (!result.ok && "code" in result) {
+      return NextResponse.json(
+        { error: result.message, code: result.code },
+        { status: result.code === "DUPLICATE_EMAIL" ? 409 : 400 }
+      );
+    }
+    if (!result.ok) {
+      return NextResponse.json({ error: "Error en la solicitud." }, { status: 400 });
+    }
+
     return NextResponse.json(
-      { error: 'Error al obtener posición' },
+      {
+        success: true,
+        signup: {
+          id: result.signup.id,
+          name: result.signup.name,
+          willingToPay: result.signup.willingToPay,
+          source: result.signup.source,
+          status: result.signup.status,
+          marketingConsent: result.signup.marketingConsent,
+          unsubscribePath: `/waitlist/unsubscribe?token=${encodeURIComponent(
+            result.signup.unsubscribeToken
+          )}`,
+          createdAt: result.signup.createdAt.toISOString(),
+        },
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("[WAITLIST_POST] Error:", error);
+    return NextResponse.json(
+      { error: "Error interno al registrar en la lista de espera." },
       { status: 500 }
     );
   }
