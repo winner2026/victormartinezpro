@@ -5,27 +5,21 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 interface BrandHeaderProps {
-  activePath?: "/" | "/libros" | "/blog" | "/contacto" | "/sin_miedo_a_hablar";
+  activePath?: "/" | "/libros" | "/blog" | "/contacto";
   isHome?: boolean;
 }
 
-export default function BrandHeader({ activePath, isHome = false }: BrandHeaderProps) {
+export default function BrandHeader({ activePath }: BrandHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
     { href: "/", label: "Inicio", active: activePath === "/" },
-    {
-      href: isHome ? "#sistema" : "/sin_miedo_a_hablar",
-      label: "Hablar con autoridad",
-      active: activePath === "/sin_miedo_a_hablar",
-    },
     { href: "/libros", label: "Libros", active: activePath === "/libros" },
     { href: "/blog", label: "Blog", active: activePath === "/blog" },
-    { href: isHome ? "#sobre-mi" : "/#sobre-mi", label: "Sobre mí", active: false },
     { href: "/contacto", label: "Contacto", active: activePath === "/contacto" },
   ];
 
-  const ctaHref = isHome ? "#oferta" : "/#oferta";
+  const ctaHref = "/libros";
 
   return (
     <header className="w-full border-b border-white/10 bg-[#050505]/95 backdrop-blur-md sticky top-0 z-50">
@@ -56,7 +50,7 @@ export default function BrandHeader({ activePath, isHome = false }: BrandHeaderP
             href={ctaHref}
             className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider transition-colors shrink-0"
           >
-            ACCEDER A LA FORMACIÓN
+            VER LIBROS
           </Link>
         </nav>
 
@@ -94,7 +88,7 @@ export default function BrandHeader({ activePath, isHome = false }: BrandHeaderP
             onClick={() => setMobileOpen(false)}
             className="mt-2 py-3.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider text-center transition-colors"
           >
-            ACCEDER A LA FORMACIÓN
+            VER LIBROS
           </Link>
         </nav>
       ) : null}

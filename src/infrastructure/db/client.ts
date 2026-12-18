@@ -4,7 +4,7 @@ const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
 
 export const prisma = globalForPrisma.prisma || new PrismaClient()
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+globalForPrisma.prisma = prisma
 
 // Adapter to mimic 'pg' client for legacy code compatibility
 export interface LegacyDBClient {

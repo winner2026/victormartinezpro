@@ -94,9 +94,8 @@ export default function PrivacidadPage() {
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-white">4. Finalidad del tratamiento</h2>
           <p className="text-slate-300">
-            Utilizamos tus datos exclusivamente para: (a) prestar el servicio de diagnóstico y entrenamiento vocal,
-            (b) conservar tu historial de sesiones cuando tengas una cuenta activa, (c) gestionar suscripciones, compras
-            y soporte, y (d) mejorar la estabilidad, analítica y monetización editorial del servicio. No vendemos tus datos personales a terceros.
+            Utilizamos tus datos exclusivamente para: (a) gestionar compras, entrega de libros digitales y soporte,
+            y (b) mejorar la estabilidad, analítica y experiencia editorial del sitio. No vendemos tus datos personales a terceros.
           </p>
         </section>
 

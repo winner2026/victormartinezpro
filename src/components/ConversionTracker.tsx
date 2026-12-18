@@ -39,7 +39,7 @@ export default function ConversionTracker() {
 
     const priceParam = parseFloat(searchParams.get("price") || searchParams.get("value") || "0");
 
-    let itemId = "sin-miedo-a-hablar";
+    let itemId = "protocolo-respuestas-inteligentes";
     let itemName = "Sin Miedo a Hablar";
     let price = 29.0;
     let category = "Curso Online";

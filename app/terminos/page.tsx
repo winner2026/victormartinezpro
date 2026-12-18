@@ -36,75 +36,32 @@ export default function TerminosPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">2. Descripción del servicio y planes</h2>
+          <h2 className="text-xl font-bold text-white">2. Descripción de los productos</h2>
           <p className="text-slate-300">
-            La plataforma ofrece herramientas de diagnóstico y entrenamiento vocal, así como formación digital en
-            comunicación y oratoria estratégica.
+            La plataforma ofrece libros digitales y manuales prácticos sobre comunicación estratégica, negociación,
+            persuasión y respuestas inteligentes.
           </p>
           <ul className="list-disc pl-6 space-y-1.5 text-slate-300">
-            <li><strong>Plan FREE (USD 0):</strong> incluye hasta 3 análisis vocales gratuitos de evaluación inicial.</li>
-            <li><strong>Plan STARTER (USD 12/mes):</strong> suscripción mensual recurrente con hasta 30 análisis vocales mensuales, historial permanente, comparación de evolución y acceso multidispositivo.</li>
-            <li><strong>Productos digitales y cursos:</strong> acceso a contenidos formativos según las condiciones indicadas en cada página de oferta.</li>
+            <li><strong>Libros y manuales digitales:</strong> acceso a los contenidos adquiridos según las condiciones indicadas en cada página de oferta.</li>
           </ul>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">3. Cuentas y uso aceptable</h2>
+          <h2 className="text-xl font-bold text-white">3. Uso aceptable</h2>
           <p className="text-slate-300">
-            Eres responsable de mantener la confidencialidad de tu cuenta y de la veracidad de los datos proporcionados.
-            No está permitido el uso automatizado, reventa de accesos, elusión de límites de consumo ni la carga de
-            contenido ilícito.
+            Los libros y materiales digitales son de uso personal. No está permitida la redistribución, reventa ni
+            reproducción no autorizada de los contenidos.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">4. Facturación, renovación, cancelación y pagos fallidos</h2>
+          <h2 className="text-xl font-bold text-white">4. Pagos y reembolsos</h2>
           <p className="text-slate-300">
-            Las suscripciones mensuales (USD 12/mes) se renuevan automáticamente al finalizar cada período mensual de
-            facturación, salvo que canceles antes de la fecha de renovación desde el enlace de gestión de tu recibo de
-            pago o escribiendo a contacto@victormartinezpro.com. Al cancelar, conservas el acceso STARTER hasta el
-            término del período ya abonado. Si un cobro de renovación falla y no se regulariza tras los reintentos
-            automáticos del procesador de pagos, el acceso STARTER se suspenderá hasta actualizar el método de pago.
-            Puedes consultar las condiciones de devolución en nuestra{" "}
+            Los pagos de los libros digitales se realizan mediante pago único a través de las plataformas de cobro
+            indicadas en cada página. Puedes consultar las condiciones de devolución en nuestra{" "}
             <Link href="/reembolsos" className="text-amber-400 underline hover:text-amber-300">
               Política de Reembolsos
             </Link>.
-          </p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">5. Procesamiento de pagos y Merchant of Record</h2>
-          <p className="text-slate-300">
-            Las compras y suscripciones de VOZ EFECTIVA procesadas a través de Paddle son gestionadas por{" "}
-            <strong className="text-white">Paddle.com</strong> en calidad de Merchant of Record (comerciante registrado) y
-            revendedor autorizado de los productos digitales ofrecidos.
-          </p>
-          <p className="text-slate-300">
-            Paddle gestiona el procesamiento de pagos, la facturación, los impuestos aplicables a las transacciones, las
-            consultas relacionadas con los cobros y las solicitudes de devolución, de acuerdo con sus condiciones y
-            políticas aplicables.
-          </p>
-          <p className="text-slate-300">
-            Para consultas relacionadas con pagos, comprobantes, cancelaciones o solicitudes de reembolso de compras
-            procesadas por Paddle, los usuarios pueden acceder a su portal de atención al comprador en{" "}
-            <a
-              href="https://paddle.net"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-amber-400 underline hover:text-amber-300"
-            >
-              https://paddle.net
-            </a>
-            .
-          </p>
-          <p className="text-slate-300">
-            Víctor Martínez Pro es responsable del funcionamiento, disponibilidad, contenido, soporte técnico y
-            prestación del servicio VOZ EFECTIVA.
-          </p>
-          <p className="text-slate-300">
-            La cancelación de una suscripción impide futuras renovaciones y, salvo que corresponda una terminación
-            anticipada conforme a las condiciones aplicables, el acceso STARTER se mantiene hasta finalizar el período
-            abonado.
           </p>
         </section>
 

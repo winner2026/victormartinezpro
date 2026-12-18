@@ -89,7 +89,7 @@ export function trackViewItem({
   itemId,
   itemName,
   price,
-  category = "Entrenamiento Vocal",
+  category = "Libros Digitales",
   currency = "USD",
 }: {
   itemId: string;
@@ -120,7 +120,7 @@ export function trackBeginCheckout({
   itemId,
   itemName,
   price,
-  category = "Entrenamiento Vocal",
+  category = "Libros Digitales",
   currency = "USD",
   location = "hero",
 }: {

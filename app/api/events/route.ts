@@ -1,7 +1,6 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
-import { resolveCanonicalUser } from "@/lib/auth/resolveCanonicalUser";
 import { VISITOR_COOKIE_NAME, verifyAndExtractVisitorId } from "@/lib/auth/visitorIdentity";
 import { recordFunnelEvent } from "@/lib/events/funnelTracker";
 
@@ -46,13 +45,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const identity = await resolveCanonicalUser(req);
     const anonymousId = verifyAndExtractVisitorId(
       req.cookies.get(VISITOR_COOKIE_NAME)?.value
     );
 
     const result = await recordFunnelEvent({
-      userId: identity.userId,
+      userId: null,
       anonymousId,
       sessionId,
       eventName,
@@ -64,7 +62,7 @@ export async function POST(req: NextRequest) {
         success: true,
         recorded: result.recorded,
         id: result.id || null,
-        userId: identity.userId,
+        userId: null,
       },
       { status: 201 }
     );

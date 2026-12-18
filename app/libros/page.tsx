@@ -149,14 +149,14 @@ export default function LibrosPage() {
               Nuevos manuales en preparación
             </h2>
             <p className="text-sm text-slate-300">
-              Próximamente se sumarán nuevos títulos sobre voz, autoridad, comunicación asertiva, influencia y persuasión dentro de esta misma biblioteca.
+              Próximamente se sumarán nuevos títulos sobre comunicación asertiva, influencia y persuasión dentro de esta misma biblioteca.
             </p>
           </div>
           <Link
-            href="/sin_miedo_a_hablar"
+            href="/protocolo-de-respuestas-inteligentes"
             className="w-full md:w-auto text-center px-6 py-4 rounded-xl border border-amber-400/50 text-amber-400 hover:bg-amber-400 hover:text-black font-black text-sm sm:text-base uppercase tracking-wider transition-colors shrink-0"
           >
-            Ver Formación Completa (USD 29)
+            Ver Libro Destacado
           </Link>
         </article>
       </section>

@@ -23,7 +23,7 @@ export default function CtaButton({
   className,
   children,
   location,
-  productId = "sin-miedo-a-hablar",
+  productId = "protocolo-respuestas-inteligentes",
   productName = "Sin Miedo a Hablar",
   price = 29.0,
   category = "Curso Online",

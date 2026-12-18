@@ -64,11 +64,6 @@ export default function ContactoPage() {
                 </Link>
               </li>
               <li>
-                <Link href="/sin_miedo_a_hablar" className="text-amber-400 hover:text-amber-300 underline underline-offset-4">
-                  Programa Hablar con Autoridad
-                </Link>
-              </li>
-              <li>
                 <Link href="/reembolsos" className="text-slate-300 hover:text-white underline underline-offset-4">
                   Política de Reembolsos
                 </Link>

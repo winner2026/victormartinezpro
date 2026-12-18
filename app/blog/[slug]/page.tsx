@@ -191,17 +191,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             Siguiente paso práctico
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-white">
-            ¿Quieres entrenar tu autoridad vocal y tus respuestas bajo presión?
+            ¿Quieres dominar tus respuestas y negociar con mayor autoridad?
           </h2>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Explora la formación completa y los manuales prácticos diseñados para reuniones, negociaciones y presentaciones de alto impacto.
+            Explora los manuales prácticos diseñados para reuniones, negociaciones y conversaciones profesionales de alto impacto.
           </p>
           <div className="flex flex-wrap gap-4 pt-2">
             <Link
-              href="/sin_miedo_a_hablar"
+              href="/protocolo-de-respuestas-inteligentes"
               className="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-black uppercase tracking-wider transition-colors"
             >
-              Ver programa Hablar con Autoridad
+              Ver Protocolo de Respuestas
             </Link>
             <Link
               href="/libros"

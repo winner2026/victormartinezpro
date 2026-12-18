@@ -7,199 +7,43 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Resource {
-  id          String   @id @default(uuid())
-  title       String
-  description String?
-  type        String   // "VIDEO" | "BOOK" | "EXERCISE"
-  url         String
-  imageUrl    String
-  duration    String?
-  author      String?
-  createdAt   DateTime @default(now())
-}
-
-// Usuario registrado (Lead)
+// Usuario / Comprador
 model User {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  name          String?
-  image         String?
-  passwordHash  String?  @map("password_hash")
-  role          String?   // "student", "professional", "executive"
-  goal          String?   // "fear", "diction", "leadership"
-  credits       Int      @default(3)
-  plan          String   @default("FREE") // "FREE" | "STARTER" | "PREMIUM"
-  magicToken    String?  @unique // Token para acceso sin password
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  
-  // Lemon Squeezy Integration
-  lemonSqueezyCustomerId     String?   @unique @map("lemon_squeezy_customer_id")
-  lemonSqueezySubscriptionId String?   @unique @map("lemon_squeezy_subscription_id")
-  subscriptionStatus         String?   @map("subscription_status") // "active", "on_trial", "paused", "past_due", "unpaid", "cancelled", "expired"
-  subscriptionRenewsAt       DateTime? @map("subscription_renews_at")
-
-  usage         Usage?
-  onboardingProfile OnboardingProfile?
-  purchases     Purchase[]
-  entitlements  ProductEntitlement[]
-  paddleCustomers PaddleCustomer[]
-  paddleSubscriptions PaddleSubscription[]
-  paddleCheckoutIntents PaddleCheckoutIntent[]
-  legacyStarterGrants LegacyStarterGrant[]
-  starterGymProgression StarterGymProgression?
-  starterExerciseCompletions StarterExerciseCompletion[]
+  id           String               @id @default(uuid())
+  email        String               @unique
+  name         String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  purchases    Purchase[]
+  entitlements ProductEntitlement[]
 
   @@map("users")
 }
 
-// Control de uso (Free Tier limit by Fingerprint or User)
-model Usage {
-  id              String   @id @default(uuid())
-  userId          String?  @unique @map("user_id") // Relación con usuario registrado
-  fingerprint     String   @unique // Para usuarios anónimos
-  planType        String   @map("plan_type") @default("FREE")
-  totalAnalyses   Int      @map("total_analyses") @default(0)
-  
-  // Weekly Tracking (Legacy/Future proof)
-  weeklyAnalyses  Int      @map("weekly_analyses") @default(0)
-  weekStart       DateTime @default(now()) @map("week_start")
-
-  // Monthly Tracking (For Voice Pro & Elite)
-  monthlyAnalyses Int      @map("monthly_analyses") @default(0)
-  monthStart      DateTime @default(now()) @map("month_start")
-
-  lastAnalysisAt  DateTime @default(now()) @map("last_analysis_at")
-  
-  user            User?    @relation(fields: [userId], references: [id])
-
-  @@map("usage")
-}
-
-// Sesiones de análisis de voz del usuario
-model VoiceSession {
-  id                        String   @id @default(uuid())
-  userId                    String   @map("user_id") // Puede ser ID de User o Fingerprint
-  createdAt                 DateTime @default(now()) @map("created_at")
-  
-  // Transcripción
-  transcription             String
-  transcriptionWithSilences String   @map("transcription_with_silences")
-  
-  // Métricas técnicas
-  wordsPerMinute            Int      @map("words_per_minute")
-  avgPauseDuration          Decimal  @map("avg_pause_duration") @db.Decimal(5, 2)
-  pauseCount                Int      @map("pause_count")
-  fillerCount               Int      @map("filler_count")
-  pitchVariation            Decimal? @map("pitch_variation") @db.Decimal(5, 2)
-  energyStability           Decimal? @map("energy_stability") @db.Decimal(5, 2)
-  durationSeconds           Decimal  @map("duration_seconds") @db.Decimal(6, 2)
-  
-  // Score de autoridad
-  authorityLevel            String   @map("authority_level")
-  authorityScore            Int      @map("authority_score")
-  strengths                 Json     // Array de strings
-  weaknesses                Json     // Array de strings
-  priorityAdjustment        String   @map("priority_adjustment")
-  
-  // Feedback de GPT
-  feedbackDiagnostico       String   @map("feedback_diagnostico")
-  feedbackLoQueSuma         Json     @map("feedback_lo_que_suma")
-  feedbackLoQueResta        Json     @map("feedback_lo_que_resta")
-  feedbackDecision          String   @map("feedback_decision")
-  feedbackPayoff            String   @map("feedback_payoff")
-  
-  @@map("voice_sessions")
-  @@index([userId])
-  @@index([createdAt(sort: Desc)])
-}
-
-model VisitorCoachingState {
-  visitorId String   @id @map("visitor_id")
-  state     Json
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
-
-  @@map("visitor_coaching_states")
-}
-
-model CoachingRecord {
-  id        String   @id
-  visitorId String   @map("visitor_id")
-  createdAt DateTime @default(now()) @map("created_at")
-  payload   Json
-
-  @@index([visitorId, createdAt(sort: Desc)])
-  @@map("coaching_records")
-}
-
-// --- SECURITY HARDENING MODELS ---
-
-// 1. Wallet Drainer Protection
-// Tracks unique devices across multiple accounts
-model DeviceIntegrity {
-  id              String   @id @default(uuid())
-  fingerprintHash String   @unique // High-entropy hash (Canvas + WebGL + IP + UA)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  
-  // Track usage independent of User ID
-  freeAnalysesUsed Int     @default(0)
-  isBlocked        Boolean @default(false)
-  
-  // Audit trail
-  lastIp          String?
-  linkedEmails    String[] // Emails associated with this device
-  
-  @@map("device_integrity")
-}
-
-// 2. Anti-Replay Protection for Webhooks
+// Anti-Replay Protection for Webhooks
 model WebhookEvent {
-  id        String   @id @default(uuid())
-  eventId   String   @unique // The unique ID from Lemon Squeezy header/body
-  provider  String   // "lemon_squeezy"
+  id          String   @id @default(uuid())
+  eventId     String   @unique
+  provider    String
   processedAt DateTime @default(now())
-  status    String   // "success", "failed", "ignored"
-  
+  status      String
+
   @@map("webhook_events")
 }
 
-// 3. Honeypot & IP Ban List
+// Honeypot & IP Ban List
 model SuspiciousActivity {
   id        String   @id @default(uuid())
   ip        String
-  endpoint  String   // e.g. "/admin-login", "/wp-admin"
-  reason    String   // "HONEYPOT_TRIGGER", "EXCESSIVE_LOGIN_FAIL"
-  severity  String   // "LOW", "HIGH", "CRITICAL"
+  endpoint  String
+  reason    String
+  severity  String
   createdAt DateTime @default(now())
-  
+
   @@map("suspicious_activity")
 }
 
-
-
-model OnboardingProfile {
-  id              String   @id @default(uuid())
-  userId          String   @unique @map("user_id")
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  objective       String?  // Ej: expresar_claridad, seguridad, persuadir, liderazgo
-  difficulty      String?  // Ej: rapido, nervios, ordenar, monotona
-  profession      String?  // Ej: ventas, direccion, educacion, otro
-  situation       String?  // Ej: presentar_producto, reuniones, discursos, entrevistas
-  interest        String?  // Ej: pausas, confianza, persuadir, improvisar
-  ageRange        String?  // Ej: menos_18, 18_24, 25_39, 40_mas
-  gender          String?  // Ej: mujer, hombre, no_binario, prefiero_no
-  
-  isCompleted     Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  @@map("onboarding_profiles")
-}
-
-// Eventos verificables del embudo comercial y entrenamiento (Fase 2)
+// Eventos verificables del embudo comercial
 model FunnelEvent {
   id          String   @id @default(uuid())
   userId      String?  @map("user_id")
@@ -215,25 +59,24 @@ model FunnelEvent {
   @@map("funnel_events")
 }
 
-// Fuente comercial de verdad (transacciones reales de Hotmart u otros proveedores)
+// Fuente comercial de verdad (transacciones reales de Hotmart)
 model Purchase {
-  id             String    @id @default(uuid())
-  transactionId  String    @unique @map("transaction_id")
-  provider       String    @default("hotmart")
-  userId         String?   @map("user_id")
-  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
-  buyerEmail     String?   @map("buyer_email")
-  productId      String    @map("product_id")
-  productName    String?   @map("product_name")
-  status         String    @default("COMPLETED") // "COMPLETED" | "PARTIAL_REFUND" | "REFUNDED" | "CANCELED" | "CHARGEBACK"
+  id             String               @id @default(uuid())
+  transactionId  String               @unique @map("transaction_id")
+  provider       String               @default("hotmart")
+  userId         String?              @map("user_id")
+  user           User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  buyerEmail     String?              @map("buyer_email")
+  productId      String               @map("product_id")
+  productName    String?              @map("product_name")
+  status         String               @default("COMPLETED")
   amount         Float?
-  refundedAmount Float?    @default(0) @map("refunded_amount")
-  currency       String    @default("USD")
-  purchasedAt    DateTime  @default(now()) @map("purchased_at")
-  refundedAt     DateTime? @map("refunded_at")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
-
+  refundedAmount Float?               @default(0) @map("refunded_amount")
+  currency       String               @default("USD")
+  purchasedAt    DateTime             @default(now()) @map("purchased_at")
+  refundedAt     DateTime?            @map("refunded_at")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
   entitlements   ProductEntitlement[]
 
   @@index([userId, status])
@@ -241,13 +84,13 @@ model Purchase {
   @@map("purchases")
 }
 
-// Derechos de acceso a productos (derivados de Purchase válidas)
+// Derechos de acceso a libros digitales (derivados de Purchase válidas)
 model ProductEntitlement {
   id               String    @id @default(uuid())
   userId           String    @map("user_id")
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   productId        String    @map("product_id")
-  status           String    @default("ACTIVE") // "ACTIVE" | "REVOKED"
+  status           String    @default("ACTIVE")
   sourcePurchaseId String?   @map("source_purchase_id")
   sourcePurchase   Purchase? @relation(fields: [sourcePurchaseId], references: [id], onDelete: SetNull)
   grantedAt        DateTime  @default(now()) @map("granted_at")
@@ -257,162 +100,6 @@ model ProductEntitlement {
   @@unique([userId, productId])
   @@index([userId, status])
   @@map("product_entitlements")
-}
-
-
-model PaddleCustomer {
-  id           String   @id
-  userId       String?  @map("user_id")
-  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  email        String?
-  name         String?
-  rawStatus    String?  @map("raw_status")
-  lastEventAt  DateTime? @map("last_event_at")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
-  subscriptions PaddleSubscription[]
-
-  @@index([userId])
-  @@index([email])
-  @@map("paddle_customers")
-}
-
-model PaddleSubscription {
-  id                    String   @id
-  userId                String?  @map("user_id")
-  user                  User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  customerId            String   @map("customer_id")
-  customer              PaddleCustomer @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  status                String
-  priceId               String?  @map("price_id")
-  productId             String?  @map("product_id")
-  scheduledChangeAction String?  @map("scheduled_change_action")
-  currentPeriodStart    DateTime? @map("current_period_start")
-  currentPeriodEnd      DateTime? @map("current_period_end")
-  lastTransactionId     String?  @map("last_transaction_id")
-  lastEventAt           DateTime? @map("last_event_at")
-  rawItems              Json     @default("[]") @map("raw_items")
-  createdAt             DateTime @default(now()) @map("created_at")
-  updatedAt             DateTime @updatedAt @map("updated_at")
-
-  @@index([userId, status])
-  @@index([customerId])
-  @@map("paddle_subscriptions")
-}
-
-model PaddleWebhookEvent {
-  eventId       String   @id @map("event_id")
-  eventType     String   @map("event_type")
-  occurredAt    DateTime? @map("occurred_at")
-  status        String
-  processedAt   DateTime @default(now()) @map("processed_at")
-  errorMessage  String?  @map("error_message")
-
-  @@index([processedAt(sort: Desc)])
-  @@map("paddle_webhook_events")
-}
-
-model PaddleCheckoutIntent {
-  id                     String    @id @default(uuid())
-  tokenHash              String    @unique @map("token_hash")
-  userId                 String    @map("user_id")
-  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expectedPriceId        String    @map("expected_price_id")
-  expectedProductId      String?   @map("expected_product_id")
-  status                 String    @default("PENDING") // PENDING | CONSUMED | EXPIRED
-  expiresAt              DateTime  @map("expires_at")
-  consumedAt             DateTime? @map("consumed_at")
-  consumedCustomerId     String?   @map("consumed_customer_id")
-  consumedSubscriptionId String?   @map("consumed_subscription_id")
-  createdAt              DateTime  @default(now()) @map("created_at")
-  updatedAt              DateTime  @updatedAt @map("updated_at")
-
-  @@index([userId, status])
-  @@index([expiresAt])
-  @@map("paddle_checkout_intents")
-}
-
-model LegacyStarterGrant {
-  id        String    @id @default(uuid())
-  userId    String    @map("user_id")
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  reason    String
-  status    String    @default("ACTIVE") // ACTIVE | REVOKED
-  startsAt  DateTime  @default(now()) @map("starts_at")
-  expiresAt DateTime? @map("expires_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-
-  @@index([userId, status])
-  @@map("legacy_starter_grants")
-}
-
-model StarterGymProgression {
-  id                String    @id @default(uuid())
-  userId            String    @unique @map("user_id")
-  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  unlockedCount     Int       @default(1) @map("unlocked_count")
-  currentExerciseId String    @map("current_exercise_id")
-  phase             String    @default("PROGRESSION") // PROGRESSION | CONSOLIDATION
-  lastUnlockedAt    DateTime  @default(now()) @map("last_unlocked_at")
-  consolidatedAt    DateTime? @map("consolidated_at")
-  createdAt         DateTime  @default(now()) @map("created_at")
-  updatedAt         DateTime  @updatedAt @map("updated_at")
-
-  @@index([phase])
-  @@map("starter_gym_progressions")
-}
-
-model StarterExerciseCompletion {
-  id            String   @id @default(uuid())
-  userId        String   @map("user_id")
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  exerciseId    String   @map("exercise_id")
-  exerciseIndex Int      @map("exercise_index")
-  completedAt   DateTime @default(now()) @map("completed_at")
-  metadata      Json?
-
-  @@index([userId, exerciseId, completedAt])
-  @@index([userId, completedAt])
-  @@map("starter_exercise_completions")
-}
-
-model WaitlistSignup {
-  id               String    @id @default(uuid())
-  name             String
-  email            String    @unique
-  willingToPay     String    @map("willing_to_pay") // YES | NO | NEED_MORE_INFO
-  problemSummary   String?   @map("problem_summary")
-  source           String    @default("direct")
-  utmSource        String?   @map("utm_source")
-  utmMedium        String?   @map("utm_medium")
-  utmCampaign      String?   @map("utm_campaign")
-  status           String    @default("NEW") // NEW | INVITED | CUSTOMER
-  marketingConsent Boolean   @default(false) @map("marketing_consent")
-  unsubscribeToken String    @unique @map("unsubscribe_token")
-  unsubscribedAt   DateTime? @map("unsubscribed_at")
-  createdAt        DateTime  @default(now()) @map("created_at")
-  updatedAt        DateTime  @updatedAt @map("updated_at")
-
-  @@index([status])
-  @@index([willingToPay])
-  @@index([source])
-  @@index([createdAt(sort: Desc)])
-  @@map("waitlist_signups")
-}
-
-model WaitlistVisit {
-  id          String   @id @default(uuid())
-  visitorHash String   @map("visitor_hash")
-  dayBucket   String   @map("day_bucket")
-  source      String   @default("direct")
-  utmSource   String?  @map("utm_source")
-  createdAt   DateTime @default(now()) @map("created_at")
-
-  @@unique([visitorHash, dayBucket])
-  @@index([dayBucket])
-  @@index([source])
-  @@map("waitlist_visits")
 }
 
 model BlogPost {

@@ -3,7 +3,7 @@ import ConversionTracker from "@/components/ConversionTracker";
 
 export const metadata = {
   title: "¡Gracias por tu compra! - victormartinezpro",
-  description: "Tu acceso a Sin Miedo a Hablar está confirmado.",
+  description: "Tu acceso a tu libro digital está confirmado.",
 };
 
 export default function GraciasPage() {
@@ -21,8 +21,8 @@ export default function GraciasPage() {
         </h1>
 
         <p className="text-xl text-neutral-400 mb-8 leading-relaxed">
-          Tu acceso a{" "}
-          <strong className="text-orange-500">Sin Miedo a Hablar</strong> está
+          Tu acceso a tu{" "}
+          <strong className="text-orange-500">libro digital</strong> está
           confirmado. En unos minutos recibirás un correo de Hotmart con tus
           datos de acceso.
         </p>

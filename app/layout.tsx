@@ -13,13 +13,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "victormartinezpro | Entrenamiento vocal",
-  description: "Entrena tu oratoria con ejercicios breves y un diagnóstico vocal gratuito para descubrir qué practicar primero.",
+  title: "Libros y Manuales Prácticos | Víctor Martínez",
+  description:
+    "Biblioteca comercial de libros y manuales prácticos sobre respuestas inteligentes, negociación, persuasión y comunicación con autoridad.",
 };
 
 import { Suspense } from "react";
 import { Providers } from "./providers";
-import NavigationBar from "@/components/NavigationBar";
 import GA4PageViewTracker from "@/components/GA4PageViewTracker";
 import { GA_MEASUREMENT_ID, GOOGLE_ADS_ID } from "@/lib/analytics/gtag";
 

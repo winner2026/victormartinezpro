@@ -8,7 +8,7 @@ export default function ProductViewTracker({
   itemId,
   itemName,
   price,
-  category = "Entrenamiento Vocal",
+  category = "Libros Digitales",
 }: {
   itemId: string;
   itemName: string;
