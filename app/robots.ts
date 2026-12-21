@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/admin/', '/admin-login', '/auth/', '/gracias'],
+      disallow: ['/api/', '/admin/', '/admin-login', '/gracias'],
     },
     sitemap: 'https://victormartinezpro.com/sitemap.xml',
   };
