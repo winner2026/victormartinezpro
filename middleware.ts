@@ -6,6 +6,7 @@ const ALLOWED_EXACT_PAGES = new Set([
   '/negociacion-y-persuasion',
   '/protocolo-de-respuestas-inteligentes',
   '/protocolo-preguntas-inteligentes',
+  '/sin-miedo-a-hablar',
   '/gracias',
   '/terminos',
   '/privacidad',

@@ -139,6 +139,28 @@ export default function LibrosPage() {
           </article>
         ))}
 
+        {/* Curso en Video: Sin Miedo a Hablar */}
+        <article className="p-6 sm:p-10 rounded-3xl bg-[#0A0C10] border border-orange-500/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span className="inline-block px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-[11px] font-black uppercase tracking-widest">
+              Curso en Video · Formación Completa
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase">
+              Sin Miedo a Hablar
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Recupera tu voz y hazla sonar con claridad: identifica el origen de tu miedo, usa tu respiración como ancla y proyecta una voz firme en 30 lecciones en video.
+            </p>
+          </div>
+          <Link
+            href="/sin-miedo-a-hablar"
+            className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-black text-base uppercase tracking-wider transition-colors shrink-0"
+          >
+            <span>VER EL CURSO</span>
+            <span className="material-symbols-outlined text-base">arrow_forward</span>
+          </Link>
+        </article>
+
         {/* Espacio para próximo título */}
         <article className="p-6 sm:p-10 rounded-3xl bg-[#0A0C10] border border-dashed border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">

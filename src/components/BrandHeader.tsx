@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 interface BrandHeaderProps {
-  activePath?: "/" | "/libros" | "/blog" | "/contacto";
+  activePath?: "/" | "/libros" | "/sin-miedo-a-hablar" | "/blog" | "/contacto";
   isHome?: boolean;
 }
 
@@ -15,6 +15,7 @@ export default function BrandHeader({ activePath }: BrandHeaderProps) {
   const navItems = [
     { href: "/", label: "Inicio", active: activePath === "/" },
     { href: "/libros", label: "Libros", active: activePath === "/libros" },
+    { href: "/sin-miedo-a-hablar", label: "Curso", active: activePath === "/sin-miedo-a-hablar" },
     { href: "/blog", label: "Blog", active: activePath === "/blog" },
     { href: "/contacto", label: "Contacto", active: activePath === "/contacto" },
   ];
