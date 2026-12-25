@@ -23,6 +23,41 @@ declare global {
   }
 }
 
+export type GA4ProductKey =
+  | "protocolo_respuestas"
+  | "negociacion_persuasion"
+  | "sin_miedo_hablar";
+
+export function resolveGA4ProductKey(
+  itemId?: string | null,
+  itemName?: string | null
+): GA4ProductKey | null {
+  const raw = `${itemId || ""} ${itemName || ""}`.toLowerCase();
+  if (
+    raw.includes("protocolo") ||
+    raw.includes("respuestas") ||
+    raw.includes("108091621")
+  ) {
+    return "protocolo_respuestas";
+  }
+  if (
+    raw.includes("negociacion") ||
+    raw.includes("persuasion") ||
+    raw.includes("disparadores") ||
+    raw.includes("84779417")
+  ) {
+    return "negociacion_persuasion";
+  }
+  if (
+    raw.includes("sin-miedo") ||
+    raw.includes("sin miedo") ||
+    raw.includes("99862019")
+  ) {
+    return "sin_miedo_hablar";
+  }
+  return null;
+}
+
 export interface EcomItem {
   item_id: string;
   item_name: string;
@@ -101,6 +136,8 @@ export function trackViewItem({
   emitGtag("event", "view_item", {
     currency,
     value: price,
+    product_id: itemId,
+    product_name: itemName,
     items: [
       {
         item_id: itemId,
@@ -111,6 +148,17 @@ export function trackViewItem({
       },
     ],
   });
+
+  const productKey = resolveGA4ProductKey(itemId, itemName);
+  if (productKey) {
+    emitGtag("event", `view_${productKey}`, {
+      currency,
+      value: price,
+      item_id: itemId,
+      item_name: itemName,
+      item_category: category,
+    });
+  }
 }
 
 /**
@@ -134,6 +182,8 @@ export function trackBeginCheckout({
   emitGtag("event", "begin_checkout", {
     currency,
     value: price,
+    product_id: itemId,
+    product_name: itemName,
     items: [
       {
         item_id: itemId,
@@ -150,8 +200,21 @@ export function trackBeginCheckout({
     event_category: "conversion",
     event_label: location,
     item_id: itemId,
+    item_name: itemName,
     price,
   });
+
+  const productKey = resolveGA4ProductKey(itemId, itemName);
+  if (productKey) {
+    emitGtag("event", `checkout_${productKey}`, {
+      currency,
+      value: price,
+      item_id: itemId,
+      item_name: itemName,
+      item_category: category,
+      event_label: location,
+    });
+  }
 }
 
 /**
@@ -168,15 +231,31 @@ export function trackPurchase({
   currency?: string;
   items: EcomItem[];
 }) {
+  const primaryItem = items[0];
   emitGtag("event", "purchase", {
     transaction_id: transactionId,
     value,
     currency,
+    product_id: primaryItem?.item_id,
+    product_name: primaryItem?.item_name,
     items: items.map((it) => ({
       ...it,
       quantity: it.quantity || 1,
     })),
   });
+
+  for (const it of items) {
+    const productKey = resolveGA4ProductKey(it.item_id, it.item_name);
+    if (productKey) {
+      emitGtag("event", `purchase_${productKey}`, {
+        transaction_id: transactionId,
+        value: it.price ?? value,
+        currency,
+        item_id: it.item_id,
+        item_name: it.item_name,
+      });
+    }
+  }
 
   if (GOOGLE_ADS_ID && GOOGLE_ADS_PURCHASE_LABEL) {
     emitGtag("event", "conversion", {

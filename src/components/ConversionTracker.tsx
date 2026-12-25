@@ -39,7 +39,7 @@ export default function ConversionTracker() {
 
     const priceParam = parseFloat(searchParams.get("price") || searchParams.get("value") || "0");
 
-    let itemId = "protocolo-respuestas-inteligentes";
+    let itemId = "sin-miedo-a-hablar";
     let itemName = "Sin Miedo a Hablar";
     let price = 29.0;
     let category = "Curso Online";
@@ -56,12 +56,23 @@ export default function ConversionTracker() {
     } else if (
       productParam.includes("disparadores") ||
       productParam.includes("ventas") ||
-      productParam.includes("persuasion")
+      productParam.includes("persuasion") ||
+      productParam.includes("negociacion") ||
+      productParam.includes("84779417")
     ) {
-      itemId = "potentes-disparadores-ventas";
-      itemName = "Potentes Disparadores de Ventas";
+      itemId = "negociacion-persuasion";
+      itemName =
+        "Negociación y Persuasión: Cómo Influenciar y Convencer para Alcanzar el Éxito";
       price = 4.99;
       category = "Libro Digital";
+    } else if (
+      productParam.includes("sin-miedo") ||
+      productParam.includes("99862019")
+    ) {
+      itemId = "sin-miedo-a-hablar";
+      itemName = "Sin Miedo a Hablar";
+      price = 29.0;
+      category = "Curso Online";
     }
 
     if (priceParam > 0) {

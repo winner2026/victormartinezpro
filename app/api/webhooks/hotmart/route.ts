@@ -3,6 +3,7 @@ export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/db/client";
 import { normalizeProductSlug } from "@/lib/commerce/entitlements";
+import { resolveGA4ProductKey } from "@/lib/analytics/gtag";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
 const REVERSAL_EVENTS = new Set([
@@ -36,6 +37,96 @@ class DuplicateWebhookError extends Error {
 class MissingPriorPurchaseError extends Error {
   constructor() {
     super("NO_PRIOR_PURCHASE");
+  }
+}
+
+function mapCanonicalToGA4ItemId(canonicalId: string, productName: string): string {
+  const id = canonicalId.toLowerCase();
+  const name = productName.toLowerCase();
+  if (id.includes("protocolo") || name.includes("respuestas") || name.includes("protocolo")) {
+    return "protocolo-de-respuestas-inteligentes";
+  }
+  if (id.includes("disparadores") || id.includes("persuasion") || name.includes("persuasi") || name.includes("negociaci")) {
+    return "negociacion-persuasion";
+  }
+  if (id.includes("sin-miedo") || name.includes("sin miedo")) {
+    return "sin-miedo-a-hablar";
+  }
+  return canonicalId || "unknown";
+}
+
+async function sendGA4PurchaseServerEvent({
+  clientId,
+  userId,
+  transactionId,
+  value,
+  currency,
+  itemId,
+  itemName,
+}: {
+  clientId: string;
+  userId: string;
+  transactionId: string;
+  value: number;
+  currency: string;
+  itemId: string;
+  itemName: string;
+}) {
+  const measurementId = process.env.NEXT_PUBLIC_GA_ID;
+  const apiSecret = process.env.GA_API_SECRET;
+  if (!measurementId || !apiSecret) return;
+
+  try {
+    const productKey = resolveGA4ProductKey(itemId, itemName);
+    const events: Array<{ name: string; params: Record<string, unknown> }> = [
+      {
+        name: "purchase",
+        params: {
+          transaction_id: transactionId,
+          value,
+          currency,
+          product_id: itemId,
+          product_name: itemName || itemId,
+          items: [
+            {
+              item_id: itemId,
+              item_name: itemName || itemId,
+              price: value,
+              quantity: 1,
+            },
+          ],
+        },
+      },
+    ];
+
+    if (productKey) {
+      events.push({
+        name: `purchase_${productKey}`,
+        params: {
+          transaction_id: transactionId,
+          value,
+          currency,
+          item_id: itemId,
+          item_name: itemName || itemId,
+        },
+      });
+    }
+
+    const url = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(
+      measurementId
+    )}&api_secret=${encodeURIComponent(apiSecret)}`;
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(3000),
+      body: JSON.stringify({
+        client_id: clientId,
+        user_id: userId,
+        events,
+      }),
+    });
+  } catch (err) {
+    console.warn("[HOTMART_WEBHOOK] Error enviando purchase a GA4 MP:", err);
   }
 }
 
@@ -335,6 +426,18 @@ export async function POST(req: NextRequest) {
         success: true,
         ignored: true,
         event: eventType,
+      });
+    }
+
+    if (txResult.funnelEventName === "PURCHASE_COMPLETED") {
+      await sendGA4PurchaseServerEvent({
+        clientId: `hotmart.${txResult.userId}`,
+        userId: txResult.userId,
+        transactionId: transaction || rawEventId,
+        value: amount ?? 0,
+        currency,
+        itemId: mapCanonicalToGA4ItemId(canonicalProductId, productName),
+        itemName: productName || canonicalProductId,
       });
     }
 

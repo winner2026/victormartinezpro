@@ -1,6 +1,8 @@
 ﻿import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import ProductViewTracker from '@/components/ProductViewTracker';
+import CtaButton from '@/components/CtaButton';
 
 export const metadata = {
   title: 'Sin Miedo a Hablar - Víctor Martínez Pro',
@@ -12,9 +14,19 @@ export const metadata = {
 
 export default function SinMiedoSalesPage() {
   const checkoutUrl = 'https://pay.hotmart.com/F99862019P?off=dlcepqmr&hotfeature=51';
+  const productId = 'sin-miedo-a-hablar';
+  const productName = 'Sin Miedo a Hablar';
+  const productPrice = 29;
+  const productCategory = 'Curso Online';
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-300 font-sans selection:bg-orange-600/30">
+      <ProductViewTracker
+        itemId={productId}
+        itemName={productName}
+        price={productPrice}
+        category={productCategory}
+      />
       
       {/* 1. HERO SECTION */}
       <section className="relative pt-20 pb-16 px-6 overflow-hidden border-b border-neutral-900">
@@ -40,12 +52,17 @@ export default function SinMiedoSalesPage() {
             </div>
           </div>
 
-          <a 
+          <CtaButton
             href={checkoutUrl}
+            location="hero"
+            productId={productId}
+            productName={productName}
+            price={productPrice}
+            category={productCategory}
             className="inline-block bg-orange-600 hover:bg-orange-500 text-white font-black py-5 px-12 rounded-full text-xl transition-all hover:scale-105 shadow-[0_0_30px_-5px_rgba(234,88,12,0.5)]"
           >
             COMPRAR AHORA
-          </a>
+          </CtaButton>
         </div>
       </section>
 
@@ -75,12 +92,17 @@ export default function SinMiedoSalesPage() {
             <p className="text-orange-500 font-bold tracking-widest uppercase mb-4 text-sm animate-pulse">
               Consulta el precio y las condiciones vigentes al continuar a Hotmart.
             </p>
-            <a 
+            <CtaButton
               href={checkoutUrl}
+              location="mid_page"
+              productId={productId}
+              productName={productName}
+              price={productPrice}
+              category={productCategory}
               className="inline-block bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg transition-transform hover:scale-105"
             >
               COMPRAR AHORA
-            </a>
+            </CtaButton>
           </div>
         </div>
       </section>
@@ -151,12 +173,17 @@ export default function SinMiedoSalesPage() {
             </p>
           </div>
           
-          <a 
+          <CtaButton
             href={checkoutUrl}
+            location="pricing"
+            productId={productId}
+            productName={productName}
+            price={productPrice}
+            category={productCategory}
             className="inline-block bg-orange-600 hover:bg-orange-500 text-white font-black py-5 px-12 rounded-full text-xl transition-transform hover:scale-105 shadow-[0_10px_40px_rgba(234,88,12,0.4)] mb-6"
           >
             COMPRAR AHORA (29 USD)
-          </a>
+          </CtaButton>
           
           <p className="text-sm text-neutral-500 font-bold flex items-center justify-center gap-2">
             <span>🔒</span> Checkout gestionado por Hotmart

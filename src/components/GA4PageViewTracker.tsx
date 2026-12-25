@@ -39,22 +39,16 @@ export default function GA4PageViewTracker() {
     if (lastTrackedUrl.current === cleanPath) return;
     lastTrackedUrl.current = cleanPath;
 
-    // Sincronizar user_id canónico antes de emitir la primera vista cuando aún no se ha consultado
     if (!userIdSynced.current) {
       userIdSynced.current = true;
-      fetch("/api/users/me", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          const uid = data?.user?.id || data?.userId || null;
-          if (typeof uid === "string" && uid.length > 0) {
-            setGA4UserId(uid);
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          trackPageView(cleanPath);
-        });
-      return;
+      try {
+        const localUid =
+          localStorage.getItem("user_id") ||
+          localStorage.getItem("oratoria_user_id");
+        if (localUid) {
+          setGA4UserId(localUid);
+        }
+      } catch {}
     }
 
     trackPageView(cleanPath);
