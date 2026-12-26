@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import ProductViewTracker from "@/components/ProductViewTracker";
 import CtaButton from "@/components/CtaButton";
+import YouTubeTestimonials from "@/components/YouTubeTestimonials";
 
 const CHECKOUT_URL = "https://pay.hotmart.com/T84779417W";
 const PRODUCT_ID = "negociacion-persuasion";
@@ -560,6 +561,7 @@ export default function PersuasionLandingClient() {
               </p>
             </div>
           </div>
+          <YouTubeTestimonials accentColor="amber" orderPreset="persuasion" className="max-w-5xl mx-auto mt-14" />
         </div>
       </section>
 

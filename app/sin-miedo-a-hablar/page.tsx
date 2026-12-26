@@ -4,6 +4,7 @@ import Image from 'next/image';
 import ProductViewTracker from '@/components/ProductViewTracker';
 import CtaButton from '@/components/CtaButton';
 import StickyMobileCta from '@/components/StickyMobileCta';
+import YouTubeTestimonials from '@/components/YouTubeTestimonials';
 import { ArrowRight, Lock, ShieldCheck, Smartphone, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
@@ -64,8 +65,8 @@ export default function SinMiedoSalesPage() {
             Deja de trabarte al hablar en público y proyecta <span className="text-orange-500">autoridad desde la primera palabra</span>
           </h1>
           
-          <p className="text-lg sm:text-xl md:text-2xl text-neutral-300 mb-8 max-w-3xl mx-auto leading-relaxed">
-            Un método paso a paso para desactivar los nervios antes de hablar, controlar tu respiración y sostener una voz firme en reuniones, presentaciones o frente a cámara — <strong className="text-white">sin fingir ni memorizar libretos.</strong>
+          <p className="text-base sm:text-xl text-neutral-300 mb-7 max-w-2xl mx-auto leading-relaxed">
+            Un método práctico para desactivar los nervios antes de hablar, controlar tu respiración y sostener una voz firme en reuniones, presentaciones o frente a cámara — <strong className="text-white">sin fingir ni memorizar libretos.</strong>
           </p>
 
           {/* Puntos clave rápidos en móvil */}
@@ -100,7 +101,7 @@ export default function SinMiedoSalesPage() {
           </div>
           
           {/* VSL (Video Sales Letter) */}
-          <div className="w-full max-w-4xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-2xl border border-neutral-800 bg-black">
+          <div className="w-full max-w-4xl mx-auto mb-3 rounded-2xl overflow-hidden shadow-2xl border border-neutral-800 bg-black">
             <div className="relative pb-[56.25%] h-0">
               <iframe 
                 src="https://www.youtube.com/embed/FQxA4yntAEY?si=XZlIadv_fLx5l-Lb" 
@@ -111,6 +112,10 @@ export default function SinMiedoSalesPage() {
               ></iframe>
             </div>
           </div>
+
+          <p className="text-xs sm:text-sm text-neutral-400 italic mb-8 max-w-2xl mx-auto">
+            ▲ Mira el video de presentación: descubre por qué tu mente se queda en blanco bajo presión y cómo funciona el método para hablar con firmeza.
+          </p>
 
           <CtaButton
             href={checkoutUrl}
@@ -172,29 +177,46 @@ export default function SinMiedoSalesPage() {
           </div>
 
           <h2 className="text-sm font-black text-orange-500 tracking-widest uppercase mb-4 border-b border-orange-600/30 pb-2">
-            Lo que vas a lograr con Sin Miedo a Hablar
+            Qué vas a trabajar paso a paso dentro del curso
           </h2>
           
-          <div className="space-y-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
+          <div className="space-y-4 text-base sm:text-lg text-neutral-300 leading-relaxed text-left">
             <p>
-              No necesitas &ldquo;tener personalidad extrovertida&rdquo; ni actuar como otra persona. En <strong className="text-white">Sin Miedo a Hablar</strong> trabajas directamente sobre las tres palancas que sostienen la seguridad oral:
+              No necesitas &ldquo;tener personalidad extrovertida&rdquo; ni actuar como otra persona. El curso está organizado en <strong className="text-white">4 etapas prácticas</strong> para que avances en orden desde el primer día:
             </p>
-            <ul className="space-y-3 pt-2">
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
-                <span><strong className="text-white">Desactivar el miedo de raíz:</strong> identifica qué dispara tu bloqueo antes de hablar y aplícalo en segundos.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
-                <span><strong className="text-white">Respiración como ancla física:</strong> regula el ritmo cardíaco y elimina la sensación de falta de aire al exponer.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
-                <span><strong className="text-white">Proyección vocal firme y natural:</strong> proyecta una voz con peso, pausas estratégicas y claridad sin impostaciones.</span>
-              </li>
-            </ul>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+                <span className="text-xs font-black text-orange-500 uppercase tracking-widest">Etapa 1</span>
+                <h4 className="font-bold text-white mt-1 mb-1.5">Origen y desbloqueo del miedo</h4>
+                <p className="text-sm text-neutral-400">Identificas qué dispara exactamente tu bloqueo antes de hablar y cómo desactivarlo desde su raíz.</p>
+              </div>
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+                <span className="text-xs font-black text-orange-500 uppercase tracking-widest">Etapa 2</span>
+                <h4 className="font-bold text-white mt-1 mb-1.5">Respiración como ancla física</h4>
+                <p className="text-sm text-neutral-400">Técnicas para regular tu ritmo, eliminar la sensación de falta de aire y sostener la calma bajo presión.</p>
+              </div>
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+                <span className="text-xs font-black text-orange-500 uppercase tracking-widest">Etapa 3</span>
+                <h4 className="font-bold text-white mt-1 mb-1.5">Proyección vocal firme</h4>
+                <p className="text-sm text-neutral-400">Cómo proyectar una voz clara, pausada y con peso propio — sin impostaciones ni máscaras.</p>
+              </div>
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+                <span className="text-xs font-black text-orange-500 uppercase tracking-widest">Etapa 4</span>
+                <h4 className="font-bold text-white mt-1 mb-1.5">Hablar con identidad y presencia</h4>
+                <p className="text-sm text-neutral-400">Integras todo para expresarte con verdad y autoridad en reuniones, exposiciones o frente a cámara.</p>
+              </div>
+            </div>
             <p className="text-white font-medium border-l-4 border-orange-600 pl-5 my-8 py-2 bg-neutral-950/60 rounded-r-xl">
               Al finalizar, no solo vas a hablar mejor: vas a entrar a cualquier sala, reunión o cámara sabiendo que tu palabra tiene presencia, peso y verdad.
+            </p>
+          </div>
+
+          <div className="mt-10 bg-neutral-950 border border-neutral-800 rounded-2xl p-6 text-left">
+            <h3 className="text-sm font-black text-orange-500 uppercase tracking-widest mb-2">
+              ¿Por qué cuesta solo $29 USD?
+            </h3>
+            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">
+              Una sola sesión privada de oratoria o coaching vocal suele costar entre $50 y $150 USD. Al empaquetar más de 20 años de experiencia docente en un curso online grabado, puedes acceder a todo el método completo por un <strong className="text-white">pago único de $29 USD</strong> y repasar las clases cada vez que tengas una presentación importante.
             </p>
           </div>
 
@@ -211,7 +233,7 @@ export default function SinMiedoSalesPage() {
               category={productCategory}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg transition-transform hover:scale-105"
             >
-              <span>EMPEZAR HOY POR $29 USD</span>
+              <span>EMPEZAR EL MÉTODO HOY — $29 USD</span>
               <ArrowRight className="w-5 h-5" />
             </CtaButton>
           </div>
@@ -249,6 +271,9 @@ export default function SinMiedoSalesPage() {
               </p>
             </div>
           </div>
+
+          {/* TESTIMONIOS REALES DE YOUTUBE */}
+          <YouTubeTestimonials accentColor="orange" orderPreset="sin-miedo" className="mt-14" />
         </div>
       </section>
 

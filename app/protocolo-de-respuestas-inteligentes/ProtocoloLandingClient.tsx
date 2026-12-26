@@ -19,6 +19,7 @@ import {
 import ProductViewTracker from "@/components/ProductViewTracker";
 import CtaButton from "@/components/CtaButton";
 import StickyMobileCta from "@/components/StickyMobileCta";
+import YouTubeTestimonials from "@/components/YouTubeTestimonials";
 
 const CHECKOUT_URL = "https://pay.hotmart.com/Q108091621U";
 const PRODUCT_ID = "protocolo-de-respuestas-inteligentes";
@@ -652,6 +653,13 @@ export default function ProtocoloLandingClient() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 8.5 TESTIMONIOS REALES DE YOUTUBE (OSCURO) */}
+      <section className="bg-[#070709] text-white py-16 sm:py-20 px-4 sm:px-6 border-b border-white/10">
+        <div className="max-w-5xl mx-auto">
+          <YouTubeTestimonials accentColor="amber" orderPreset="protocolo" />
         </div>
       </section>
 
