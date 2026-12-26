@@ -44,18 +44,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* Google Analytics 4 (GA4) + Google Ads (solo si NEXT_PUBLIC_GA_ID está configurado) */}
         {GA_MEASUREMENT_ID ? (
           <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga4-init" strategy="afterInteractive">
+            <Script id="ga4-init" strategy="beforeInteractive">
               {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
+gtag('set', 'linker', { domains: ['oratoriaefectiva.in', 'www.oratoriaefectiva.in', 'pay.hotmart.com', 'hotmart.com'] });
 gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });
 ${GOOGLE_ADS_ID ? `gtag('config', '${GOOGLE_ADS_ID}');` : ""}`}
             </Script>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
           </>
         ) : null}
         {/* Google AdSense (solo si NEXT_PUBLIC_ADSENSE_CLIENT_ID está configurado) */}

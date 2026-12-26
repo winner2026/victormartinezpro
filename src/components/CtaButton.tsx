@@ -1,8 +1,20 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { trackBeginCheckout } from "@/lib/analytics/gtag";
 import { trackFunnelEvent } from "@/lib/events/logEvent";
+
+const TRACKING_PARAMS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "gclid",
+  "fbclid",
+  "src",
+  "sck",
+];
 
 interface CtaButtonProps {
   href: string;
@@ -23,13 +35,37 @@ export default function CtaButton({
   className,
   children,
   location,
-  productId = "protocolo-respuestas-inteligentes",
+  productId = "sin-miedo-a-hablar",
   productName = "Sin Miedo a Hablar",
   price = 29.0,
   category = "Curso Online",
   target,
   rel,
 }: CtaButtonProps) {
+  const [resolvedHref, setResolvedHref] = useState(href);
+
+  useEffect(() => {
+    try {
+      const currentParams = new URLSearchParams(window.location.search);
+      const targetUrl = new URL(href, window.location.origin);
+      let changed = false;
+
+      for (const key of TRACKING_PARAMS) {
+        const val = currentParams.get(key);
+        if (val && !targetUrl.searchParams.has(key)) {
+          targetUrl.searchParams.set(key, val);
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        setResolvedHref(targetUrl.toString());
+      }
+    } catch {
+      // Keep original href if URL parsing fails
+    }
+  }, [href]);
+
   const handleClick = () => {
     trackBeginCheckout({
       itemId: productId,
@@ -50,7 +86,7 @@ export default function CtaButton({
 
   return (
     <a
-      href={href}
+      href={resolvedHref}
       className={className}
       onClick={handleClick}
       target={target}

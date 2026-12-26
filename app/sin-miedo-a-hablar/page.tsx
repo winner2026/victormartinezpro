@@ -3,6 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ProductViewTracker from '@/components/ProductViewTracker';
 import CtaButton from '@/components/CtaButton';
+import StickyMobileCta from '@/components/StickyMobileCta';
+import { ArrowRight, Lock, ShieldCheck, Smartphone, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
   title: 'Sin Miedo a Hablar - Víctor Martínez Pro',
@@ -28,19 +30,63 @@ export default function SinMiedoSalesPage() {
         category={productCategory}
       />
       
+      {/* HEADER / NAVBAR */}
+      <header className="sticky top-0 z-40 w-full bg-neutral-950/90 backdrop-blur-md border-b border-neutral-800/80">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+          <Link href="/" className="font-bold tracking-tight text-lg text-white hover:text-orange-500 transition-colors">
+            VÍCTOR <span className="text-orange-500">MARTÍNEZ</span>
+          </Link>
+          <CtaButton
+            href={checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            location="navbar"
+            productId={productId}
+            productName={productName}
+            price={productPrice}
+            category={productCategory}
+            className="px-4 sm:px-5 py-2.5 min-h-[42px] rounded-full bg-orange-600 hover:bg-orange-500 text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0"
+          >
+            <span>Acceder ($29 USD)</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </CtaButton>
+        </div>
+      </header>
+
       {/* 1. HERO SECTION */}
-      <section className="relative pt-20 pb-16 px-6 overflow-hidden border-b border-neutral-900">
+      <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-20 px-4 sm:px-6 overflow-x-clip border-b border-neutral-900">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-8 text-white leading-[1.1]">
-            <span className="text-orange-600">Sin Miedo a Hablar:</span> recupera tu voz y hazla sonar con claridad
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-600/15 border border-orange-500/30 text-orange-400 text-xs font-semibold uppercase tracking-widest mb-6">
+            <span className="w-2 h-2 rounded-full bg-orange-500" />
+            Curso Online · Acceso Inmediato
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6 text-white leading-[1.08]">
+            <span className="text-orange-500">Sin Miedo a Hablar:</span> recupera tu voz y hazla sonar con claridad
           </h1>
           
-          <p className="text-xl md:text-2xl text-neutral-400 mb-12 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl md:text-2xl text-neutral-300 mb-8 max-w-3xl mx-auto leading-relaxed">
             Aprende a hablar con identidad, sin miedo, y con el poder de ser escuchado. Descubre cómo tu palabra puede tener presencia, peso y verdad.
           </p>
+
+          {/* Puntos clave rápidos en móvil */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-3xl mx-auto mb-8 text-xs text-neutral-200 text-left">
+            <div className="flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 rounded-xl px-3.5 py-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Desactiva el miedo desde su raíz</span>
+            </div>
+            <div className="flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 rounded-xl px-3.5 py-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Respiración y proyección vocal firme</span>
+            </div>
+            <div className="flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 rounded-xl px-3.5 py-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Certificado digital incluido</span>
+            </div>
+          </div>
           
           {/* VSL (Video Sales Letter) */}
-          <div className="w-full max-w-4xl mx-auto mb-12 rounded-2xl overflow-hidden shadow-2xl border border-neutral-800 bg-black">
+          <div className="w-full max-w-4xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-2xl border border-neutral-800 bg-black">
             <div className="relative pb-[56.25%] h-0">
               <iframe 
                 src="https://www.youtube.com/embed/FQxA4yntAEY?si=XZlIadv_fLx5l-Lb" 
@@ -54,15 +100,33 @@ export default function SinMiedoSalesPage() {
 
           <CtaButton
             href={checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             location="hero"
             productId={productId}
             productName={productName}
             price={productPrice}
             category={productCategory}
-            className="inline-block bg-orange-600 hover:bg-orange-500 text-white font-black py-5 px-12 rounded-full text-xl transition-all hover:scale-105 shadow-[0_0_30px_-5px_rgba(234,88,12,0.5)]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg sm:text-xl transition-all hover:scale-105 shadow-[0_0_30px_-5px_rgba(234,88,12,0.5)]"
           >
-            COMPRAR AHORA
+            <span>INSCRIBIRME AHORA ($29 USD)</span>
+            <ArrowRight className="w-5 h-5" />
           </CtaButton>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-neutral-400 mt-4">
+            <span className="flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-orange-500" />
+              Pago único de $29 USD
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Smartphone className="w-3.5 h-3.5 text-orange-500" />
+              Acceso inmediato
+            </span>
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-orange-500" />
+              Garantía de 7 días
+            </span>
+          </div>
         </div>
       </section>
 
@@ -88,20 +152,23 @@ export default function SinMiedoSalesPage() {
             </p>
           </div>
 
-          <div className="mt-16 text-center">
-            <p className="text-orange-500 font-bold tracking-widest uppercase mb-4 text-sm animate-pulse">
-              Consulta el precio y las condiciones vigentes al continuar a Hotmart.
+          <div className="mt-14 text-center">
+            <p className="text-orange-400 font-bold tracking-widest uppercase mb-4 text-xs sm:text-sm">
+              Pago único de $29 USD &bull; Acceso inmediato &bull; Garantía de 7 días
             </p>
             <CtaButton
               href={checkoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               location="mid_page"
               productId={productId}
               productName={productName}
               price={productPrice}
               category={productCategory}
-              className="inline-block bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg transition-transform hover:scale-105"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg transition-transform hover:scale-105"
             >
-              COMPRAR AHORA
+              <span>COMPRAR AHORA ($29 USD)</span>
+              <ArrowRight className="w-5 h-5" />
             </CtaButton>
           </div>
         </div>
@@ -256,12 +323,24 @@ export default function SinMiedoSalesPage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="py-10 bg-neutral-950 text-center border-t border-neutral-900">
+      <footer className="py-10 pb-24 bg-neutral-950 text-center border-t border-neutral-900">
         <p className="text-neutral-500 text-sm font-medium">
           Copyright &copy; {new Date().getFullYear()}<br/>
           Todos los derechos reservados.
         </p>
       </footer>
+
+      <StickyMobileCta
+        checkoutUrl={checkoutUrl}
+        productId={productId}
+        productName={productName}
+        price={productPrice}
+        category={productCategory}
+        subtitle="Curso Online · Pago único $29 USD"
+        ctaLabel="Acceder"
+        scrollThreshold={240}
+        accentColor="orange"
+      />
 
     </div>
   );

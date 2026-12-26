@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import ProductViewTracker from "@/components/ProductViewTracker";
 import CtaButton from "@/components/CtaButton";
+import StickyMobileCta from "@/components/StickyMobileCta";
 
 const CHECKOUT_URL = "https://pay.hotmart.com/Q108091621U";
 const PRODUCT_ID = "protocolo-de-respuestas-inteligentes";
@@ -188,18 +189,9 @@ const FAQS = [
 export default function ProtocoloLandingClient() {
   const [activeTab, setActiveTab] = useState<number>(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [showStickyCta, setShowStickyCta] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowStickyCta(window.scrollY > 520);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   return (
-    <main className="min-h-screen bg-[#070709] text-white font-sans selection:bg-amber-500/30 overflow-x-hidden">
+    <main className="min-h-screen bg-[#070709] text-white font-sans selection:bg-amber-500/30 overflow-x-clip">
       <ProductViewTracker
         itemId={PRODUCT_ID}
         itemName={PRODUCT_NAME}
@@ -261,6 +253,22 @@ export default function ProtocoloLandingClient() {
               </strong>
               . No estás comprando un PDF: estás adquiriendo un sistema práctico para no perder el control de una conversación crucial.
             </p>
+
+            {/* Resumen rápido escaneable en móvil */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs text-neutral-200">
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
+                <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>Protocolo de los 3 Segundos</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
+                <Layers className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>3 Estructuras Mentales</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
+                <BookOpen className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>25 Guiones Reales</span>
+              </div>
+            </div>
 
             <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
               <CtaButton
@@ -792,7 +800,7 @@ export default function ProtocoloLandingClient() {
         </div>
       </section>
 
-      <footer className="bg-[#050507] border-t border-white/10 py-8 px-4 sm:px-6 text-xs text-neutral-500">
+      <footer className="bg-[#050507] border-t border-white/10 py-8 pb-24 px-4 sm:px-6 text-xs text-neutral-500">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="font-semibold text-neutral-300">
             victormartinezpro &copy; {new Date().getFullYear()}
@@ -805,35 +813,17 @@ export default function ProtocoloLandingClient() {
         </div>
       </footer>
 
-      {/* STICKY BOTTOM CTA */}
-      {showStickyCta && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#0A0A0D]/95 backdrop-blur-lg border-t border-amber-500/30 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(0,0,0,0.7)]">
-          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-bold text-white truncate">
-                Protocolo de Respuestas Inteligentes
-              </p>
-              <p className="text-[11px] sm:text-xs text-amber-400 font-semibold">
-                Libro digital · Pago único $9,99 USD
-              </p>
-            </div>
-            <CtaButton
-              href={CHECKOUT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              location="checkout"
-              productId={PRODUCT_ID}
-              productName={PRODUCT_NAME}
-              price={PRODUCT_PRICE}
-              category={PRODUCT_CATEGORY}
-              className="px-5 py-3 min-h-[46px] rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase tracking-wider shrink-0 flex items-center gap-1.5"
-            >
-              <span>Comprar</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </CtaButton>
-          </div>
-        </div>
-      )}
+      <StickyMobileCta
+        checkoutUrl={CHECKOUT_URL}
+        productId={PRODUCT_ID}
+        productName={PRODUCT_NAME}
+        price={PRODUCT_PRICE}
+        category={PRODUCT_CATEGORY}
+        subtitle="Libro digital · Pago único $9,99 USD"
+        ctaLabel="Comprar"
+        scrollThreshold={240}
+        accentColor="amber"
+      />
     </main>
   );
 }

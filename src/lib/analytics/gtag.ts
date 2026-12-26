@@ -69,12 +69,15 @@ export interface EcomItem {
 
 function emitGtag(...args: unknown[]) {
   if (typeof window === "undefined" || !GA_MEASUREMENT_ID) return;
-  if (typeof window.gtag === "function") {
-    window.gtag(...args);
-    return;
+  if (typeof window.gtag !== "function") {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      // gtag.js requires Arguments objects in dataLayer, not plain arrays
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer!.push(arguments);
+    };
   }
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push(args);
+  window.gtag(...args);
 }
 
 /**
