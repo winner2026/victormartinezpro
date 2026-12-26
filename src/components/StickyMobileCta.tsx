@@ -65,8 +65,6 @@ export default function StickyMobileCta({
         </div>
         <CtaButton
           href={checkoutUrl}
-          target="_blank"
-          rel="noopener noreferrer"
           location="checkout"
           productId={productId}
           productName={productName}

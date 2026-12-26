@@ -38,8 +38,6 @@ export default function SinMiedoSalesPage() {
           </Link>
           <CtaButton
             href={checkoutUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             location="navbar"
             productId={productId}
             productName={productName}
@@ -84,6 +82,21 @@ export default function SinMiedoSalesPage() {
               <span>Certificado digital incluido</span>
             </div>
           </div>
+
+          <div className="mb-8">
+            <CtaButton
+              href={checkoutUrl}
+              location="hero"
+              productId={productId}
+              productName={productName}
+              price={productPrice}
+              category={productCategory}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg sm:text-xl transition-all hover:scale-105 shadow-[0_0_30px_-5px_rgba(234,88,12,0.5)]"
+            >
+              <span>INSCRIBIRME AHORA ($29 USD)</span>
+              <ArrowRight className="w-5 h-5" />
+            </CtaButton>
+          </div>
           
           {/* VSL (Video Sales Letter) */}
           <div className="w-full max-w-4xl mx-auto mb-8 rounded-2xl overflow-hidden shadow-2xl border border-neutral-800 bg-black">
@@ -100,8 +113,6 @@ export default function SinMiedoSalesPage() {
 
           <CtaButton
             href={checkoutUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             location="hero"
             productId={productId}
             productName={productName}
@@ -158,8 +169,6 @@ export default function SinMiedoSalesPage() {
             </p>
             <CtaButton
               href={checkoutUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               location="mid_page"
               productId={productId}
               productName={productName}

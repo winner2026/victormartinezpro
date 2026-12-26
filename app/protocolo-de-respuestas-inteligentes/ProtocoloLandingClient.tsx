@@ -213,8 +213,6 @@ export default function ProtocoloLandingClient() {
 
           <CtaButton
             href={CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             location="navbar"
             productId={PRODUCT_ID}
             productName={PRODUCT_NAME}
@@ -273,8 +271,6 @@ export default function ProtocoloLandingClient() {
             <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
               <CtaButton
                 href={CHECKOUT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
                 location="hero"
                 productId={PRODUCT_ID}
                 productName={PRODUCT_NAME}
@@ -711,8 +707,6 @@ export default function ProtocoloLandingClient() {
 
           <CtaButton
             href={CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             location="pricing"
             productId={PRODUCT_ID}
             productName={PRODUCT_NAME}
@@ -785,8 +779,6 @@ export default function ProtocoloLandingClient() {
           </h2>
           <CtaButton
             href={CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             location="checkout"
             productId={PRODUCT_ID}
             productName={PRODUCT_NAME}

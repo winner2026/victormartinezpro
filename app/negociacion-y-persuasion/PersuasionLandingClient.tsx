@@ -206,8 +206,6 @@ export default function PersuasionLandingClient() {
 
           <CtaButton
             href={CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             location="navbar"
             productId={PRODUCT_ID}
             productName={PRODUCT_NAME}
@@ -250,8 +248,6 @@ export default function PersuasionLandingClient() {
             <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
               <CtaButton
                 href={CHECKOUT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
                 location="hero"
                 productId={PRODUCT_ID}
                 productName={PRODUCT_NAME}
@@ -614,8 +610,6 @@ export default function PersuasionLandingClient() {
 
           <CtaButton
             href={CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             location="pricing"
             productId={PRODUCT_ID}
             productName={PRODUCT_NAME}
@@ -688,8 +682,6 @@ export default function PersuasionLandingClient() {
           </h2>
           <CtaButton
             href={CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             location="checkout"
             productId={PRODUCT_ID}
             productName={PRODUCT_NAME}
@@ -729,8 +721,6 @@ export default function PersuasionLandingClient() {
             </div>
             <CtaButton
               href={CHECKOUT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
               location="checkout"
               productId={PRODUCT_ID}
               productName={PRODUCT_NAME}
