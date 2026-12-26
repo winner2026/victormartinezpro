@@ -7,8 +7,9 @@ import StickyMobileCta from '@/components/StickyMobileCta';
 import { ArrowRight, Lock, ShieldCheck, Smartphone, CheckCircle2 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Sin Miedo a Hablar - Víctor Martínez Pro',
-  description: 'Recupera tu voz y hazla sonar con claridad.',
+  title: 'Sin Miedo a Hablar - Domina el miedo escénico | Víctor Martínez Pro',
+  description:
+    'Deja de trabarte al hablar frente a otros. Aprende a controlar los nervios, proyectar una voz firme y comunicar con autoridad desde el primer minuto.',
   alternates: {
     canonical: 'https://victormartinezpro.com/sin-miedo-a-hablar',
   },
@@ -56,30 +57,30 @@ export default function SinMiedoSalesPage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-600/15 border border-orange-500/30 text-orange-400 text-xs font-semibold uppercase tracking-widest mb-6">
             <span className="w-2 h-2 rounded-full bg-orange-500" />
-            Curso Online · Acceso Inmediato
+            Curso Práctico Online · Acceso Inmediato
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6 text-white leading-[1.08]">
-            <span className="text-orange-500">Sin Miedo a Hablar:</span> recupera tu voz y hazla sonar con claridad
+            Deja de trabarte al hablar en público y proyecta <span className="text-orange-500">autoridad desde la primera palabra</span>
           </h1>
           
           <p className="text-lg sm:text-xl md:text-2xl text-neutral-300 mb-8 max-w-3xl mx-auto leading-relaxed">
-            Aprende a hablar con identidad, sin miedo, y con el poder de ser escuchado. Descubre cómo tu palabra puede tener presencia, peso y verdad.
+            Un método paso a paso para desactivar los nervios antes de hablar, controlar tu respiración y sostener una voz firme en reuniones, presentaciones o frente a cámara — <strong className="text-white">sin fingir ni memorizar libretos.</strong>
           </p>
 
           {/* Puntos clave rápidos en móvil */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-3xl mx-auto mb-8 text-xs text-neutral-200 text-left">
             <div className="flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 rounded-xl px-3.5 py-2.5">
               <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
-              <span>Desactiva el miedo desde su raíz</span>
+              <span>Controla el temblor y la mente en blanco</span>
             </div>
             <div className="flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 rounded-xl px-3.5 py-2.5">
               <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
-              <span>Respiración y proyección vocal firme</span>
+              <span>Voz clara, pausada y con presencia real</span>
             </div>
             <div className="flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 rounded-xl px-3.5 py-2.5">
               <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
-              <span>Certificado digital incluido</span>
+              <span>Acceso inmediato + Certificado digital</span>
             </div>
           </div>
 
@@ -93,7 +94,7 @@ export default function SinMiedoSalesPage() {
               category={productCategory}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg sm:text-xl transition-all hover:scale-105 shadow-[0_0_30px_-5px_rgba(234,88,12,0.5)]"
             >
-              <span>INSCRIBIRME AHORA ($29 USD)</span>
+              <span>QUIERO HABLAR SIN MIEDO — $29 USD</span>
               <ArrowRight className="w-5 h-5" />
             </CtaButton>
           </div>
@@ -141,29 +142,63 @@ export default function SinMiedoSalesPage() {
         </div>
       </section>
 
-      {/* 2. SOBRE EL CONTENIDO */}
-      <section className="py-20 px-6 bg-neutral-900">
+      {/* 2. IDENTIFICACIÓN DEL PROBLEMA + PROPUESTA */}
+      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-neutral-900 border-b border-neutral-800">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-sm font-black text-orange-600 tracking-widest uppercase mb-4 border-b border-orange-600/30 pb-2">
-            Sobre el contenido
+          <h2 className="text-xs sm:text-sm font-black text-orange-500 tracking-widest uppercase mb-3">
+            ¿Te pasa esto cuando te toca hablar?
+          </h2>
+          <h3 className="text-2xl sm:text-4xl font-extrabold text-white mb-8 leading-tight">
+            Sabes lo que quieres decir, pero los nervios te quitan fuerza justo cuando más importa
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-12 text-sm sm:text-base">
+            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+              <p className="font-bold text-white mb-1.5">Te quedas en blanco o hablas rápido</p>
+              <p className="text-neutral-400">Empiezas bien, pero apenas sientes las miradas encima aceleras el ritmo y pierdes claridad.</p>
+            </div>
+            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+              <p className="font-bold text-white mb-1.5">La voz te tiembla o suena insegura</p>
+              <p className="text-neutral-400">Sientes tensión en el pecho y la garganta, y tu tono no refleja la seguridad que realmente tienes.</p>
+            </div>
+            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+              <p className="font-bold text-white mb-1.5">Evitas opinar en reuniones clave</p>
+              <p className="text-neutral-400">Otros con menos preparación lideran la conversación solo porque se atreven a hablar con firmeza.</p>
+            </div>
+            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+              <p className="font-bold text-white mb-1.5">Te da rechazo grabarte o exponer</p>
+              <p className="text-neutral-400">Postergas oportunidades laborales, ventas o proyectos por incomodidad al escuchar tu propia voz.</p>
+            </div>
+          </div>
+
+          <h2 className="text-sm font-black text-orange-500 tracking-widest uppercase mb-4 border-b border-orange-600/30 pb-2">
+            Lo que vas a lograr con Sin Miedo a Hablar
           </h2>
           
-          <div className="space-y-6 text-xl text-neutral-300 leading-relaxed font-light">
+          <div className="space-y-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
             <p>
-              Con el curso <strong className="text-white">Sin Miedo a Hablar</strong>, recupera tu voz y hazla sonar con claridad.
+              No necesitas &ldquo;tener personalidad extrovertida&rdquo; ni actuar como otra persona. En <strong className="text-white">Sin Miedo a Hablar</strong> trabajas directamente sobre las tres palancas que sostienen la seguridad oral:
             </p>
-            <p>
-              Aprende a identificar el origen de tu miedo, a desactivarlo desde su raíz, a usar tu respiración como ancla, y a proyectar una voz firme, sin impostaciones, sin máscaras.
-            </p>
-            <p className="text-white font-medium border-l-4 border-orange-600 pl-6 my-8 py-2">
-              Al finalizar, no solo vas a hablar mejor. Vas a hablar con identidad, sin miedo, y con el poder de ser escuchado.
-            </p>
-            <p>
-              Inscríbete ahora y descubre cómo tu palabra puede tener presencia, peso y verdad.
+            <ul className="space-y-3 pt-2">
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
+                <span><strong className="text-white">Desactivar el miedo de raíz:</strong> identifica qué dispara tu bloqueo antes de hablar y aplícalo en segundos.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
+                <span><strong className="text-white">Respiración como ancla física:</strong> regula el ritmo cardíaco y elimina la sensación de falta de aire al exponer.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
+                <span><strong className="text-white">Proyección vocal firme y natural:</strong> proyecta una voz con peso, pausas estratégicas y claridad sin impostaciones.</span>
+              </li>
+            </ul>
+            <p className="text-white font-medium border-l-4 border-orange-600 pl-5 my-8 py-2 bg-neutral-950/60 rounded-r-xl">
+              Al finalizar, no solo vas a hablar mejor: vas a entrar a cualquier sala, reunión o cámara sabiendo que tu palabra tiene presencia, peso y verdad.
             </p>
           </div>
 
-          <div className="mt-14 text-center">
+          <div className="mt-12 text-center">
             <p className="text-orange-400 font-bold tracking-widest uppercase mb-4 text-xs sm:text-sm">
               Pago único de $29 USD &bull; Acceso inmediato &bull; Garantía de 7 días
             </p>
@@ -176,7 +211,7 @@ export default function SinMiedoSalesPage() {
               category={productCategory}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 text-white font-black py-4 px-10 rounded-full text-lg transition-transform hover:scale-105"
             >
-              <span>COMPRAR AHORA ($29 USD)</span>
+              <span>EMPEZAR HOY POR $29 USD</span>
               <ArrowRight className="w-5 h-5" />
             </CtaButton>
           </div>
@@ -218,34 +253,58 @@ export default function SinMiedoSalesPage() {
       </section>
 
       {/* 4. GARANTÍA */}
-      <section className="py-20 px-6 bg-orange-600 text-white">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-orange-600 text-white">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-sm font-black text-orange-950 tracking-widest uppercase mb-10 border-b border-orange-700 pb-2">
-            G A R A N T Í A
+          <h2 className="text-sm font-black text-orange-950 tracking-widest uppercase mb-8 border-b border-orange-700 pb-2">
+            Cero riesgo para ti
           </h2>
           
-          <div className="text-7xl mb-6">🛡️</div>
-          <h3 className="text-4xl font-bold mb-4">Garantía de 7 días</h3>
-          <p className="text-xl opacity-90 max-w-xl mx-auto">
-            Consulta en Hotmart las condiciones y el procedimiento para solicitar un reembolso dentro de los 7 días.
+          <div className="text-6xl sm:text-7xl mb-5">🛡️</div>
+          <h3 className="text-3xl sm:text-4xl font-extrabold mb-4">Pruébalo 7 días sin riesgo</h3>
+          <p className="text-lg sm:text-xl opacity-95 max-w-xl mx-auto leading-relaxed">
+            Entra, mira las clases y practica los ejercicios. Si dentro de los primeros 7 días sientes que no es para ti, solicitas tu reembolso directo en Hotmart y recuperas el 100% de tu dinero, sin explicaciones.
           </p>
         </div>
       </section>
 
       {/* 5. PRECIO Y CIERRE */}
-      <section className="py-24 px-6 bg-neutral-950 text-center">
-        <div className="max-w-3xl mx-auto">
-          <p className="text-neutral-400 mb-6 flex items-center justify-center gap-2">
-            <span>📱</span> Accede al contenido desde cualquier dispositivo.
-          </p>
+      <section className="py-20 sm:py-24 px-4 sm:px-6 bg-neutral-950 text-center">
+        <div className="max-w-2xl mx-auto bg-neutral-900 border border-orange-500/30 rounded-3xl p-8 sm:p-12 shadow-[0_0_50px_rgba(234,88,12,0.12)]">
+          <div className="inline-block px-4 py-1.5 rounded-full bg-orange-600/15 border border-orange-500/30 text-orange-400 font-black tracking-widest uppercase text-xs mb-5">
+            ACCESO COMPLETO · PAGO ÚNICO
+          </div>
+
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-6">
+            Empieza hoy a hablar con seguridad
+          </h2>
+
+          <ul className="text-left max-w-md mx-auto space-y-3 text-sm sm:text-base text-neutral-200 mb-8">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Curso completo <strong>Sin Miedo a Hablar</strong> en video</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Ejercicios prácticos de respiración y proyección vocal</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Acceso inmediato desde celular, tablet o computadora</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Certificado digital de finalización incluido</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>Garantía total de 7 días respaldada por Hotmart</span>
+            </li>
+          </ul>
           
-          <div className="mb-10">
-            <div className="inline-block px-4 py-1.5 rounded-full bg-orange-600/10 border border-orange-500/30 text-orange-400 font-black tracking-widest uppercase text-xs mb-4">
-              PAGO ÚNICO AL CONTADO
-            </div>
-            <p className="text-7xl font-black text-white">29 USD</p>
-            <p className="text-sm text-neutral-400 mt-3 font-semibold">
-              Pago al contado &bull; Sin cuotas &bull; Acceso inmediato según las condiciones de Hotmart
+          <div className="mb-8">
+            <p className="text-6xl sm:text-7xl font-black text-white">$29 USD</p>
+            <p className="text-xs sm:text-sm text-neutral-400 mt-2 font-semibold">
+              Pago único &bull; Sin mensualidades &bull; Acceso inmediato
             </p>
           </div>
           
@@ -256,13 +315,15 @@ export default function SinMiedoSalesPage() {
             productName={productName}
             price={productPrice}
             category={productCategory}
-            className="inline-block bg-orange-600 hover:bg-orange-500 text-white font-black py-5 px-12 rounded-full text-xl transition-transform hover:scale-105 shadow-[0_10px_40px_rgba(234,88,12,0.4)] mb-6"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 text-white font-black py-5 px-10 rounded-full text-lg sm:text-xl transition-transform hover:scale-105 shadow-[0_10px_40px_rgba(234,88,12,0.4)] mb-6"
           >
-            COMPRAR AHORA (29 USD)
+            <span>ACCEDER AL CURSO AHORA ($29 USD)</span>
+            <ArrowRight className="w-5 h-5" />
           </CtaButton>
           
-          <p className="text-sm text-neutral-500 font-bold flex items-center justify-center gap-2">
-            <span>🔒</span> Checkout gestionado por Hotmart
+          <p className="text-xs sm:text-sm text-neutral-400 font-semibold flex items-center justify-center gap-2">
+            <Lock className="w-4 h-4 text-orange-500" />
+            Pago seguro procesado por Hotmart
           </p>
         </div>
       </section>
