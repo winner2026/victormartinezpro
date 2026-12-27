@@ -69,6 +69,8 @@ export interface EcomItem {
 
 function emitGtag(...args: unknown[]) {
   if (typeof window === "undefined" || !GA_MEASUREMENT_ID) return;
+  const host = window.location.hostname;
+  if (host === "localhost" || host === "127.0.0.1") return;
   if (typeof window.gtag !== "function") {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() {
