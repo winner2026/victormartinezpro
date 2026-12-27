@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Aviso de Privacidad | victormartinezpro",
   description:
-    "Cómo recopilamos, utilizamos y protegemos tus datos personales y grabaciones de voz en victormartinezpro.",
+    "Cómo recopilamos, utilizamos y protegemos tus datos personales en victormartinezpro.",
 };
 
 export default function PrivacidadPage() {
@@ -30,18 +30,17 @@ export default function PrivacidadPage() {
           <h2 className="text-xl font-bold text-white">1. Responsable del tratamiento</h2>
           <p className="text-slate-300">
             <strong>victormartinezpro</strong> (Víctor Martínez) es responsable del tratamiento de los datos personales
-            que nos proporcionas al utilizar el sitio web, el analizador vocal y nuestros cursos digitales.
+            que nos proporcionas al utilizar el sitio web y adquirir nuestros libros digitales y cursos online.
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-white">2. Datos que recopilamos y herramientas de terceros</h2>
           <ul className="list-disc pl-6 space-y-1.5 text-slate-300">
-            <li><strong>Datos de identificación y contacto:</strong> nombre y correo electrónico (mediante formulario, newsletter o inicio de sesión con Google).</li>
-            <li><strong>Datos de audio y métricas acústicas:</strong> las grabaciones de voz enviadas en la plataforma de entrenamiento se procesan para calcular métricas técnicas (ritmo, pausas, entonación y estabilidad energética) y almacenar el resultado de tu evaluación.</li>
-            <li><strong>Datos de pago y suscripción:</strong> gestionados por nuestros procesadores de pago autorizados. No almacenamos los números completos de tu tarjeta.</li>
-            <li><strong>Analítica y medición:</strong> utilizamos herramientas como Google Analytics y Google Tag Manager para medir visitas agregadas, rendimiento y mejorar la experiencia del sitio.</li>
-            <li><strong>Datos técnicos y cookies:</strong> cookies esenciales de sesión, preferencias y, en su caso, cookies publicitarias de terceros.</li>
+            <li><strong>Datos de identificación y contacto:</strong> nombre y correo electrónico proporcionados mediante formularios de contacto, suscripción o compra.</li>
+            <li><strong>Datos de compra y entrega (Hotmart):</strong> las compras y el acceso a los productos digitales se procesan a través de <strong>Hotmart</strong>. Recibimos confirmación de tu compra (correo, nombre, producto adquirido e identificador de transacción) para gestionar tu acceso y soporte. No almacenamos los números completos de tu tarjeta.</li>
+            <li><strong>Analítica y medición:</strong> utilizamos Google Analytics 4 (GA4) y Google Tag Manager para medir visitas agregadas, rendimiento de páginas y conversiones, sin enviar datos personales identificables (como correo o contraseña) en las URLs de analítica.</li>
+            <li><strong>Datos técnicos y cookies:</strong> cookies esenciales de funcionamiento y, previo consentimiento, cookies de analítica y publicidad de terceros.</li>
           </ul>
         </section>
 
@@ -100,18 +99,24 @@ export default function PrivacidadPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-white">5. Conservación, seguridad y normativa aplicable</h2>
+          <h2 className="text-xl font-bold text-white">5. Conservación, transferencias internacionales y normativa aplicable</h2>
           <p className="text-slate-300">
-            Aplicamos medidas técnicas y organizativas razonables (conexiones cifradas HTTPS, cookies firmadas y
-            control de acceso por usuario) para proteger tu información frente a accesos no autorizados. Conservamos los
-            datos únicamente durante el tiempo necesario para prestar el servicio o cumplir obligaciones legales, conforme a la Ley N.º 18.331 de Protección de Datos Personales (Uruguay) y, cuando corresponda a usuarios del Espacio Económico Europeo o Reino Unido, al Reglamento General de Protección de Datos (RGPD).
+            Aplicamos medidas técnicas y organizativas razonables (conexiones cifradas HTTPS, cabeceras de seguridad y
+            control de acceso) para proteger tu información frente a accesos no autorizados. Algunos proveedores necesarios
+            para operar el servicio (como Vercel para alojamiento, Hotmart para pagos/entrega y Google para analítica)
+            pueden procesar datos en servidores ubicados fuera de tu país de residencia bajo sus respectivas garantías de
+            seguridad. Conservamos los datos únicamente durante el tiempo necesario para prestar el servicio o cumplir
+            obligaciones legales, conforme a la Ley N.º 18.331 de Protección de Datos Personales y su Decreto Reglamentario
+            N.º 414/009 (Uruguay) y, cuando corresponda, a la normativa de protección de datos aplicable en tu jurisdicción
+            (como la LFPDPPP en México o el RGPD en el Espacio Económico Europeo y Reino Unido).
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-white">6. Tus derechos</h2>
           <p className="text-slate-300">
-            Puedes solicitar el acceso, rectificación o eliminación de tu cuenta y tus datos escribiendo a{" "}
+            Puedes ejercer tus derechos de acceso, rectificación, actualización, inclusión o supresión de tus datos
+            personales, así como revocar tu consentimiento, escribiendo a{" "}
             <a href="mailto:contacto@victormartinezpro.com" className="text-amber-400 underline hover:text-amber-300">
               contacto@victormartinezpro.com
             </a>.

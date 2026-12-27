@@ -268,7 +268,6 @@ export async function POST(req: NextRequest) {
             create: {
               email: trustedEmail,
               name: buyerName || null,
-              plan: "FREE",
             },
             select: { id: true },
           });

@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 import { Suspense } from "react";
 import { Providers } from "./providers";
 import GA4PageViewTracker from "@/components/GA4PageViewTracker";
+import CookieConsentBanner from "@/components/CookieConsentBanner";
 import { GA_MEASUREMENT_ID, GOOGLE_ADS_ID } from "@/lib/analytics/gtag";
 
 const ADSENSE_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -88,6 +89,7 @@ ${GOOGLE_ADS_ID ? `gtag('config', '${GOOGLE_ADS_ID}');` : ""}`}
             <GA4PageViewTracker />
           </Suspense>
           {children}
+          <CookieConsentBanner />
         </Providers>
       </body>
     </html>
