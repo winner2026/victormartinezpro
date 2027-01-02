@@ -4,6 +4,8 @@ on:
   schedule:
     # 12:00 UTC = 09:00 AM America/Montevideo (UTC-3)
     - cron: '0 12 * * *'
+    # 02:10 UTC = 23:10 America/Montevideo (prueba de hoy en la nube)
+    - cron: '10 2 * * *'
   workflow_dispatch:
 
 permissions:
