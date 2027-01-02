@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Libros y Manuales Prácticos | Víctor Martínez",
   description:
     "Biblioteca comercial de libros y manuales prácticos sobre respuestas inteligentes, negociación, persuasión y comunicación con autoridad.",
+  alternates: {
+    canonical: "https://victormartinezpro.com/",
+  },
 };
 
 const BOOKS = [
