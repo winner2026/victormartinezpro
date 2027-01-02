@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import remarkGfm from 'remark-gfm';
 import BrandHeader from '@/components/BrandHeader';
 import { getAllPostSlugs, getPostBySlug } from '@/lib/blog/posts';
 
@@ -129,6 +130,26 @@ const mdxComponents = {
     </figure>
   ),
   hr: () => <hr className="border-white/10 my-10" />,
+  table: (props: React.TableHTMLAttributes<HTMLTableElement>) => (
+    <div className="my-8 w-full overflow-x-auto rounded-2xl border border-white/10 bg-[#0A0C10]">
+      <table className="w-full border-collapse text-left text-sm sm:text-base" {...props} />
+    </div>
+  ),
+  thead: (props: React.HTMLAttributes<HTMLTableSectionElement>) => (
+    <thead className="bg-amber-400/10 text-amber-300 border-b border-white/10" {...props} />
+  ),
+  tbody: (props: React.HTMLAttributes<HTMLTableSectionElement>) => (
+    <tbody className="divide-y divide-white/10" {...props} />
+  ),
+  tr: (props: React.HTMLAttributes<HTMLTableRowElement>) => (
+    <tr className="hover:bg-white/[0.02] transition-colors" {...props} />
+  ),
+  th: (props: React.ThHTMLAttributes<HTMLTableCellElement>) => (
+    <th className="px-4 py-3 font-bold text-xs sm:text-sm uppercase tracking-wider" {...props} />
+  ),
+  td: (props: React.TdHTMLAttributes<HTMLTableCellElement>) => (
+    <td className="px-4 py-3.5 text-slate-300 align-top" {...props} />
+  ),
 };
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -182,7 +203,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
         {/* Contenido MDX */}
         <div className="pt-8">
-          <MDXRemote source={post.content} components={mdxComponents} />
+          <MDXRemote
+            source={post.content}
+            components={mdxComponents}
+            options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+          />
         </div>
 
         {/* CTA final */}
