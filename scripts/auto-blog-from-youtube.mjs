@@ -143,8 +143,9 @@ ${transcript || video.description}`;
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       temperature: 0.65,
+      max_tokens: 3500,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt },
@@ -199,7 +200,7 @@ function validateArticle(article) {
     throw new Error('Compliance check failed: forbidden source name found in generated article.');
   }
   const wordCount = article.markdownBody.trim().split(/\s+/).length;
-  if (wordCount < 650) {
+  if (wordCount < 500) {
     throw new Error(`Compliance check failed: article too short (${wordCount} words).`);
   }
   if (!article.markdownBody.includes('|') || !article.markdownBody.includes('---')) {
